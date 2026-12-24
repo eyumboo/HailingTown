@@ -1,0 +1,20 @@
+# Local tools, builds, logs and engine import cache
+/.tools/
+/build/
+/.tmp/
+/tests/world/coverage.png
+/tests/world/detail.png
+/tests/**/app_userdata/
+**/.godot/
+**/.import/
+**/__pycache__/
+*.log
+*.tmp
+*.pck
+*.exe
+*.zip
+*.tpz
+export_credentials.cfg
+
+# Personal reference material stays local
+/策划/本地参考/
