@@ -6,7 +6,7 @@ $ErrorActionPreference = 'Stop'
 $root = (Resolve-Path -LiteralPath (Join-Path $PSScriptRoot '..')).Path
 $engine = (Resolve-Path -LiteralPath $Godot).Path
 $out = Join-Path $root 'build'
-$release = Join-Path $out 'Hailing'
+$release = Join-Path $out 'Hailing-v0.1.3'
 $envBefore = $env:APPDATA
 
 function Invoke-HailingCheck {
@@ -49,13 +49,15 @@ try {
     Invoke-HailingCheck -Name 'duel-art' -Options @('--quit-after','100','--script','../tools/duel_art/check.gd') -Expect 'Duel art: 4/4 OK'
     Invoke-HailingCheck -Name 'runner' -Options @('--script','../tests/runner/run.gd') -Expect 'runner checks=\d+ failures=0'
     Invoke-HailingCheck -Name 'duel-playtest' -Options @('--quit-after','1200','--script','../tests/duel_playtest.gd') -Expect 'DUEL-PLAYTEST \d+ checks, 0 failed'
+    Invoke-HailingCheck -Name 'duel-motion' -Options @('--quit-after','1200','--script','../tests/duel_motion.gd') -Expect 'DUEL-MOTION .* errors=0'
     if (!$TestOnly) {
         Invoke-HailingCheck -Name 'export' -Options @('--export-release','Windows Desktop')
         $exe = Join-Path $release 'Hailing.exe'
         Test-HailingRelease 'tests/playtest.gd' 'release-test.log' '^PLAYTEST \d+ checks, 0 failed'
         Test-HailingRelease 'tests/duel_playtest.gd' 'release-duel.log' '^DUEL-PLAYTEST \d+ checks, 0 failed'
+        Test-HailingRelease 'tests/duel_motion.gd' 'release-motion.log' '^DUEL-MOTION .* errors=0'
         Copy-Item -LiteralPath 'third_party/godot/LICENSE.txt','third_party/godot/COPYRIGHT.txt','PLAY.md' -Destination $release
-        Compress-Archive -LiteralPath $release -DestinationPath (Join-Path $out 'Hailing-v0.1-P2-Windows.zip') -Force
+        Compress-Archive -LiteralPath $release -DestinationPath "$release-Windows.zip" -Force
         Get-FileHash -LiteralPath $exe -Algorithm SHA256 | Format-List
     }
 } finally {

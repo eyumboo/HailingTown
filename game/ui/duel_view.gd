@@ -12,6 +12,8 @@ const ELEMENT_COLORS := {
 	"火": Color("ff9263"), "水": Color("6cdcf8"), "木": Color("a6e27d"), "无": PAPER,
 }
 const QUIET := Color("afc4cf")
+const EP_CAPACITY := 5
+const ACTION_BLUE := Color("78deff")
 var selected := 1
 var menu_index := 0
 var hover_pause := false
@@ -178,37 +180,59 @@ func _bar(box: Rect2, value: float, tint: Color) -> void:
 func _status(side: int) -> void:
 	var unit := _visible_unit(side)
 	var slot := _visible_slot(side)
-	var reserve: Dictionary = state.teams[side][1-slot]
 	var p := Vector2(20 if side == 0 else 840, 14)
 	var accent := TEAL if side == 0 else Color("ffab82")
 	var bar: int = state.bars[side]
-	panel(Rect2(p, Vector2(420, 130)), BLUE, GOLD if bar == 100 else accent)
+	panel(Rect2(p, Vector2(420, 116)), BLUE, GOLD if bar == 100 else accent)
 	plaque(Rect2(p+Vector2(16,12),Vector2(58,29)), accent, 6)
 	caption("我方" if side == 0 else "对手", p+Vector2(45,26), 18, INK)
 	caption(unit.name, p+Vector2(125,25), 24, WHITE)
 	diamond(p+Vector2(189,27), 18, ELEMENT_COLORS[unit.element])
 	caption(unit.element, p+Vector2(189,26), 16, INK)
-	caption("EP", p+Vector2(250,26), 17, GOLD)
-	for i in 5:
-		var gem := p+Vector2(283+i*27,27)
-		diamond(gem, 13, INK)
-		diamond(gem, 10, GOLD if i < unit.ep else Color("496778"))
-		if i < unit.ep: diamond(gem+Vector2(0,-3),4,WHITE)
+	caption("行动", p+Vector2(239,26), 16, WHITE)
+	_bar(Rect2(p+Vector2(264,21),Vector2(87,11)),bar/100.0,ACTION_BLUE)
+	caption("就绪" if bar == 100 else "%d%%" % bar,p+Vector2(380,26),16,ACTION_BLUE)
 	var hp := _display_hp(side, slot)
 	var ratio := float(hp)/float(unit.max_hp)
 	var health := Color("65e4ab") if ratio > 0.45 else (GOLD if ratio > 0.22 else Color("ff765c"))
-	caption("HP", p+Vector2(36,58), 17, WHITE)
-	_bar(Rect2(p+Vector2(62,51),Vector2(238,14)),ratio,health)
-	caption("%d / %d" % [hp,unit.max_hp], p+Vector2(355,57), 17, WHITE)
-	caption("行动", p+Vector2(36,83), 15, PAPER)
-	_bar(Rect2(p+Vector2(62,79),Vector2(238,9)), bar/100.0, GOLD)
-	caption("就绪" if bar == 100 else "%d%%" % bar, p+Vector2(355,82),16,GOLD)
-	draw_rect(Rect2(p+Vector2(18,97),Vector2(383,1)),Color("487083"))
-	caption("替补",p+Vector2(36,110),15,QUIET)
-	caption(reserve.name, p+Vector2(94,110),16,WHITE)
-	caption(reserve.element,p+Vector2(140,110),16,ELEMENT_COLORS[reserve.element])
-	var reserve_status := "%d / %d HP     %d EP" % [reserve.hp,reserve.max_hp,reserve.ep]
-	caption(reserve_status if reserve.hp else "已倒下",p+Vector2(301,110),16,QUIET)
+	caption("HP", p+Vector2(36,58), 18, WHITE)
+	var track := Rect2(p+Vector2(62,51),Vector2(238,16))
+	_bar(track,ratio,health)
+	if runner.phase == "action" and runner.progress >= IMPACT:
+		var lost: int = runner.before.teams[side][slot].hp - hp
+		if lost > 0:
+			var end := roundf(track.size.x * ratio)
+			var tail := roundf(track.size.x * lost / unit.max_hp)
+			var fade := 1.0 - smoothstep(0.6,0.8,runner.progress)
+			draw_rect(Rect2(track.position+Vector2(end,0),Vector2(tail,16)), Color(1,0.46,0.29,fade))
+	caption("%d / %d" % [hp,unit.max_hp], p+Vector2(355,58), 18, WHITE)
+	_energy(p,side,slot)
+
+
+func _energy(p: Vector2, side: int, slot: int) -> void:
+	var ep: int = state.teams[side][slot].ep
+	var previous := ep
+	var flash := 0.0
+	if runner.phase == "action":
+		previous = runner.before.teams[side][slot].ep
+		flash = 1.0 - smoothstep(0.0,0.28,runner.progress)
+	caption("EP",p+Vector2(36,89),21,GOLD)
+	for i in EP_CAPACITY:
+		var at := p+Vector2(62+i*48,80)
+		var cell := Rect2(at,Vector2(46,20))
+		plaque(cell.grow(2),INK,5)
+		if i < ep:
+			plaque(cell,Color("d8872c"),4)
+			plaque(Rect2(at,Vector2(46,17)),Color("ffbf3f"),4)
+			draw_rect(Rect2(at+Vector2(4,1),Vector2(38,4)),Color("fff2a4"))
+			diamond(at+Vector2(23,10),6,Color("fff8cc"))
+		else:
+			plaque(cell,Color("41637a"),4)
+			plaque(cell.grow(-2),Color("1a334c"),3)
+			if i < previous and flash > 0:
+				plaque(cell,Color(1,0.68,0.16,flash),4)
+				star(at+Vector2(23,10),9*flash,Color(1,1,0.92,flash))
+	caption("%d / %d" % [ep,EP_CAPACITY],p+Vector2(355,89),22,GOLD)
 
 
 func _commands() -> void:

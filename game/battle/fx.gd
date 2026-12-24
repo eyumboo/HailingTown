@@ -4,6 +4,7 @@ extends RefCounted
 const FIELD := Rect2(0, 142, 1280, 352)
 const HIT := 0.42
 const HEAVY := ["烈焰冲撞", "涌浪回旋", "翠枝突刺", "赤焰奔袭"]
+const RUSH := ["撞击", "烈焰冲撞", "熔火角", "赤焰奔袭"]
 # 从外轮廓到亮芯。小图案内每个数字指向同一列色阶，点号留空。
 const PALETTES := {
 	"火": [Color("92273b"), Color("f44423"), Color("ff8c1d"), Color("ffdf48"), Color("fffde1")],
@@ -83,6 +84,42 @@ static func ambient(canvas: CanvasItem, time: float) -> void:
 		_leaf(canvas, Vector2(x, y), turn, 2.0, PALETTES["无"], fade * 0.86)
 
 
+## 在角色背后压暗场地，前冲时让远景的速度线向后掠过。
+static func backdrop(canvas: CanvasItem, event: Dictionary, t: float) -> void:
+	var heavy: bool = event.name in HEAVY
+	var windup := smoothstep(0,0.16,t) - smoothstep(0.48,0.78,t)
+	var depth := 0.39 if heavy else 0.16
+	canvas.draw_rect(Rect2(0,-36,1280,720),Color(0.03,0.09,0.22,depth*windup))
+	var speed := smoothstep(0.11,0.24,t) - smoothstep(HIT,0.53,t)
+	if speed <= 0: return
+	var side := 1.0 if event.side == 0 else -1.0
+	var palette: Array = PALETTES[event.element]
+	for i in (26 if heavy else 13):
+		var y := 148.0 + (i*61)%342
+		var x := fposmod(i*273.0 - side*t*(910.0 + (i%4)*419.0), 1520.0) - 120.0
+		var head := Vector2(x,y)
+		var tail := head + Vector2(side * (52+i%5*36), (320-y)*0.07)
+		var color := _fade(palette[4 if i%3 else 2],(0.18+0.09*(i%4))*speed)
+		_spike(canvas,head,tail,3.0+i%4,color)
+
+
+## 冲撞时在身后绘制沿地面掠过的光带和碎焰，前景保留完整动作轮廓。
+static func wake(canvas: CanvasItem, event: Dictionary, t: float, center: Vector2) -> void:
+	var alpha := smoothstep(0.14,0.28,t)-smoothstep(HIT,0.62,t)
+	if alpha <= 0: return
+	var palette: Array = PALETTES[event.element]
+	var side := 1.0 if event.side == 0 else -1.0
+	var heavy: bool = event.name in HEAVY
+	for i in (15 if heavy else 9):
+		var u := fposmod(i*0.37+t*3.4,1)
+		var at := center+Vector2(-side*45,-69.0+(i*31)%158)
+		var tip := at+Vector2(-side*(132+u*187)*alpha,-42*u*u)
+		var width := 12.0 + (i%5)*4.0
+		_spike(canvas,at,tip,width,_fade(palette[1],alpha*0.94))
+		_spike(canvas,at,at.lerp(tip,0.87),width*0.54,_fade(palette[3],alpha))
+		_fragment(canvas,tip,u,i,event.element,(1-u)*alpha)
+
+
 static func action(canvas: CanvasItem, event: Dictionary, progress: float, source: Vector2, target: Vector2) -> void:
 	if progress <= 0.0 or progress >= 1.0 or event.is_empty():
 		return
@@ -96,17 +133,50 @@ static func action(canvas: CanvasItem, event: Dictionary, progress: float, sourc
 			_switch(canvas, progress, source, PALETTES[element])
 		"attack":
 			var heavy: bool = event.get("name", "") in HEAVY
+			var rush: bool = element == "无" or event.name in RUSH
 			var aim := (target - source).normalized()
 			var origin := source + aim * 128.0 + Vector2(0, 9)
-			var contact := target - aim * 36.0 + Vector2(0, 38)
+			var contact := target - aim * (92.0 if rush else 50.0) + Vector2(0, 25)
 			if progress < HIT:
-				_launch(canvas, progress, origin, contact, element, heavy)
+				if rush:
+					_rush(canvas,progress,origin,signf(aim.x),element,heavy)
+				else:
+					_launch(canvas, progress, origin, contact, element, heavy)
 			else:
 				# 击倒时提早让出画面给退场与替补。
 				var finish := 0.71 if event.get("ko", false) else 0.91
 				var age := (progress - HIT) / (finish - HIT)
 				if age < 1.0:
 					_impact(canvas, age, contact, signf(aim.x), element, heavy)
+
+
+static func _rush(canvas: CanvasItem, t: float, origin: Vector2, side: float, element: String, heavy: bool) -> void:
+	var palette: Array = PALETTES[element]
+	var charge := smoothstep(0.0,0.14,t)
+	var fly := smoothstep(0.13,0.27,t)
+	var power := 1.0 if heavy else 0.72
+	# 先把火星吸向前爪，再在前方形成一弯火刃。
+	if t < 0.2:
+		for i in 9:
+			var d := Vector2.from_angle(TAU*i/9.0 + t*4.0)
+			var pos := origin + d * lerpf(98,12,charge)
+			_spike(canvas,pos,pos+d*32,8,_fade(palette[3],charge*(1-fly)))
+		_gleam(canvas,origin,36*charge,_fade(palette[4],charge*(1-fly)))
+	if fly <= 0: return
+	var r := power*fly
+	var blade := PackedVector2Array()
+	for i in range(-16,17):
+		var v := float(i)/16.0
+		var front := origin + Vector2(side*(26-103*v*v),v*104)*r
+		blade.append(front)
+		if i%4 == 0:
+			var tip := front + Vector2(-side*(67+25*sin(t*40+i)),v*38)*r
+			_spike(canvas,front,tip,22*r,palette[1])
+			_spike(canvas,front,tip.lerp(front,0.1),12*r,palette[3])
+	canvas.draw_polyline(blade,palette[1],maxf(1,29*r))
+	canvas.draw_polyline(blade,palette[2],maxf(1,21*r))
+	canvas.draw_polyline(blade,palette[3],maxf(1,14*r))
+	canvas.draw_polyline(blade,palette[4],maxf(1,7*r))
 
 
 static func _launch(canvas: CanvasItem, t: float, origin: Vector2, contact: Vector2, element: String, heavy: bool) -> void:
@@ -123,7 +193,7 @@ static func _launch(canvas: CanvasItem, t: float, origin: Vector2, contact: Vect
 	if t < 0.08:
 		return
 	var u := (t - 0.08) / (HIT - 0.08)
-	var unit := maxi(1, roundi((4 if heavy else 3) * smoothstep(0.0, 0.16, u)))
+	var unit := maxi(1, roundi((6 if heavy else 4) * smoothstep(0.0, 0.16, u)))
 	var lift := 9.0
 	match element:
 		"火": lift = 28.0
@@ -132,7 +202,7 @@ static func _launch(canvas: CanvasItem, t: float, origin: Vector2, contact: Vect
 	var point := origin.lerp(contact, u) + Vector2.UP * (4.0 * u * (1.0 - u) * lift)
 	var back := (origin - contact + Vector2.DOWN * (4.0 * (1.0 - 2.0 * u) * lift)).normalized()
 	var normal := Vector2(back.y, -back.x) * side
-	var length := minf(u * 510.0, 158.0 if heavy else 116.0)
+	var length := minf(u * 540.0, 230.0 if heavy else 142.0)
 	# 飞行轨迹沿抛物线切线拉长。短促的高光条和外焰方向一致。
 	if length > 4.0:
 		_stroke(canvas, point, point + back * length, 7.0 * unit, palette[1])
@@ -146,26 +216,33 @@ static func _launch(canvas: CanvasItem, t: float, origin: Vector2, contact: Vect
 		var offset := sin(i * 8.3 + 0.4) * (13 + age * 28)
 		var mote := point + back * (length * age) + normal * offset
 		_fragment(canvas, mote, age, i, element, 1.0 - age)
-	if element == "无":
-		# 普通撞击只推起一道弧形气浪，不带属性弹体。
-		for j in range(-12, 13):
-			var depth := 1.0 - (j / 12.0) ** 2
-			var edge := point - back * (depth * 30 - 13) + normal * (j * unit)
-			_box(canvas, edge, Vector2(depth * 16 + 3, unit), palette[0])
-			_box(canvas, edge, Vector2(depth * 16 + 1, unit), palette[2])
-			_box(canvas, edge - back * (3 * depth), Vector2(depth * 9, unit), palette[4])
-	else:
-		_stamp(canvas, point, MOTIFS[element], palette, unit, side)
+	if heavy:
+		# 水浪围绕弹道翻卷，飞叶分两翼合击。
+		for j: float in [-1.0,1.0]:
+			var curve := PackedVector2Array()
+			for i in 24:
+				var v := i/23.0
+				var spread := sin(v*TAU-u*6)*minf(v*6,1.0) if element == "水" else sin(v*PI)
+				var tip := point + back*length*v + normal*j*spread*unit*8.0
+				curve.append(tip)
+				if i%3 == 0:
+					_fragment(canvas,tip+normal*j*12,v,i,element,1-v)
+			canvas.draw_polyline(curve,palette[1],unit*2.3)
+			canvas.draw_polyline(curve,palette[2],unit*1.5)
+			canvas.draw_polyline(curve,palette[3],unit*0.58)
+	_stamp(canvas,point,MOTIFS[element],palette,unit,side)
 
 
 static func _impact(canvas: CanvasItem, t: float, contact: Vector2, side: float, element: String, heavy: bool) -> void:
 	var palette: Array = PALETTES[element]
-	var power := 1.15 if heavy else 0.91
+	var power := 1.36 if heavy else 1.0
+	if t < 0.74:
+		_shock(canvas,contact,t/0.74,side,power,palette)
 	# 命中第一帧就有亮芯；碎片弹开后只留短暂的属性余波。
 	if t < 0.51:
 		var p := t / 0.51
 		var flare := 1.0 - smoothstep(0.15, 0.95, p)
-		var radius := power * (54.0 + 49.0 * (1.0 - (1.0 - p) ** 3))
+		var radius := power * (70.0 + 45.0 * (1.0 - (1.0 - p) ** 3))
 		if element == "水" or element == "木":
 			radius *= 0.59
 		var inner := radius * smoothstep(0.03, 1.0, p) * 0.77
@@ -184,7 +261,7 @@ static func _impact(canvas: CanvasItem, t: float, contact: Vector2, side: float,
 			_stroke(canvas, base, tip, width + 4, _fade(palette[0], flare))
 			_stroke(canvas, base, tip.lerp(base, 0.06), width, _fade(palette[2], flare))
 			_stroke(canvas, base, tip.lerp(base, 0.29), width * 0.63, _fade(palette[3], flare))
-		_spark(canvas, contact, 38.0 * flare, _fade(palette[4], flare))
+		_gleam(canvas,contact,47.0*power*flare,_fade(palette[4],flare))
 	if element == "水" and t < 0.67:
 		_splash(canvas, t / 0.67, contact, power, palette)
 	if element == "木" and t < 0.55:
@@ -197,7 +274,11 @@ static func _impact(canvas: CanvasItem, t: float, contact: Vector2, side: float,
 		_stroke(canvas, head, tail, 13, _fade(palette[2], alpha))
 		_stroke(canvas, head, tail, 7, _fade(palette[4], alpha))
 		_stroke(canvas, head + shift, contact.lerp(tail, 0.7) + shift, 6, _fade(palette[3], alpha))
-	for i in (16 if heavy else 11):
+		if heavy and t > 0.1:
+			var second := Vector2(cut.x,-cut.y) * minf(0.91,(t-0.1)*7)
+			_spike(canvas,contact+second,contact-second,23,_fade(palette[0],alpha))
+			_spike(canvas,contact+second,contact-second,14,_fade(palette[3],alpha))
+	for i in (22 if heavy else 12):
 		var age := minf(1.0, t * (1.0 + 0.12 * (i % 4)))
 		var ray := Vector2.from_angle(i * 2.4 + 0.42)
 		var offset := Vector2(ray.x * side, ray.y * 0.78) * power * (24 + 127 * age)
@@ -206,6 +287,36 @@ static func _impact(canvas: CanvasItem, t: float, contact: Vector2, side: float,
 			offset.y = -absf(offset.y) * 1.26 + age * age * 90
 		var point := contact + offset
 		_fragment(canvas, point, age, i, element, 1.0 - smoothstep(0.42, 1.0, age))
+
+
+static func _shock(canvas: CanvasItem, center: Vector2, t: float, side: float, power: float, palette: Array) -> void:
+	# 命中点先亮起，弧线向外扩散，碎光沿打击方向飞散。
+	var travel := 1.0 - (1.0-t)**3
+	var radius := (44.0+91*travel)*power
+	var fade := 1-smoothstep(0.22,1.0,t)
+	for i in 3:
+		var angle := TAU*i/3.0 - 0.5 + t*0.66
+		var arc := PackedVector2Array()
+		for j in 19:
+			var ray := Vector2.from_angle(angle + j*0.089)
+			var point := center + ray*Vector2(side,0.73)*radius
+			arc.append(point.round())
+		canvas.draw_polyline(arc,_fade(palette[1],0.74*fade),8*fade+1)
+		canvas.draw_polyline(arc,_fade(palette[4],0.93*fade),4*fade+1)
+	for i in 14:
+		var ray := Vector2.from_angle(2.4*i+0.18)
+		ray *= Vector2(side,0.68)
+		ray.x += side*0.18
+		var end := center+ray*(radius*(1.0+(i%4)*0.17)+12)
+		var start := center.lerp(end,0.24+0.75*t)
+		_spike(canvas,start,end,10*fade,_fade(palette[3],fade))
+		_spike(canvas,start,end,4*fade,_fade(palette[4],fade))
+
+
+static func _spike(canvas: CanvasItem, start: Vector2, end: Vector2, width: float, color: Color) -> void:
+	if width < 0.5 or color.a < 0.01 or start.distance_squared_to(end) < 1.0: return
+	var edge := (end-start).normalized().orthogonal()*width*0.5
+	canvas.draw_colored_polygon(PackedVector2Array([start-edge,start+edge,end]),color)
 
 
 static func _splash(canvas: CanvasItem, t: float, contact: Vector2, power: float, palette: Array) -> void:
