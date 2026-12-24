@@ -1,12 +1,17 @@
 extends "res://ui/station_skin.gd"
 
 const Explorer = preload("res://core/explorer.gd")
+const Journey = preload("res://core/journey.gd")
+const Meadow = preload("res://world/meadow.gd")
 const HARBOR := preload("res://world/harbor.png")
 const TRAVELERS := preload("res://ui/travelers.png")
 const PORTRAITS := [Rect2(254, 96, 458, 535), Rect2(785, 96, 458, 535)]
 const HEROES := ["a1", "c2"]
 const START := Rect2(501, 556, 278, 67)
 const LEAVE := Rect2(1148, 28, 104, 46)
+const ROAD_KEY := Rect2(494,24,190,52)
+const TEAM_KEY := Rect2(696,24,129,52)
+const EAST := Vector2(1457,521)
 const MATCH_KEY := Rect2(837, 24, 155, 52)
 const MAP_KEY := Rect2(1004, 24, 120, 52)
 const MENU_KEY := Rect2(1136, 24, 120, 52)
@@ -14,7 +19,13 @@ const MAP_BOX := Rect2(82, 97, 792, 528)
 const CLOSE_MAP := Rect2(907, 553, 266, 66)
 const PAUSE_ITEMS := ["继续漫步", "重新选角", "退出游戏"]
 
-enum Mode { SELECT, WALK, MAP, PAUSE, DUEL }
+enum Mode { SELECT, WALK, MAP, PAUSE, DUEL, PARTY }
+var journey := Journey.new()
+var team_panel
+var grace := 0.0
+var save_time := 0.0
+var message := ""
+var message_time := 0.0
 var mode := Mode.SELECT
 var choice := 0
 var pause_choice := 0
@@ -33,13 +44,57 @@ var area := ""
 func _ready() -> void:
 	super()
 	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
-	get_window().title = "海铃镇  ·  精灵练习赛"
+	get_window().title = "海铃镇  ·  滨海草原"
+	journey.restore(get_tree().root.get_meta("journey_file",Journey.DEFAULT_FILE))
+	choice = HEROES.find(journey.hero)
+	wide_view = journey.wide
+
+
+func _save() -> void:
+	if explorer == null or mode == Mode.SELECT: return
+	journey.feet = explorer.player.position
+	journey.hero = HEROES[choice]
+	journey.wide = wide_view
+	journey.save()
+	save_time = 0
+
+
+func _notification(what: int) -> void:
+	if what in [NOTIFICATION_WM_CLOSE_REQUEST,NOTIFICATION_WM_WINDOW_FOCUS_OUT]:
+		_save()
+
+
+func _exit_tree() -> void:
+	if is_instance_valid(explorer) and is_instance_valid(explorer.player): _save()
+
+
+func _notice(text: String) -> void:
+	message = text
+	message_time = 3.8
+	queue_redraw()
 
 
 func _process(delta: float) -> void:
 	clock += delta
 	elapsed += delta
 	if mode == Mode.WALK:
+		grace = maxf(0,grace-delta)
+		save_time += delta
+		if save_time >= 2: _save()
+		if message_time > 0:
+			message_time -= delta
+			if message_time <= 0: queue_redraw()
+		var feet: Vector2 = explorer.player.position
+		if journey.meadow:
+			var contact: String = explorer.coast.advance(delta,feet,grace <= 0)
+			if not contact.is_empty():
+				_start_match(contact)
+				return
+		var portal := Meadow.EXIT if journey.meadow else EAST
+		if feet.distance_to(portal) < 25 and grace <= 0:
+			_travel()
+			return
+		if journey.meadow or feet.distance_to(portal) < 740: queue_redraw()
 		var location: String = explorer.town.area_at(explorer.player.position)
 		if area != location or (show_help and elapsed > 9.0):
 			area = location
@@ -75,33 +130,87 @@ func _switch(next: Mode) -> void:
 
 
 func _embark() -> void:
+	var resume: bool = journey.loaded and explorer == null and HEROES[choice] == journey.hero
 	if explorer == null:
 		explorer = Explorer.new()
 		explorer.name = "Explorer"
 		get_tree().current_scene.add_child(explorer)
 	explorer.start(HEROES[choice])
+	if not resume:
+		journey.meadow = false
+		journey.feet = explorer.home.spawn_position()
+		journey.heal()
+	explorer.visit(journey.meadow,journey.feet,journey.cooldowns)
 	_set_view(wide_view)
+	_enter_map()
+	show_help = true
+	if not journey.error.is_empty(): _notice(journey.error)
+	elif resume: _notice("已继续上次旅行")
+
+
+func _enter_map() -> void:
 	area = explorer.town.area_at(explorer.player.position)
 	places = explorer.town.landmarks()
+	grace = 1.5
 	_switch(Mode.WALK)
-	show_help = true
+	_save()
 
 
-func _start_match() -> void:
+func _travel() -> void:
+	journey.meadow = not journey.meadow
+	if not journey.meadow:
+		journey.heal()
+		journey.cooldowns.clear()
+	explorer.visit(journey.meadow,Vector2(130,440) if journey.meadow else Vector2(1340,524),journey.cooldowns)
+	_enter_map()
+	_notice("接触精灵开始战斗    ·    M 查看栖息地" if journey.meadow else "回到海铃镇，所有伙伴已恢复 HP")
+
+
+func _open_party() -> void:
+	_switch(Mode.PARTY)
+	team_panel = preload("party_view.gd").new()
+	add_child(team_panel)
+	team_panel.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	team_panel.browse(journey)
+	team_panel.changed.connect(_save)
+	team_panel.closed.connect(_close_party)
+
+
+func _close_party() -> void:
+	team_panel.queue_free()
+	team_panel = null
+	_switch(Mode.WALK)
+
+
+func _start_match(species := "") -> void:
 	if mode != Mode.WALK:
 		return
+	_save()
 	_switch(Mode.DUEL)
 	duel = load("res://ui/duel_view.gd").new()
 	add_child(duel)
 	duel.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	duel.return_requested.connect(_back_to_town)
+	if not species.is_empty():
+		duel.start_wild(journey.party,species)
+		duel.wild_finished.connect(_settle)
+
+
+func _settle(state: Dictionary) -> void:
+	duel.summary = journey.finish(state)
+	if state.outcome == "lost":
+		journey.cooldowns.clear()
+		explorer.visit(false,journey.feet,journey.cooldowns)
+	_save()
 
 
 func _back_to_town() -> void:
+	var note: String = duel.summary
 	duel.hide()
 	duel.queue_free()
 	duel = null
-	_switch(Mode.WALK)
+	_enter_map()
+	if not note.is_empty(): _notice(note)
 
 
 func _set_view(wide: bool) -> void:
@@ -114,8 +223,12 @@ func _set_view(wide: bool) -> void:
 func _pause_action() -> void:
 	match pause_choice:
 		0: _switch(Mode.WALK)
-		1: _switch(Mode.SELECT)
-		2: get_tree().quit()
+		1:
+			_save()
+			_switch(Mode.SELECT)
+		2:
+			_save()
+			get_tree().quit()
 
 
 func _card(i: int) -> Rect2:
@@ -153,6 +266,8 @@ func _point(event: InputEventMouse, click: bool) -> void:
 		Mode.WALK:
 			if click:
 				if MENU_KEY.has_point(pointer): _switch(Mode.PAUSE)
+				elif ROAD_KEY.has_point(pointer): _travel()
+				elif TEAM_KEY.has_point(pointer): _open_party()
 				elif MAP_KEY.has_point(pointer): _switch(Mode.MAP)
 				elif MATCH_KEY.has_point(pointer): _start_match()
 		Mode.MAP:
@@ -177,6 +292,9 @@ func _input(event: InputEvent) -> void:
 	if mode == Mode.DUEL:
 		duel.handle_input(event)
 		return
+	if mode == Mode.PARTY:
+		team_panel.handle_input(event)
+		return
 	if event is InputEventMouseMotion:
 		_point(event, false)
 		return
@@ -200,6 +318,8 @@ func _input(event: InputEvent) -> void:
 			elif key == KEY_ESCAPE: get_tree().quit()
 		Mode.WALK:
 			if key == KEY_ESCAPE: _switch(Mode.PAUSE)
+			elif key == KEY_G: _travel()
+			elif key == KEY_P: _open_party()
 			elif key == KEY_B: _start_match()
 			elif key in [KEY_M, KEY_TAB]: _switch(Mode.MAP)
 			elif key == KEY_Z: _set_view(not wide_view)
@@ -218,7 +338,7 @@ func _input(event: InputEvent) -> void:
 
 
 func _draw() -> void:
-	if mode == Mode.DUEL:
+	if mode in [Mode.DUEL,Mode.PARTY]:
 		return
 	if mode == Mode.SELECT:
 		_draw_station()
@@ -283,7 +403,11 @@ func _draw_station() -> void:
 			bell(emblem + Vector2(0,roundf(2*sin(4*clock))), 2)
 		else:
 			plaque(box.grow(-4), Color("112b452a"))
-	_button(START, "出 发", true, 28)
+	var resume: bool = journey.loaded and explorer == null and HEROES[choice] == journey.hero
+	_button(START, "继续旅行" if resume else "出 发", true, 28)
+	if journey.loaded and explorer == null:
+		var info := ("滨海草原" if journey.meadow else "海铃镇")+"   ·   收集 %d / 6" % journey.collection().size()
+		caption(info if resume else "共用队伍，从海铃镇出发",Vector2(640,535),18,WHITE,heavy,5)
 	if START.has_point(pointer):
 		draw_rect(START.grow(-10), Color("fff5ce60"), 2)
 	panel(LEAVE, BLUE, Color("bbcfbd"), false)
@@ -298,23 +422,61 @@ func _draw_walk() -> void:
 	panel(Rect2(24,24,width,56), BLUE, GOLD, false)
 	bell(Vector2(56,52),2)
 	caption(area, Vector2(24+width/2+21,52),22,PAPER)
+	panel(ROAD_KEY,SEA if ROAD_KEY.has_point(pointer) else BLUE,GOLD,false)
+	key_hint("G","回镇恢复" if journey.meadow else "滨海草原",ROAD_KEY.get_center(),GOLD)
+	panel(TEAM_KEY,SEA if TEAM_KEY.has_point(pointer) else BLUE,PAPER,false)
+	key_hint("P","队伍",TEAM_KEY.get_center())
 	panel(MATCH_KEY, SEA if MATCH_KEY.has_point(pointer) else BLUE, GOLD, false)
 	key_hint("B", "练习赛", MATCH_KEY.get_center(), GOLD)
 	panel(MAP_KEY, BLUE, GOLD if MAP_KEY.has_point(pointer) else PAPER, false)
 	key_hint("M", "地图", MAP_KEY.get_center())
 	panel(MENU_KEY, BLUE, GOLD if MENU_KEY.has_point(pointer) else PAPER, false)
 	key_hint("Esc", "菜单", MENU_KEY.get_center())
-	if show_help:
-		panel(Rect2(432,631,416,60),Color("12324def"),PAPER,false)
-		key_hint("WASD", "移动", Vector2(520,661))
-		key_hint("Z", "远近", Vector2(662,661))
-		key_hint("H", "提示", Vector2(773,661))
+	if journey.meadow:
+		_draw_nearby()
+	var portal := Meadow.EXIT if journey.meadow else EAST
+	var pt := explorer.get_global_transform_with_canvas()*portal
+	if VIEW.has_point(pt):
+		var x := clampf(pt.x,95,1185)
+		var at := Vector2(x,pt.y-57)
+		panel(Rect2(at-Vector2(81,20),Vector2(162,40)),BLUE,GOLD,false)
+		caption("← 海铃镇" if journey.meadow else "滨海草原 →",at,18,PAPER)
+		diamond(pt,10,INK)
+		diamond(pt,7,GOLD)
+	if message_time > 0 or not journey.error.is_empty():
+		panel(Rect2(330,630,620,60),BLUE,GOLD,false)
+		caption(journey.error if not journey.error.is_empty() else message,Vector2(640,660),20,PAPER)
+	elif show_help:
+		panel(Rect2(301,631,678,60),Color("12324def"),PAPER,false)
+		key_hint("WASD", "移动", Vector2(394,661))
+		key_hint("Z", "远近", Vector2(539,661))
+		key_hint("G", "回到海铃镇" if journey.meadow else "前往滨海草原", Vector2(716,661),GOLD)
+		key_hint("H", "提示", Vector2(905,661))
+
+
+func _draw_nearby() -> void:
+	var feet: Vector2 = explorer.player.position
+	var screen := explorer.get_global_transform_with_canvas()
+	for id in Meadow.Species.WILD:
+		if journey.cooldowns.has(id): continue
+		var pos: Vector2 = explorer.coast.positions[id]
+		if feet.distance_to(pos) > 245: continue
+		var label: Vector2 = screen*(pos-Vector2(0,Meadow.SIZES[id]+(22 if id in ["ray","spark"] else 5)))
+		label.y -= 20
+		if label.y < 100 or label.x < 70 or label.x > 1210: continue
+		var data: Array = Meadow.Species.DATA[id]
+		var tint: Color = preload("duel_view.gd").ELEMENT_COLORS[data[1]]
+		plaque(Rect2(label-Vector2(56,17),Vector2(112,34)),Color("10273fe8"),8)
+		diamond(label+Vector2(-34,0),15,tint)
+		caption(data[1],label+Vector2(-34,0),14,INK)
+		caption(data[0],label+Vector2(12,0),17,PAPER)
 
 
 func _draw_chart() -> void:
 	panel(Rect2(57,50,1166,620))
 	panel(MAP_BOX.grow(8), INK, PAPER, false)
-	draw_texture_rect(HARBOR, MAP_BOX, false)
+	draw_texture_rect(Meadow.GROUND if journey.meadow else HARBOR, MAP_BOX, false)
+	var known := journey.collection()
 	for i in places.size():
 		var at := _on_chart(places[i].pos)
 		var active := i == chart_index
@@ -327,13 +489,15 @@ func _draw_chart() -> void:
 		if active: plaque(line, Color("285774"), 6)
 		caption("%02d" % (i+1), line.get_center()+Vector2(-108,0),18,color)
 		caption(places[i].title, line.get_center(),21,WHITE)
+		if places[i].get("species","") in known:
+			caption("已获",line.get_center()+Vector2(99,0),15,TEAL)
 	var here := _on_chart(explorer.player.position)
 	draw_circle(here, 14+2*sin(clock*4), Color("fff5dbb0"))
 	draw_circle(here, 9, INK)
 	draw_circle(here, 6, CORAL)
-	caption("海铃镇", Vector2(1040,107), 36, PAPER, title_face)
+	caption("滨海草原" if journey.meadow else "海铃镇", Vector2(1040,107), 36, PAPER, title_face)
 	caption(explorer.town.area_at(explorer.player.position), Vector2(1040,155),19,TEAL)
-	_button(CLOSE_MAP,"返回小镇",true)
+	_button(CLOSE_MAP,"返回草原" if journey.meadow else "返回小镇",true)
 	draw_circle(Vector2(348,647),7,WHITE)
 	draw_circle(Vector2(348,647),5,CORAL)
 	caption("你的位置",Vector2(399,647),16,WHITE)
@@ -344,7 +508,7 @@ func _draw_chart() -> void:
 func _draw_pause() -> void:
 	panel(Rect2(421,144,438,435))
 	bell(Vector2(640,192),3)
-	caption("海铃镇",Vector2(640,245),30,PAPER,title_face)
+	caption("滨海草原" if journey.meadow else "海铃镇",Vector2(640,245),30,PAPER,title_face)
 	for i in PAUSE_ITEMS.size():
 		_button(_menu_item(i), PAUSE_ITEMS[i], i == pause_choice)
-	caption("换人后从中央广场出发",Vector2(640,534),17,PAPER,regular)
+	caption("探索自动保存   ·   换主角后从广场出发",Vector2(640,534),17,PAPER,regular)

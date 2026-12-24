@@ -12,6 +12,8 @@ const FOOTPRINT := [
 enum Facing { SOUTH, WEST, EAST, NORTH }
 
 var town: Node2D
+var home: Node2D
+var coast: Node2D
 var player: Node2D
 var camera: Camera2D
 var _sprite: Sprite2D
@@ -25,6 +27,7 @@ func start(hero_id: String) -> void:
 		return
 	if town == null:
 		town = _make_town()
+		home = town
 		add_child(town)
 		_create_player()
 		_create_camera()
@@ -36,6 +39,24 @@ func start(hero_id: String) -> void:
 	camera.make_current()
 	camera.force_update_scroll()
 	set_active(true)
+
+
+func visit(meadow: bool, at: Vector2, timers: Dictionary) -> void:
+	if meadow and coast == null:
+		coast = load("res://world/meadow.gd").new()
+		coast.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+		add_child(coast)
+		move_child(coast,0)
+	home.visible = not meadow
+	if coast != null:
+		coast.visible = meadow
+		coast.hidden_for = timers
+		coast.queue_redraw()
+	town = coast if meadow else home
+	player.position = at if _can_stand(at) else town.spawn_position()
+	_stand()
+	_follow_player()
+	camera.force_update_scroll()
 
 
 func set_active(active: bool) -> void:

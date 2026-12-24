@@ -31,6 +31,15 @@ func _make_duel() -> RefCounted:
 
 func reset() -> void:
 	_duel.reset()
+	_clear()
+
+
+func start_wild(party: Array, species: String) -> void:
+	_duel.start_wild(party,species)
+	_clear()
+
+
+func _clear() -> void:
 	event = {}
 	before = {}
 	progress = 0.0
@@ -56,10 +65,10 @@ func options() -> Array:
 	return choices
 
 
-func submit(index: int) -> bool:
+func submit(index: int, slot := -1) -> bool:
 	if paused or phase != "choice":
 		return false
-	return _begin_action(PLAYER, index)
+	return _begin_action(PLAYER,index,slot)
 
 
 func advance(delta: float) -> void:
@@ -111,14 +120,14 @@ func _resume_battle() -> void:
 		_wait_for(state.ready)
 
 
-func _begin_action(side: int, index: int) -> bool:
+func _begin_action(side: int, index: int, slot := -1) -> bool:
 	var choices: Array = _duel.options(side)
 	if index < 0 or index >= choices.size() or not choices[index].enabled:
 		return false
 	var previous := snapshot()
 	if previous.ready != side or previous.winner != -1:
 		return false
-	var outcome: Dictionary = _duel.resolve(side, index)
+	var outcome: Dictionary = _duel.resolve(side,index,slot) if slot != -1 else _duel.resolve(side,index)
 	if outcome.is_empty():
 		return false
 	before = previous

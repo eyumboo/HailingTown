@@ -9,6 +9,7 @@ var images: Dictionary = {}
 
 
 func _initialize() -> void:
+	root.set_meta("journey_file","")
 	_play.call_deferred()
 
 

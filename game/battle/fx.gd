@@ -3,10 +3,13 @@ extends RefCounted
 
 const FIELD := Rect2(0, 142, 1280, 352)
 const HIT := 0.42
-const HEAVY := ["烈焰冲撞", "涌浪回旋", "翠枝突刺", "赤焰奔袭"]
-const RUSH := ["撞击", "烈焰冲撞", "熔火角", "赤焰奔袭"]
+const HEAVY := ["烈焰冲撞", "涌浪回旋", "翠枝突刺", "赤焰奔袭","穿云长鸣","断崖横冲","熔光螺旋","青芒角击","双潮回旋","雷弧连闪"]
+const RUSH := ["撞击", "烈焰冲撞", "熔火角", "赤焰奔袭","碎石钳","断崖横冲","青芒角击"]
 # 从外轮廓到亮芯。小图案内每个数字指向同一列色阶，点号留空。
 const PALETTES := {
+	"风": [Color("075e70"),Color("13bbaa"),Color("7ce8b5"),Color("bcffee"),Color("ffffff")],
+	"土": [Color("602c30"),Color("ba5636"),Color("f39250"),Color("ffd397"),Color("fff4da")],
+	"雷": [Color("372075"),Color("7656bd"),Color("fcd441"),Color("fffa95"),Color("ffffff")],
 	"火": [Color("92273b"), Color("f44423"), Color("ff8c1d"), Color("ffdf48"), Color("fffde1")],
 	"水": [Color("16458a"), Color("197fd7"), Color("1ccdfc"), Color("96ffff"), Color("f7ffff")],
 	"木": [Color("185548"), Color("119362"), Color("71cf3e"), Color("def554"), Color("ffffd8")],
@@ -230,7 +233,21 @@ static func _launch(canvas: CanvasItem, t: float, origin: Vector2, contact: Vect
 			canvas.draw_polyline(curve,palette[1],unit*2.3)
 			canvas.draw_polyline(curve,palette[2],unit*1.5)
 			canvas.draw_polyline(curve,palette[3],unit*0.58)
-	_stamp(canvas,point,MOTIFS[element],palette,unit,side)
+	if element == "雷":
+		var previous := point
+		for i in range(1,9):
+			var end := point+back*length*i/8.0+normal*sin(i*4+t*47)*22
+			_stroke(canvas,previous,end,12,palette[0],9)
+			_stroke(canvas,previous,end,7,palette[3],4)
+			previous = end
+		_gleam(canvas,point,38,palette[4])
+	elif element == "风":
+		for i in 3:
+			var a := t*18+TAU*i/3.0
+			canvas.draw_arc(point,unit*8,a,a+1.8,14,palette[3],8)
+			canvas.draw_arc(point,unit*7,a,a+1.6,14,palette[1],4)
+	else:
+		_stamp(canvas,point,MOTIFS[element],palette,unit,side)
 
 
 static func _impact(canvas: CanvasItem, t: float, contact: Vector2, side: float, element: String, heavy: bool) -> void:

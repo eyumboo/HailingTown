@@ -2,13 +2,18 @@ extends "res://ui/duel_field.gd"
 ## 练习赛界面。按键只由 Outing 转发，规则和时间由 Runner 管理。
 
 signal return_requested
+signal wild_finished(snapshot: Dictionary)
 
 const PAUSE_BOX := Rect2(565, 84, 150, 43)
+const CAPTURE := Rect2(879,504,238,44)
+const ESCAPE := Rect2(1124,504,140,44)
+const EXIT_WILD := Rect2(470,413,340,62)
 const MENU := ["继续对战", "重新开始", "回到海铃镇"]
 const FINISH := ["再来一局", "回到海铃镇"]
 const NUMBERS := [KEY_1, KEY_2, KEY_3, KEY_4, KEY_5]
 const KEYPAD := [KEY_KP_1, KEY_KP_2, KEY_KP_3, KEY_KP_4, KEY_KP_5]
 const ELEMENT_COLORS := {
+	"风":Color("99ffe1"),"土":Color("f4ad75"),"雷":Color("ffeb73"),
 	"火": Color("ff9263"), "水": Color("6cdcf8"), "木": Color("a6e27d"), "无": PAPER,
 }
 const QUIET := Color("afc4cf")
@@ -19,6 +24,13 @@ var menu_index := 0
 var hover_pause := false
 var warning_left := 0.0
 var moves: Array
+var switch_panel
+var summary := ""
+
+
+func start_wild(team: Array, id: String) -> void:
+	runner.start_wild(team,id)
+	_sync()
 
 
 func _ready() -> void:
@@ -44,7 +56,7 @@ func _sync() -> void:
 
 
 func _process(delta: float) -> void:
-	if runner.paused or runner.phase == "result":
+	if runner.paused or runner.phase == "result" or switch_panel != null:
 		return
 	clock += delta
 	warning_left = maxf(0.0, warning_left - delta)
@@ -52,6 +64,8 @@ func _process(delta: float) -> void:
 	runner.advance(delta)
 	if phase == "charge" or phase != runner.phase:
 		_sync()
+		if runner.phase == "result" and state.wild:
+			wild_finished.emit(state)
 		if phase != "choice" and runner.phase == "choice" and (selected == 4 or not moves[selected].enabled):
 			# 换人后默认选中进攻，避免按确认键又换回刚退场的队员。
 			selected = 1 if moves[1].enabled else 0
@@ -62,13 +76,37 @@ func _process(delta: float) -> void:
 func _submit(index: int) -> void:
 	if runner.phase != "choice" or runner.paused:
 		return
-	selected = index
+	if state.wild and index == 4 and moves[4].enabled:
+		_open_party()
+		return
+	if index < 5: selected = index
 	if runner.submit(index):
 		warning_left = 0.0
 		_sync()
 	else:
 		warning_left = 1.3
 		queue_redraw()
+
+
+func _open_party() -> void:
+	switch_panel = preload("party_view.gd").new()
+	add_child(switch_panel)
+	switch_panel.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	switch_panel.switch_in(state.teams[0],state.active[0])
+	switch_panel.closed.connect(_close_party)
+	switch_panel.chosen.connect(_choose_party)
+
+
+func _close_party() -> void:
+	switch_panel.queue_free()
+	switch_panel = null
+	queue_redraw()
+
+
+func _choose_party(slot: int) -> void:
+	if runner.submit(4,slot):
+		_close_party()
+		_sync()
 
 
 func _toggle_pause() -> void:
@@ -79,6 +117,10 @@ func _toggle_pause() -> void:
 
 
 func _menu_action() -> void:
+	if state.wild:
+		if runner.phase == "result": return_requested.emit()
+		else: _toggle_pause()
+		return
 	if runner.phase == "result":
 		if menu_index == 0:
 			_restart()
@@ -103,6 +145,9 @@ func _menu_box(i: int) -> Rect2:
 func _point(pos: Vector2, click: bool) -> void:
 	queue_redraw()
 	if runner.phase == "result" or runner.paused:
+		if state.wild:
+			if click and EXIT_WILD.has_point(pos): _menu_action()
+			return
 		for i in (FINISH if runner.phase == "result" else MENU).size():
 			if _menu_box(i).has_point(pos):
 				menu_index = i
@@ -113,7 +158,9 @@ func _point(pos: Vector2, click: bool) -> void:
 	if click and hover_pause:
 		_toggle_pause()
 	elif runner.phase == "choice":
-		for i in moves.size():
+		if state.wild and click and CAPTURE.has_point(pos): _submit(5)
+		elif state.wild and click and ESCAPE.has_point(pos): _submit(6)
+		for i in 5:
 			if _move_box(i).has_point(pos):
 				if i != selected: warning_left = 0.0
 				selected = i
@@ -122,6 +169,9 @@ func _point(pos: Vector2, click: bool) -> void:
 
 
 func handle_input(event: InputEvent) -> void:
+	if switch_panel != null:
+		switch_panel.handle_input(event)
+		return
 	if event is InputEventMouseMotion:
 		_point(event.position, false)
 		return
@@ -142,6 +192,9 @@ func handle_input(event: InputEvent) -> void:
 		if result: return_requested.emit()
 		else: _toggle_pause()
 	elif result or runner.paused:
+		if state.wild:
+			if confirm: _menu_action()
+			return
 		if step:
 			menu_index = posmod(menu_index + step, FINISH.size() if result else MENU.size())
 		elif result and key == KEY_R: _restart()
@@ -149,7 +202,9 @@ func handle_input(event: InputEvent) -> void:
 	elif runner.phase == "choice":
 		if step:
 			warning_left = 0.0
-			selected = posmod(selected + step, moves.size())
+			selected = posmod(selected + step, 5)
+		elif state.wild and key == KEY_C: _submit(5)
+		elif state.wild and key == KEY_F: _submit(6)
 		elif confirm: _submit(selected)
 		elif key in NUMBERS: _submit(NUMBERS.find(key))
 		elif key in KEYPAD: _submit(KEYPAD.find(key))
@@ -161,12 +216,13 @@ func _draw() -> void:
 		_status(side)
 	panel(Rect2(512, 14, 256, 62), BLUE, GOLD)
 	bell(Vector2(550, 45), 2)
-	caption("海滨练习赛", Vector2(661, 45), 27, PAPER, title_face)
+	caption("滨海草原" if state.wild else "海滨练习赛", Vector2(661, 45), 27, PAPER, title_face)
 	panel(PAUSE_BOX, SEA if hover_pause else BLUE, WHITE if hover_pause else GOLD, false)
 	key_hint("Esc", "暂停", PAUSE_BOX.get_center())
 	_commands()
 	if runner.paused or runner.phase == "result":
-		_overlay()
+		if state.wild: _wild_overlay()
+		else: _overlay()
 
 
 func _bar(box: Rect2, value: float, tint: Color) -> void:
@@ -185,7 +241,7 @@ func _status(side: int) -> void:
 	var bar: int = state.bars[side]
 	panel(Rect2(p, Vector2(420, 116)), BLUE, GOLD if bar == 100 else accent)
 	plaque(Rect2(p+Vector2(16,12),Vector2(58,29)), accent, 6)
-	caption("我方" if side == 0 else "对手", p+Vector2(45,26), 18, INK)
+	caption("我方" if side == 0 else ("野生" if state.wild else "对手"), p+Vector2(45,26), 18, INK)
 	caption(unit.name, p+Vector2(125,25), 24, WHITE)
 	diamond(p+Vector2(189,27), 18, ELEMENT_COLORS[unit.element])
 	caption(unit.element, p+Vector2(189,26), 16, INK)
@@ -245,22 +301,31 @@ func _commands() -> void:
 	plaque(Rect2(24,509,123,34), GOLD if ready else TEAL, 7)
 	caption(phase,Vector2(85,525),20,INK)
 	var report := "行动条蓄满即可出招，选择时战斗暂停。"
+	if state.wild: report = "野生精灵的 HP 越低，潮铃捕获率越高。"
 	if not runner.event.is_empty():
 		report = runner.event.text
-		if runner.phase == "action" and runner.progress < 0.42:
+		if runner.phase == "action" and runner.progress < (0.79 if runner.event.kind=="capture" else IMPACT):
 			var e := runner.event
 			var user: Dictionary = runner.before.teams[e.side][runner.before.active[e.side]]
-			report = "%s准备换人" % user.name if e.kind == "switch" else "%s使出%s" % [user.name,e.name]
+			if e.kind == "capture": report = "潮铃正在共鸣……"
+			elif e.kind == "escape": report = "准备撤离……"
+			else: report = "%s准备换人" % user.name if e.kind == "switch" else "%s使出%s" % [user.name,e.name]
 	caption(report,Vector2(510,525),20,WHITE)
-	caption("火 克 木     木 克 水     水 克 火",Vector2(1080,525),17,PAPER)
-	for i in moves.size():
+	if state.wild:
+		panel(CAPTURE,SEA if ready else BLUE,GOLD if ready else QUIET,false)
+		panel(ESCAPE,BLUE,WHITE if ready else QUIET,false)
+		key_hint("C","潮铃捕获  %d%%" % state.chance,CAPTURE.get_center(),GOLD if ready else QUIET)
+		key_hint("F","逃跑",ESCAPE.get_center(),WHITE if ready else QUIET)
+	else:
+		caption("火 克 木     木 克 水     水 克 火",Vector2(1080,525),17,PAPER)
+	for i in 5:
 		_move_card(i, moves[i], ready)
 	var move: Dictionary = moves[selected]
 	var detail: String = move.description
 	if move.kind == "switch": detail += "   ·   消耗本次行动，保留各自 EP"
 	if ready and not move.enabled:
 		if move.kind == "switch":
-			detail = "替补已倒下，不能换人"
+			detail = "没有可换上场的队员"
 		else:
 			var missing: int = move.cost - _visible_unit(0).ep
 			detail = "还差 %d EP    " % missing + detail
@@ -294,6 +359,12 @@ func _move_card(i: int, move: Dictionary, ready: bool) -> void:
 	diamond(p+Vector2(199,31),20,accent)
 	caption(badge,p+Vector2(199,30),17,INK)
 	if move.kind == "switch":
+		if state.wild:
+			var count := 0
+			for j in state.teams[0].size():
+				if j != state.active[0] and state.teams[0][j].hp > 0: count += 1
+			caption("%d 只可换" % count if count else "无可换队员",p+Vector2(118,71),18,accent)
+			return
 		var reserve: Dictionary = state.teams[0][1 - state.active[0]]
 		caption(reserve.name if reserve.hp else "已倒下",p+Vector2(118,71),18,accent)
 		return
@@ -306,6 +377,35 @@ func _move_card(i: int, move: Dictionary, ready: bool) -> void:
 	caption("%d EP" % move.cost,p+Vector2(58,71),18,cost_color)
 	draw_rect(Rect2(p+Vector2(108,61),Vector2(2,22)),Color("547289"))
 	caption(sub,p+Vector2(163,71),17,accent)
+
+
+func _wild_overlay() -> void:
+	draw_rect(VIEW,Color("071b34a6"))
+	var result := runner.phase == "result"
+	if result and state.outcome == "caught":
+		var guest: Dictionary = state.teams[1][0]
+		var tex := Roster.texture(guest.id)
+		panel(Rect2(337,106,606,443),BLUE,GOLD)
+		caption("捕获成功",Vector2(640,152),32,GOLD,title_face)
+		for d in [-1,1]:
+			star(Vector2(640+d*98,151),11,GOLD)
+			star(Vector2(640+d*121,149),6,WHITE)
+		var size := tex.get_size()*minf(192.0/tex.get_width(),146.0/tex.get_height())
+		draw_texture_rect(tex,Rect2(Vector2(640,255)-size/2,size),false)
+		caption("%s   ·   %s属性" % [guest.name,guest.element],Vector2(640,348),21,ELEMENT_COLORS[guest.element])
+		caption(summary,Vector2(640,386),19,WHITE)
+	else:
+		panel(Rect2(358,157,564,388),BLUE,GOLD)
+		bell(Vector2(640,210),3)
+		var title := "对战暂停"
+		if result: title = {"escaped":"成功脱离","lost":"队伍已返回海铃镇","won":"野外战斗胜利"}[state.outcome]
+		caption(title,Vector2(640,266),34,GOLD,title_face)
+		caption(summary if result else "我方行动时，按 C 尝试捕获，按 F 逃跑。",Vector2(640,330),20,WHITE)
+	var label := "继续战斗"
+	if result: label = "返回海铃镇" if state.outcome == "lost" else "返回草原"
+	panel(EXIT_WILD,GOLD,WHITE)
+	caption(label,EXIT_WILD.get_center(),24,INK)
+	key_hint("Enter","确认",Vector2(640,506))
 
 
 func _overlay() -> void:

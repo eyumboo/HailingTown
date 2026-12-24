@@ -6,7 +6,7 @@ $ErrorActionPreference = 'Stop'
 $root = (Resolve-Path -LiteralPath (Join-Path $PSScriptRoot '..')).Path
 $engine = (Resolve-Path -LiteralPath $Godot).Path
 $out = Join-Path $root 'build'
-$release = Join-Path $out 'Hailing-v0.1.3'
+$release = Join-Path $out 'Hailing-v0.1.4'
 $envBefore = $env:APPDATA
 
 function Invoke-HailingCheck {
@@ -22,11 +22,11 @@ function Invoke-HailingCheck {
 }
 
 function Test-HailingRelease {
-    param([string]$Script, [string]$LogName, [string]$Expect)
+    param([string]$Script, [string]$LogName, [string]$Expect, [string[]]$Extra = @())
     $log = Join-Path $out $LogName
     $test = Join-Path $root $Script
     $arguments = @('--headless','--quit-after','1200','--script',"`"$test`"",'--log-file',"`"$log`"")
-    $check = Start-Process -FilePath (Join-Path $release 'Hailing.exe') -ArgumentList $arguments -PassThru -Wait -WindowStyle Hidden
+    $check = Start-Process -FilePath (Join-Path $release 'Hailing.exe') -ArgumentList ($arguments + $Extra) -PassThru -Wait -WindowStyle Hidden
     if ($check.ExitCode -ne 0 -or !(Select-String -LiteralPath $log -Pattern $Expect) -or (Select-String -LiteralPath $log -Pattern 'ERROR:|Parse Error|SCRIPT ERROR')) {
         throw "Release tests failed, see $log"
     }
@@ -50,12 +50,16 @@ try {
     Invoke-HailingCheck -Name 'runner' -Options @('--script','../tests/runner/run.gd') -Expect 'runner checks=\d+ failures=0'
     Invoke-HailingCheck -Name 'duel-playtest' -Options @('--quit-after','1200','--script','../tests/duel_playtest.gd') -Expect 'DUEL-PLAYTEST \d+ checks, 0 failed'
     Invoke-HailingCheck -Name 'duel-motion' -Options @('--quit-after','1200','--script','../tests/duel_motion.gd') -Expect 'DUEL-MOTION .* errors=0'
+    Invoke-HailingCheck -Name 'prairie' -Options @('--quit-after','1200','--script','../tests/prairie.gd') -Expect 'PRAIRIE checks=\d+ errors=0'
     if (!$TestOnly) {
         Invoke-HailingCheck -Name 'export' -Options @('--export-release','Windows Desktop')
         $exe = Join-Path $release 'Hailing.exe'
         Test-HailingRelease 'tests/playtest.gd' 'release-test.log' '^PLAYTEST \d+ checks, 0 failed'
         Test-HailingRelease 'tests/duel_playtest.gd' 'release-duel.log' '^DUEL-PLAYTEST \d+ checks, 0 failed'
         Test-HailingRelease 'tests/duel_motion.gd' 'release-motion.log' '^DUEL-MOTION .* errors=0'
+        $saveId = [DateTime]::UtcNow.Ticks.ToString()
+        Test-HailingRelease 'tests/prairie.gd' 'release-prairie.log' '^PRAIRIE checks=\d+ errors=0' @('--','--write',$saveId)
+        Test-HailingRelease 'tests/prairie.gd' 'release-resume.log' '^PRAIRIE checks=\d+ errors=0' @('--','--read',$saveId)
         Copy-Item -LiteralPath 'third_party/godot/LICENSE.txt','third_party/godot/COPYRIGHT.txt','PLAY.md' -Destination $release
         Compress-Archive -LiteralPath $release -DestinationPath "$release-Windows.zip" -Force
         Get-FileHash -LiteralPath $exe -Algorithm SHA256 | Format-List

@@ -5,8 +5,10 @@ const Runner = preload("res://battle/runner.gd")
 const Roster = preload("res://art/duel/roster.gd")
 const Fx = preload("res://battle/fx.gd")
 const PIER := preload("res://ui/pier.png")
+const HILLS := preload("res://ui/hills.png")
 const FEET := [Vector2(298, 464), Vector2(976, 427)]
-const HEIGHT := {"ember": 239, "tide": 246, "bud": 246, "kiln": 210}
+const HEIGHT := {"ember":239,"tide":246,"bud":246,"kiln":210,
+	"reed":248,"crag":224,"lamp":175,"oat":205,"ray":205,"spark":161}
 const IMPACT := Fx.HIT
 const REPLACE := 0.74
 
@@ -66,8 +68,8 @@ func _draw_field() -> void:
 	var camera := _field_camera()
 	var t := _effect_time()
 	draw_set_transform_matrix(camera)
-	draw_texture_rect(PIER,Rect2(0,-36,1280,720),false)
-	Fx.ambient(self,clock)
+	draw_texture_rect(HILLS if state.wild else PIER,Rect2(0,-36,1280,720),false)
+	if not state.wild: Fx.ambient(self,clock)
 	var attack: bool = runner.phase == "action" and runner.event.kind == "attack"
 	if attack: Fx.backdrop(self,runner.event,t)
 	var left := _actor(0,t)
@@ -80,11 +82,36 @@ func _draw_field() -> void:
 			var side: int = 1-e.side
 			var victim: Dictionary = runner.before.teams[side][runner.before.active[side]]
 			target = FEET[side] - Vector2(0,HEIGHT[victim.id]*0.5)
-		Fx.action(self,e,t,left if e.side == 0 else right,target)
+		if e.kind == "capture": _draw_bell_cast(left,right,t,e.caught)
+		else: Fx.action(self,e,t,left if e.side == 0 else right,target)
 	draw_set_transform_matrix(Transform2D.IDENTITY)
 	if attack:
 		_technique(runner.event)
 		if runner.progress >= IMPACT: _damage_number(runner.event)
+
+
+func _draw_bell_cast(source: Vector2, target: Vector2, t: float, caught: bool) -> void:
+	var u := smoothstep(0,IMPACT,t)
+	var at := (source+Vector2(74,-60)).lerp(target,u)+Vector2.UP*103*sin(u*PI)
+	if t >= IMPACT:
+		var progress := (t-IMPACT)/(1-IMPACT)
+		var tint := GOLD if progress < 0.64 or caught else Color("ff987b")
+		var radius := 145*(1.0-smoothstep(0.0,0.67,progress))
+		if not caught: radius += 152*smoothstep(0.64,1,progress)
+		for i in 14:
+			var point := at+Vector2.from_angle(i*TAU/14.0+t*4)*(radius+22)
+			star(point,6+i%3,tint)
+		draw_arc(at,radius+18,0,TAU,48,Color(tint,0.8),4)
+		if progress > 0.65 and not caught: at.y -= smoothstep(0.65,1,progress)*95
+	bell(at,4)
+
+
+func _figure(tex: Texture2D, rect: Rect2, tint: Color, mirror: bool) -> void:
+	if mirror:
+		var flip := Transform2D(Vector2.LEFT,Vector2.DOWN,Vector2(rect.get_center().x*2,0))
+		draw_set_transform_matrix(_field_camera()*flip)
+	draw_texture_rect(tex,rect,false,tint)
+	if mirror: draw_set_transform_matrix(_field_camera())
 
 
 func _technique(event: Dictionary) -> void:
@@ -128,6 +155,7 @@ func _actor(side: int, p: float) -> Vector2:
 	var size_px := (tex.get_size() * (float(HEIGHT[unit.id]) / tex.get_height())).round()
 	var at: Vector2 = FEET[side]
 	var facing := 1 if side == 0 else -1
+	var mirror: bool = side == 0 and unit.id in Roster.WILD
 	var rise := 0.0
 	var tint := Color.WHITE
 	if runner.phase == "action":
@@ -146,7 +174,7 @@ func _actor(side: int, p: float) -> Vector2:
 								var old := _rush_path(side,p-0.035*k)
 								var trace := Rect2(old-Vector2(size_px.x*0.5,size_px.y+rise),size_px)
 								var ghost: Color = Fx.PALETTES[e.element][3]
-								draw_texture_rect(tex,trace,false,Color(ghost,0.28/k))
+								_figure(tex,trace,Color(ghost,0.28/k),mirror)
 					else:
 						var lunge := smoothstep(0.09,0.23,p) - smoothstep(0.34,0.75,p)
 						at.x += facing * (79*lunge - 19*sin(PI*clampf(p/0.19,0,1)))
@@ -155,6 +183,9 @@ func _actor(side: int, p: float) -> Vector2:
 					var fade := smoothstep(0.04,IMPACT,p) - smoothstep(IMPACT,0.86,p)
 					at.x -= facing * 84*fade
 					tint.a = 1-fade
+		elif e.kind == "capture":
+			tint.a = 1.0-smoothstep(IMPACT,0.77,p)
+			if not e.caught: tint.a += smoothstep(0.79,1,p)
 		elif e.kind == "attack" and p >= IMPACT:
 			var hit := clampf((p-IMPACT)/0.29,0,1)
 			var force := 1.0 if e.name in Fx.HEAVY else 0.67
@@ -170,12 +201,12 @@ func _actor(side: int, p: float) -> Vector2:
 					tint.a = smoothstep(REPLACE,0.96,p)
 					at.x -= facing*74*(1-tint.a)
 					rise = 10*sin(PI*tint.a)
-	elif unit.hp == 0:
+	elif unit.hp == 0 or (side == 1 and state.outcome == "caught"):
 		tint.a = 0
 	at = at.round()
 	var box := Rect2(at-Vector2(roundf(size_px.x/2),size_px.y+roundf(rise)),size_px)
 	_shadow(at+Vector2(0,-8),size_px.x*0.51,tint.a)
-	draw_texture_rect(tex,box,false,tint)
+	_figure(tex,box,tint,mirror)
 	if unit.guard and tint.a > 0.7:
 		var sign_at := at + Vector2(facing * (size_px.x/2 + 26), -62)
 		panel(Rect2(sign_at-Vector2(41,18),Vector2(82,36)),BLUE,TEAL,false)

@@ -10,6 +10,7 @@ var errors := 0
 
 
 func _initialize() -> void:
+	root.set_meta("journey_file","")
 	_play.call_deferred()
 
 

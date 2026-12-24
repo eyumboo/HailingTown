@@ -1,21 +1,19 @@
 extends RefCounted
-## P2 练习赛。行动条、出场位置和 EP 由 Battle 统一管理。
+## 练习赛与野外战共享行动条、技能和击倒流程。
 
 const Battle = preload("battle.gd")
+const Species = preload("species.gd")
 const POWER := [15, 26, 0, 42]
-const STRONG_AGAINST := {"火": "木", "木": "水", "水": "火"}
-const MOVES := {
-	"ember": ["火花弹", "烈焰冲撞"],
-	"tide": ["水流击", "涌浪回旋"],
-	"bud": ["飞叶斩", "翠枝突刺"],
-	"kiln": ["熔火角", "赤焰奔袭"],
-}
+const STRONG_AGAINST := {"火":"木", "木":"水","水":"火","雷":"水","土":"雷","风":"木"}
 
 var _battle := Battle.new()
 var _teams: Array = []
 var _turns := 0
 var _winner := -1
 var _ai_switched := false
+var wild := false
+var outcome := ""
+var rng := RandomNumberGenerator.new()
 
 
 func _init() -> void:
@@ -23,24 +21,33 @@ func _init() -> void:
 
 
 func reset() -> void:
-	_teams = [
-		[_unit("ember", "炭团獾", "火", 100, 12), _unit("tide", "浪花獭", "水", 98, 13)],
-		[_unit("bud", "芽冠鹿", "木", 100, 11), _unit("kiln", "赤陶犀", "火", 116, 9)],
-	]
-	_battle.start(
-		[_teams[0][0].speed, _teams[0][1].speed],
-		[_teams[1][0].speed, _teams[1][1].speed], 2, 5, 4, 0
-	)
+	wild = false
+	_start([Species.make("ember"),Species.make("tide")],[Species.make("bud"),Species.make("kiln")])
+
+
+func start_wild(party: Array, species: String) -> void:
+	wild = true
+	_start(party.duplicate(true),[Species.make(species)])
+
+
+func _start(players: Array, rivals: Array) -> void:
+	_teams = [players,rivals]
+	_battle.start(players.map(func(u):return u.speed),rivals.map(func(u):return u.speed),2,5,4,0)
 	_turns = 0
 	_winner = -1
 	_ai_switched = false
+	outcome = ""
 
 
-func _unit(id: String, title: String, element: String, hp: int, speed: int) -> Dictionary:
-	return {
-		"id": id, "name": title, "element": element, "hp": hp, "max_hp": hp,
-		"speed": speed, "guard": false,
-	}
+func _reserve(side: int, current: int) -> int:
+	for i in _teams[side].size():
+		if i != current and _teams[side][i].hp > 0: return i
+	return -1
+
+
+func chance() -> int:
+	var target: Dictionary = _teams[1][0]
+	return clampi(roundi(25+80*(1.0-float(target.hp)/target.max_hp)),25,95)
 
 
 func tick() -> int:
@@ -52,11 +59,14 @@ func snapshot() -> Dictionary:
 	state.teams = _teams.duplicate(true)
 	for side in 2:
 		state.bars[side] = mini(state.bars[side], Battle.BAR_SIZE)
-		for slot in 2:
+		for slot in _teams[side].size():
 			state.teams[side][slot].ep = state.ep[side][slot]
 	state.erase("ep")
 	state.winner = _winner
 	state.turns = _turns
+	state.outcome = outcome
+	state.wild = wild
+	if wild: state.chance = chance()
 	if _winner != -1:
 		state.ready = -1
 	return state
@@ -68,17 +78,23 @@ func options(side: int) -> Array:
 	var state := _battle.state()
 	var slot: int = state.active[side]
 	var user: Dictionary = _teams[side][slot]
-	var bench: Dictionary = _teams[side][1 - slot]
+	var other := _reserve(side,slot)
+	var bench: Dictionary = _teams[side][other] if other >= 0 else user
 	var target: Dictionary = _teams[1 - side][state.active[1 - side]]
-	var moves: Array = MOVES[user.id]
-	var reserve := "%s %d/%dHP %dEP" % [bench.name, bench.hp, bench.max_hp, state.ep[side][1 - slot]]
+	var data: Array = Species.DATA[user.id]
+	var reserve := "选择一只健康队员"
+	if not wild and other >= 0:
+		reserve = "%s %d/%dHP %dEP" % [bench.name, bench.hp, bench.max_hp, state.ep[side][other]]
 	var choices := [
 		_option("撞击", "无", 0, "attack"),
-		_option(moves[0], user.element, 2, "attack"),
+		_option(data[4], user.element, 2, "attack"),
 		_option("防御", "无", 0, "guard", "下次受击伤害减半，换人解除"),
-		_option(moves[1], user.element, 4, "attack"),
+		_option(data[5], user.element, 4, "attack"),
 		_option("换人", bench.element, 0, "switch", reserve),
 	]
+	if wild and side == 0:
+		choices.append(_option("潮铃","无",0,"capture","生命越低越易捕获"))
+		choices.append(_option("逃跑","无",0,"escape","保留当前生命返回草原"))
 	for index in choices.size():
 		var item: Dictionary = choices[index]
 		if item.kind == "attack":
@@ -87,7 +103,7 @@ func options(side: int) -> Array:
 			item.description = "威力 %d · 预计伤害 %d" % [POWER[index], damage]
 		if _winner != -1:
 			item.reason = "对战已结束"
-		elif item.kind == "switch" and bench.hp == 0:
+		elif item.kind == "switch" and other < 0:
 			item.reason = "替补已倒下"
 		elif item.cost > state.ep[side][slot]:
 			item.reason = "EP 不足"
@@ -121,6 +137,9 @@ func choose_ai() -> int:
 	if _winner != -1 or _battle.ready_side() != 1:
 		return -1
 	var choices := options(1)
+	if wild:
+		if _turns%5 == 4 and choices[3].enabled: return 3
+		return 1 if choices[1].enabled else 0
 	var active: Array = _battle.state().active
 	var target: Dictionary = _teams[0][active[0]]
 	var user: Dictionary = _teams[1][active[1]]
@@ -140,7 +159,7 @@ func choose_ai() -> int:
 	return best
 
 
-func resolve(side: int, index: int) -> Dictionary:
+func resolve(side: int, index: int, chosen_slot := -1) -> Dictionary:
 	if _winner != -1 or side < 0 or side != _battle.ready_side():
 		return {}
 	var choices := options(side)
@@ -154,9 +173,11 @@ func resolve(side: int, index: int) -> Dictionary:
 		"damage": 0, "multiplier": move.multiplier, "ko": false, "replaced": false, "text": "",
 	}
 	if move.kind == "switch":
-		var reserve: int = 1 - active[side]
+		var reserve := _reserve(side,active[side]) if chosen_slot == -1 else chosen_slot
+		if reserve < 0 or reserve >= _teams[side].size() or _teams[side][reserve].hp <= 0: return {}
 		if not _battle.switch_to(side, reserve):
 			return {}
+		event.element = _teams[side][reserve].element
 		user.guard = false
 		if side == 1:
 			_ai_switched = true
@@ -164,7 +185,19 @@ func resolve(side: int, index: int) -> Dictionary:
 	else:
 		if not _battle.act(side, move.cost):
 			return {}
-		if move.kind == "guard":
+		if move.kind == "capture":
+			event.caught = rng.randi_range(1,100) <= chance()
+			if event.caught:
+				outcome = "caught"
+				_winner = 0
+				event.text = "潮铃回应了%s的心跳。" % _teams[1][0].name
+			else:
+				event.text = "%s挣脱了潮铃！" % _teams[1][0].name
+		elif move.kind == "escape":
+			event.text = "成功离开了战斗。"
+			outcome = "escaped"
+			_winner = 0
+		elif move.kind == "guard":
 			user.guard = true
 			event.text = "%s进入防御，下次受击伤害减半。" % user.name
 		else:
@@ -183,12 +216,13 @@ func _hit(event: Dictionary, index: int, user: Dictionary, target_slot: int) -> 
 	if target.hp > 0:
 		return
 	event.ko = true
-	var reserve: Dictionary = _teams[side][1 - target_slot]
-	event.replaced = reserve.hp > 0
-	_battle.knockout(side, 1 - target_slot if event.replaced else -1)
+	var replacement := _reserve(side,target_slot)
+	event.replaced = replacement >= 0
+	_battle.knockout(side,replacement)
 	event.text = "%s用%s击倒%s" % [user.name, event.name, target.name]
 	if event.replaced:
-		event.text += "，%s上场。" % reserve.name
+		event.text += "，%s上场。" % _teams[side][replacement].name
 	else:
 		event.text += "。"
 		_winner = event.side
+		outcome = "won" if _winner == 0 else "lost"
