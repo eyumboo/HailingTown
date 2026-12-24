@@ -6,7 +6,7 @@ $ErrorActionPreference = 'Stop'
 $root = (Resolve-Path -LiteralPath (Join-Path $PSScriptRoot '..')).Path
 $engine = (Resolve-Path -LiteralPath $Godot).Path
 $out = Join-Path $root 'build'
-$release = Join-Path $out 'Hailing-v0.1.4'
+$release = Join-Path $out 'Hailing-v0.1.5'
 $envBefore = $env:APPDATA
 
 function Invoke-HailingCheck {
@@ -51,6 +51,10 @@ try {
     Invoke-HailingCheck -Name 'duel-playtest' -Options @('--quit-after','1200','--script','../tests/duel_playtest.gd') -Expect 'DUEL-PLAYTEST \d+ checks, 0 failed'
     Invoke-HailingCheck -Name 'duel-motion' -Options @('--quit-after','1200','--script','../tests/duel_motion.gd') -Expect 'DUEL-MOTION .* errors=0'
     Invoke-HailingCheck -Name 'prairie' -Options @('--quit-after','1200','--script','../tests/prairie.gd') -Expect 'PRAIRIE checks=\d+ errors=0'
+    Invoke-HailingCheck -Name 'p4-gallery' -Options @('--quit-after','1200','--script','../tests/p4_02.gd','--','--text') -Expect 'P4-02 gallery: \d+ checks, 0 failures'
+    Invoke-HailingCheck -Name 'p4-rules' -Options @('--quit-after','1200','--script','../tests/p4_03.gd') -Expect 'P4_03 checks=\d+ failures=0'
+    Invoke-HailingCheck -Name 'p4-growth' -Options @('--quit-after','1200','--script','../tests/p4_04.gd') -Expect 'P4_04 checks=\d+ failures=0'
+    Invoke-HailingCheck -Name 'p4-integration' -Options @('--quit-after','1200','--script','../tests/p4_journey.gd') -Expect 'P4-UI checks=\d+ errors=0'
     if (!$TestOnly) {
         Invoke-HailingCheck -Name 'export' -Options @('--export-release','Windows Desktop')
         $exe = Join-Path $release 'Hailing.exe'
@@ -60,6 +64,8 @@ try {
         $saveId = [DateTime]::UtcNow.Ticks.ToString()
         Test-HailingRelease 'tests/prairie.gd' 'release-prairie.log' '^PRAIRIE checks=\d+ errors=0' @('--','--write',$saveId)
         Test-HailingRelease 'tests/prairie.gd' 'release-resume.log' '^PRAIRIE checks=\d+ errors=0' @('--','--read',$saveId)
+        Test-HailingRelease 'tests/p4_journey.gd' 'release-p4.log' '^P4-UI checks=\d+ errors=0' @('--','--write',$saveId)
+        Test-HailingRelease 'tests/p4_journey.gd' 'release-p4-read.log' '^P4-UI checks=\d+ errors=0' @('--','--read',$saveId)
         Copy-Item -LiteralPath 'third_party/godot/LICENSE.txt','third_party/godot/COPYRIGHT.txt','PLAY.md' -Destination $release
         Compress-Archive -LiteralPath $release -DestinationPath "$release-Windows.zip" -Force
         Get-FileHash -LiteralPath $exe -Algorithm SHA256 | Format-List

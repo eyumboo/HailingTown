@@ -6,6 +6,11 @@ const Roster = preload("res://art/duel/roster.gd")
 const Fx = preload("res://battle/fx.gd")
 const PIER := preload("res://ui/pier.png")
 const HILLS := preload("res://ui/hills.png")
+const BREAKWATER := preload("res://ui/breakwater.png")
+const BEACON := preload("res://art/duel/beacon.png")
+# 给部位选择区 (450,190)–(830,322) 和顶部状态栏留出空间。
+const BEACON_BOX := Rect2(868, 156, 314, 314)
+const TRIAL_FIT := Vector2(276, 244)
 const FEET := [Vector2(298, 464), Vector2(976, 427)]
 const HEIGHT := {"ember":239,"tide":246,"bud":246,"kiln":210,
 	"reed":248,"crag":224,"lamp":175,"oat":205,"ray":205,"spark":161}
@@ -39,6 +44,37 @@ func _display_hp(side: int, slot: int) -> int:
 	return roundi(lerpf(start,hp,smoothstep(IMPACT,0.64,runner.progress)))
 
 
+func _field_state() -> Dictionary:
+	if runner.phase == "action" and runner.progress < IMPACT:
+		return runner.before
+	return state
+
+
+func _actor_size(id: String, tex: Texture2D) -> Vector2:
+	if id == "beacon":
+		return BEACON_BOX.size
+	var size_px := tex.get_size()
+	if id in HEIGHT:
+		return (size_px * (float(HEIGHT[id]) / size_px.y)).round()
+	# 展厅包含修长、扁平、展开翅膀的不同轮廓，横纵两个方向都要限幅。
+	var fit := TRIAL_FIT / size_px
+	return (size_px * minf(fit.x, fit.y)).round().max(Vector2.ONE)
+
+
+func _mirror_actor(id: String, side: int) -> bool:
+	return side == 0 and (id in Roster.WILD or id.begins_with("ex"))
+
+
+func _target_point(event: Dictionary) -> Vector2:
+	# 破坏后状态会自动选回本体。整次攻击的落点仍由出手记录决定。
+	if event.side == 0 and state.get("boss", false):
+		return Fx.part_point(BEACON_BOX, event.get("part", 0))
+	var side: int = 1 - event.side
+	var id: String = runner.before.teams[side][runner.before.active[side]].id
+	var height: float = HEIGHT[id] if id in HEIGHT else _actor_size(id, Roster.texture(id)).y
+	return FEET[side] - Vector2(0, height * 0.5)
+
+
 ## 只重排命中之后的表现帧。规则时间、扣血点和替补入场点保持一致。
 func _effect_time() -> float:
 	var p := runner.progress
@@ -68,26 +104,67 @@ func _draw_field() -> void:
 	var camera := _field_camera()
 	var t := _effect_time()
 	draw_set_transform_matrix(camera)
-	draw_texture_rect(HILLS if state.wild else PIER,Rect2(0,-36,1280,720),false)
-	if not state.wild: Fx.ambient(self,clock)
+	var boss: bool = state.get("boss", false)
+	if boss:
+		draw_texture_rect(BREAKWATER,Rect2(0,-36,1280,720),false)
+		Fx.breakwater(self,clock,_field_state().stage == 2)
+	else:
+		draw_texture_rect(HILLS if state.wild else PIER,Rect2(0,-36,1280,720),false)
+		if not state.wild: Fx.ambient(self,clock)
 	var attack: bool = runner.phase == "action" and runner.event.kind == "attack"
 	if attack: Fx.backdrop(self,runner.event,t)
 	var left := _actor(0,t)
-	var right := _actor(1,t)
+	var right := _beacon(t) if boss else _actor(1,t)
 	if runner.phase == "action":
 		var e := runner.event
 		var target := right if e.side == 0 else left
 		if attack:
 			# 落点留在命中处，避免爆点跟随被击飞的目标移动。
-			var side: int = 1-e.side
-			var victim: Dictionary = runner.before.teams[side][runner.before.active[side]]
-			target = FEET[side] - Vector2(0,HEIGHT[victim.id]*0.5)
+			target = _target_point(e)
 		if e.kind == "capture": _draw_bell_cast(left,right,t,e.caught)
-		else: Fx.action(self,e,t,left if e.side == 0 else right,target)
+		else: Fx.action(self,e,t,left if e.side == 0 else right,target,boss)
 	draw_set_transform_matrix(Transform2D.IDENTITY)
 	if attack:
 		_technique(runner.event)
 		if runner.progress >= IMPACT: _damage_number(runner.event)
+
+
+func _beacon(p: float) -> Vector2:
+	var visible_state := _field_state()
+	var box := BEACON_BOX
+	var tint := Color.WHITE
+	var origin_part := 0
+	var fracture := -1.0
+	var target := -1
+	if runner.phase == "choice":
+		target = visible_state.part
+	if runner.phase == "action" and runner.event.kind == "attack":
+		var e := runner.event
+		if e.side == 1:
+			if e.name in ["引潮微光", "灯塔怒潮"]: origin_part = 2
+			elif e.name in ["巨钳横扫", "裂礁连钳"]: origin_part = 1
+			var push := smoothstep(0.12, 0.29, p) - smoothstep(0.38, 0.72, p)
+			box.position.x -= roundf(19 * push)
+		else:
+			target = clampi(e.get("part", 0), 0, 2)
+			if p >= IMPACT:
+				var hit := clampf((p - IMPACT) / 0.26, 0, 1)
+				box.position.x += roundf(12 * sin(hit * PI) * (1 - hit))
+				tint = Color(1.92, 2.18, 2.45).lerp(Color.WHITE, smoothstep(0, 0.36, hit))
+				if target > 0 and runner.before.parts[target].hp > 0 and state.parts[target].hp == 0:
+					fracture = (p - IMPACT) / (1 - IMPACT)
+				if e.ko:
+					tint.a = 1 - smoothstep(0.53, REPLACE, p)
+					box.position.y += roundf(20 * (1 - tint.a))
+	elif visible_state.parts[0].hp <= 0:
+		tint.a = 0
+	if tint.a > 0:
+		var base := box.get_center() + Vector2(13, 138)
+		_shadow(base, 133, tint.a)
+		Fx.tide(self, box, visible_state, clock, tint.a)
+		draw_texture_rect(BEACON, box, false, tint)
+		Fx.beacon(self, box, visible_state, clock, target, fracture, tint.a)
+	return Fx.part_point(box, origin_part)
 
 
 func _draw_bell_cast(source: Vector2, target: Vector2, t: float, caught: bool) -> void:
@@ -122,14 +199,16 @@ func _technique(event: Dictionary) -> void:
 	var center := Vector2(640-side*68*(1.0-fade),159)
 	var bright: Color = Fx.PALETTES[event.element][3]
 	var big: bool = event.name in Fx.HEAVY
-	var width := 105 if big else 87
+	var font_size := 27 if big else 23
+	var name_width := heavy.get_string_size(event.name,HORIZONTAL_ALIGNMENT_LEFT,-1,font_size).x
+	var width := maxf(105 if big else 87, name_width*0.5 + 20)
 	if fade < 0.01: return
 	var ribbon := PackedVector2Array([center+Vector2(-width+16,-21),center+Vector2(width+16,-21),
 		center+Vector2(width-16,21),center+Vector2(-width-16,21)])
 	draw_colored_polygon(ribbon,Color(INK,0.88*fade))
 	draw_line(ribbon[0],ribbon[1],Color(bright,fade),3)
 	draw_line(ribbon[2],ribbon[3],Color(bright,fade),3)
-	caption(event.name,center,27 if big else 23,Color(WHITE,fade),heavy,4,Color(INK,fade))
+	caption(event.name,center,font_size,Color(WHITE,fade),heavy,4,Color(INK,fade))
 
 
 func _shadow(at: Vector2, width: float, alpha: float) -> void:
@@ -152,10 +231,10 @@ func _rush_path(side: int, p: float) -> Vector2:
 func _actor(side: int, p: float) -> Vector2:
 	var unit := _visible_unit(side)
 	var tex := Roster.texture(unit.id)
-	var size_px := (tex.get_size() * (float(HEIGHT[unit.id]) / tex.get_height())).round()
+	var size_px := _actor_size(unit.id,tex)
 	var at: Vector2 = FEET[side]
 	var facing := 1 if side == 0 else -1
-	var mirror: bool = side == 0 and unit.id in Roster.WILD
+	var mirror := _mirror_actor(unit.id,side)
 	var rise := 0.0
 	var tint := Color.WHITE
 	if runner.phase == "action":
@@ -163,7 +242,7 @@ func _actor(side: int, p: float) -> Vector2:
 		if e.side == side:
 			match e.kind:
 				"attack":
-					if e.name in Fx.RUSH:
+					if e.name in Fx.RUSH and not state.get("boss", false):
 						at = _rush_path(side,p)
 						rise = 19*sin(PI*clampf((p-0.125)/(IMPACT-0.125),0,1))
 						rise += 26*sin(PI*clampf((p-0.47)/0.42,0,1))
@@ -177,7 +256,8 @@ func _actor(side: int, p: float) -> Vector2:
 								_figure(tex,trace,Color(ghost,0.28/k),mirror)
 					else:
 						var lunge := smoothstep(0.09,0.23,p) - smoothstep(0.34,0.75,p)
-						at.x += facing * (79*lunge - 19*sin(PI*clampf(p/0.19,0,1)))
+						var reach := minf(79, 445 - at.x - size_px.x*0.5) if state.get("boss", false) else 79.0
+						at.x += facing * (reach*lunge - 19*sin(PI*clampf(p/0.19,0,1)))
 						rise = 22*sin(PI*clampf((p-0.07)/0.43,0,1))
 				"switch":
 					var fade := smoothstep(0.04,IMPACT,p) - smoothstep(IMPACT,0.86,p)
@@ -223,6 +303,11 @@ func _damage_number(event: Dictionary) -> void:
 	if event.name in Fx.RUSH:
 		pos.x = 126 if event.side else 1154
 		pos.y -= 12
+	if state.get("boss", false) and event.side == 0:
+		# 数字从受击部位旁升起，避开中央按钮与灯室。
+		var point := Fx.part_point(BEACON_BOX, event.get("part", 0))
+		pos = Vector2(point.x + (80 if event.get("part", 0) == 2 else 6), point.y - 49)
+		pos.y = maxf(183, pos.y - 72 * sqrt(p))
 	var alpha := 1-smoothstep(0.74,1.0,p)
 	var color := GOLD if event.multiplier > 1 else WHITE
 	var pop := 1.0-smoothstep(0.05,0.28,p)

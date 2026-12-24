@@ -9,6 +9,10 @@ const PORTRAITS := [Rect2(254, 96, 458, 535), Rect2(785, 96, 458, 535)]
 const HEROES := ["a1", "c2"]
 const START := Rect2(501, 556, 278, 67)
 const LEAVE := Rect2(1148, 28, 104, 46)
+const Showcase = preload("res://battle/showcase.gd")
+const BOSS_KEY := Rect2(231,24,118,52)
+const HALL_KEY := Rect2(361,24,121,52)
+const FOLIO := Rect2(32,28,243,51)
 const ROAD_KEY := Rect2(494,24,190,52)
 const TEAM_KEY := Rect2(696,24,129,52)
 const EAST := Vector2(1457,521)
@@ -19,7 +23,12 @@ const MAP_BOX := Rect2(82, 97, 792, 528)
 const CLOSE_MAP := Rect2(907, 553, 266, 66)
 const PAUSE_ITEMS := ["继续漫步", "重新选角", "退出游戏"]
 
-enum Mode { SELECT, WALK, MAP, PAUSE, DUEL, PARTY }
+enum Mode { SELECT, WALK, MAP, PAUSE, DUEL, PARTY, BRIEF, GALLERY }
+var previous_mode := Mode.SELECT
+var challenge
+var gallery
+var marks := {}
+var folio_at := 0
 var journey := Journey.new()
 var team_panel
 var grace := 0.0
@@ -44,14 +53,14 @@ var area := ""
 func _ready() -> void:
 	super()
 	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
-	get_window().title = "海铃镇  ·  滨海草原"
+	get_window().title = "海铃镇  ·  灯塔寄居蟹"
 	journey.restore(get_tree().root.get_meta("journey_file",Journey.DEFAULT_FILE))
 	choice = HEROES.find(journey.hero)
 	wide_view = journey.wide
 
 
 func _save() -> void:
-	if explorer == null or mode == Mode.SELECT: return
+	if explorer == null or mode == Mode.SELECT or (gallery != null and previous_mode == Mode.SELECT): return
 	journey.feet = explorer.player.position
 	journey.hero = HEROES[choice]
 	journey.wide = wide_view
@@ -62,6 +71,7 @@ func _save() -> void:
 func _notification(what: int) -> void:
 	if what in [NOTIFICATION_WM_CLOSE_REQUEST,NOTIFICATION_WM_WINDOW_FOCUS_OUT]:
 		_save()
+		if is_instance_valid(gallery) and gallery.is_inside_tree(): _store_review()
 
 
 func _exit_tree() -> void:
@@ -121,7 +131,7 @@ func _switch(next: Mode) -> void:
 	show_help = false
 	if explorer != null:
 		explorer.set_active(mode == Mode.WALK)
-		explorer.visible = mode != Mode.SELECT and mode != Mode.DUEL
+		explorer.visible = mode in [Mode.WALK,Mode.MAP,Mode.PAUSE,Mode.PARTY]
 	if mode == Mode.MAP:
 		chart_index = _nearest_place()
 	elif mode == Mode.PAUSE:
@@ -166,7 +176,103 @@ func _travel() -> void:
 	_notice("接触精灵开始战斗    ·    M 查看栖息地" if journey.meadow else "回到海铃镇，所有伙伴已恢复 HP")
 
 
+func _review_file() -> String:
+	if get_tree().root.has_meta("journey_file"):
+		return get_tree().root.get_meta("review_file","")
+	return "user://folio-review.cfg"
+
+
+func _store_review() -> void:
+	folio_at = gallery.selected
+	var path := _review_file()
+	if path.is_empty(): return
+	var config := ConfigFile.new()
+	config.set_value("exhibit","marks",marks)
+	config.set_value("exhibit","last",folio_at)
+	if config.save(path) != OK:
+		push_warning("精灵展厅验收标记保存失败")
+
+
+func _enter_gallery() -> void:
+	previous_mode = mode
+	var path := _review_file()
+	var config := ConfigFile.new()
+	if not path.is_empty() and FileAccess.file_exists(path) and config.load(path) == OK:
+		var saved: Variant = config.get_value("exhibit","marks",{})
+		if saved is Dictionary:
+			for id in saved:
+				if saved[id] in [0,1,2]: marks[id] = saved[id]
+		var last: Variant = config.get_value("exhibit","last",0)
+		if last is int: folio_at = clampi(last,0,49)
+	_switch(Mode.GALLERY)
+	gallery = preload("gallery.gd").new()
+	add_child(gallery)
+	gallery.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	gallery.closed.connect(_close_gallery)
+	gallery.changed.connect(_store_review)
+	gallery.trial_requested.connect(_try_sample)
+	gallery.setup(Showcase.entries(),marks,folio_at)
+
+
+func _close_gallery() -> void:
+	_store_review()
+	gallery.queue_free()
+	gallery = null
+	grace = 1.0
+	_switch(previous_mode)
+
+
+func _try_sample(index: int) -> void:
+	_store_review()
+	gallery.hide()
+	_create_duel()
+	duel.start_trial(Showcase.sample(index))
+
+
+func _challenge() -> void:
+	if challenge == null:
+		challenge = preload("challenge.gd").new()
+		challenge.journey = journey
+		add_child(challenge)
+		challenge.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		challenge.enter.connect(_challenge_boss)
+		challenge.closed.connect(_leave_challenge)
+		challenge.manage.connect(_open_party)
+	challenge.show()
+	challenge.queue_redraw()
+	_switch(Mode.BRIEF)
+
+
+func _leave_challenge() -> void:
+	challenge.queue_free()
+	challenge = null
+	_enter_map()
+
+
+func _challenge_boss() -> void:
+	challenge.hide()
+	_save()
+	_create_duel()
+	duel.start_boss(journey.party)
+	duel.boss_finished.connect(_settle_boss)
+
+
+func _settle_boss(state: Dictionary) -> void:
+	duel.summary = journey.finish_boss(state)
+	duel.xp_report = journey.last_report
+	_save()
+
+
+func _create_duel() -> void:
+	_switch(Mode.DUEL)
+	duel = load("res://ui/duel_view.gd").new()
+	add_child(duel)
+	duel.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	duel.return_requested.connect(_back_to_town)
+
+
 func _open_party() -> void:
+	if challenge != null: challenge.hide()
 	_switch(Mode.PARTY)
 	team_panel = preload("party_view.gd").new()
 	add_child(team_panel)
@@ -179,18 +285,15 @@ func _open_party() -> void:
 func _close_party() -> void:
 	team_panel.queue_free()
 	team_panel = null
-	_switch(Mode.WALK)
+	if challenge != null: _challenge()
+	else: _switch(Mode.WALK)
 
 
 func _start_match(species := "") -> void:
 	if mode != Mode.WALK:
 		return
 	_save()
-	_switch(Mode.DUEL)
-	duel = load("res://ui/duel_view.gd").new()
-	add_child(duel)
-	duel.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	duel.return_requested.connect(_back_to_town)
+	_create_duel()
 	if not species.is_empty():
 		duel.start_wild(journey.party,species)
 		duel.wild_finished.connect(_settle)
@@ -198,6 +301,7 @@ func _start_match(species := "") -> void:
 
 func _settle(state: Dictionary) -> void:
 	duel.summary = journey.finish(state)
+	duel.xp_report = journey.last_report
 	if state.outcome == "lost":
 		journey.cooldowns.clear()
 		explorer.visit(false,journey.feet,journey.cooldowns)
@@ -209,6 +313,14 @@ func _back_to_town() -> void:
 	duel.hide()
 	duel.queue_free()
 	duel = null
+	if gallery != null:
+		_switch(Mode.GALLERY)
+		gallery.show()
+		gallery.queue_redraw()
+		return
+	if challenge != null:
+		_challenge()
+		return
 	_enter_map()
 	if not note.is_empty(): _notice(note)
 
@@ -259,13 +371,16 @@ func _point(event: InputEventMouse, click: bool) -> void:
 					if click:
 						_embark()
 					return
-			if click and START.has_point(pointer):
+			if click and FOLIO.has_point(pointer): _enter_gallery()
+			elif click and START.has_point(pointer):
 				_embark()
 			elif click and LEAVE.has_point(pointer):
 				get_tree().quit()
 		Mode.WALK:
 			if click:
 				if MENU_KEY.has_point(pointer): _switch(Mode.PAUSE)
+				elif BOSS_KEY.has_point(pointer): _challenge()
+				elif HALL_KEY.has_point(pointer): _enter_gallery()
 				elif ROAD_KEY.has_point(pointer): _travel()
 				elif TEAM_KEY.has_point(pointer): _open_party()
 				elif MAP_KEY.has_point(pointer): _switch(Mode.MAP)
@@ -288,6 +403,12 @@ func _input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_F11:
 		var w := get_window()
 		w.mode = Window.MODE_WINDOWED if w.mode == Window.MODE_FULLSCREEN else Window.MODE_FULLSCREEN
+		return
+	if mode == Mode.BRIEF:
+		challenge.handle(event)
+		return
+	if mode == Mode.GALLERY:
+		gallery.handle(event)
 		return
 	if mode == Mode.DUEL:
 		duel.handle_input(event)
@@ -314,10 +435,13 @@ func _input(event: InputEvent) -> void:
 		Mode.SELECT:
 			if backward or forward: choice = 1-choice
 			if key in [KEY_1, KEY_2]: choice = key-KEY_1
-			if accept: _embark()
+			if key == KEY_V: _enter_gallery()
+			elif accept: _embark()
 			elif key == KEY_ESCAPE: get_tree().quit()
 		Mode.WALK:
 			if key == KEY_ESCAPE: _switch(Mode.PAUSE)
+			elif key == KEY_J: _challenge()
+			elif key == KEY_V: _enter_gallery()
 			elif key == KEY_G: _travel()
 			elif key == KEY_P: _open_party()
 			elif key == KEY_B: _start_match()
@@ -338,7 +462,7 @@ func _input(event: InputEvent) -> void:
 
 
 func _draw() -> void:
-	if mode in [Mode.DUEL,Mode.PARTY]:
+	if mode in [Mode.DUEL,Mode.PARTY,Mode.GALLERY,Mode.BRIEF]:
 		return
 	if mode == Mode.SELECT:
 		_draw_station()
@@ -410,6 +534,8 @@ func _draw_station() -> void:
 		caption(info if resume else "共用队伍，从海铃镇出发",Vector2(640,535),18,WHITE,heavy,5)
 	if START.has_point(pointer):
 		draw_rect(START.grow(-10), Color("fff5ce60"), 2)
+	panel(FOLIO, SEA if FOLIO.has_point(pointer) else BLUE, TEAL, false)
+	key_hint("V", "精灵展厅   ·   50 只", FOLIO.get_center(), TEAL)
 	panel(LEAVE, BLUE, Color("bbcfbd"), false)
 	caption("退出", LEAVE.get_center(), 18, GOLD if LEAVE.has_point(pointer) else PAPER)
 	key_hint("← →", "选择", Vector2(497,666))
@@ -422,6 +548,10 @@ func _draw_walk() -> void:
 	panel(Rect2(24,24,width,56), BLUE, GOLD, false)
 	bell(Vector2(56,52),2)
 	caption(area, Vector2(24+width/2+21,52),22,PAPER)
+	panel(BOSS_KEY,SEA if BOSS_KEY.has_point(pointer) else BLUE,GOLD,false)
+	key_hint("J","首领",BOSS_KEY.get_center(),GOLD)
+	panel(HALL_KEY,SEA if HALL_KEY.has_point(pointer) else BLUE,TEAL,false)
+	key_hint("V","展厅",HALL_KEY.get_center(),TEAL)
 	panel(ROAD_KEY,SEA if ROAD_KEY.has_point(pointer) else BLUE,GOLD,false)
 	key_hint("G","回镇恢复" if journey.meadow else "滨海草原",ROAD_KEY.get_center(),GOLD)
 	panel(TEAM_KEY,SEA if TEAM_KEY.has_point(pointer) else BLUE,PAPER,false)

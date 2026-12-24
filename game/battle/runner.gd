@@ -39,6 +39,22 @@ func start_wild(party: Array, species: String) -> void:
 	_clear()
 
 
+func start_boss(party: Array) -> void:
+	_duel.start_boss(party)
+	_clear()
+
+
+func start_trial(unit: Dictionary) -> void:
+	_duel.start_trial(unit)
+	_clear()
+
+
+func select_part(index: int) -> bool:
+	if paused or phase in ["action", "result"]:
+		return false
+	return _duel.select_part(index)
+
+
 func _clear() -> void:
 	event = {}
 	before = {}

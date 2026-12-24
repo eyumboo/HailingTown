@@ -23,6 +23,12 @@ static var _textures: Dictionary[String, AtlasTexture] = {}
 
 
 static func texture(id: String) -> Texture2D:
+	if id.begins_with("ex") and id.length() == 4:
+		if not _textures.has(id):
+			var entry: AtlasTexture = load("res://art/duel/cases.gd").get_art(id)
+			if entry == null: return null
+			_textures[id] = entry
+		return _textures[id]
 	if not REGIONS.has(id) and not WILD.has(id):
 		return null
 	if not _textures.has(id):

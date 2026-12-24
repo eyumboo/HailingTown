@@ -3,10 +3,14 @@ extends RefCounted
 
 const FIELD := Rect2(0, 142, 1280, 352)
 const HIT := 0.42
-const HEAVY := ["烈焰冲撞", "涌浪回旋", "翠枝突刺", "赤焰奔袭","穿云长鸣","断崖横冲","熔光螺旋","青芒角击","双潮回旋","雷弧连闪"]
-const RUSH := ["撞击", "烈焰冲撞", "熔火角", "赤焰奔袭","碎石钳","断崖横冲","青芒角击"]
+const HEAVY := ["超压沸鸣","熔钟锤","深沟重拍","合极闪","坠峰冲","列阵沙垒","永夜封晶","丰藏压阵","霆云踏","虹线贯穿","终拍","破阵冲","烈焰冲撞", "涌浪回旋", "翠枝突刺", "赤焰奔袭","穿云长鸣","断崖横冲","熔光螺旋","青芒角击","双潮回旋","雷弧连闪",
+	"灯塔怒潮","裂礁连钳","翻甲冲撞"]
+const RUSH := ["青芒角击","踏沫跃","电蹄快步","沉锋潜袭","霆云踏","雪崩滚撞","越隙星爪","寻隙穿针","折返岚","丰藏压阵","再合裂羽","坠峰冲","轮甲还击","掠岸巡飞","撞击", "烈焰冲撞", "熔火角", "赤焰奔袭","碎石钳","断崖横冲","破阵冲","熔钟锤","循震伏击","剪影袭"]
 # 从外轮廓到亮芯。小图案内每个数字指向同一列色阶，点号留空。
 const PALETTES := {
+	"冰": [Color("424183"),Color("7194ec"),Color("99eaff"),Color("d2fdff"),Color("ffffff")],
+	"光": [Color("984731"),Color("f29e2e"),Color("ffda56"),Color("fffdb7"),Color("ffffff")],
+	"暗": [Color("261750"),Color("502380"),Color("9e45de"),Color("ff94e8"),Color("ffeaff")],
 	"风": [Color("075e70"),Color("13bbaa"),Color("7ce8b5"),Color("bcffee"),Color("ffffff")],
 	"土": [Color("602c30"),Color("ba5636"),Color("f39250"),Color("ffd397"),Color("fff4da")],
 	"雷": [Color("372075"),Color("7656bd"),Color("fcd441"),Color("fffa95"),Color("ffffff")],
@@ -16,6 +20,66 @@ const PALETTES := {
 	"无": [Color("49395f"), Color("c36a32"), Color("ffbb49"), Color("ffeb95"), Color("fffff0")],
 }
 const MOTIFS := {
+	"冰": [
+		"...00............",
+		"....023000.......",
+		"....01244300.....",
+		".0000112234300...",
+		"0344444333344300.",
+		"..012233444443310",
+		"....011233332100.",
+		"...0123221100....",
+		"..01211000.......",
+		".01000...........",
+	],
+	"光": [
+		"........0........",
+		".......030.......",
+		".......0420......",
+		"....002343300....",
+		".00233444443200..",
+		"03444444444444330",
+		".00233444443200..",
+		"....002343300....",
+		".......0420......",
+		".......030.......",
+		"........0........",
+	],
+	"暗": [
+		"....00000000.....",
+		".....123333200...",
+		"........0012320..",
+		"..........012320.",
+		"...00200...01240.",
+		"..0233320..012340",
+		"...00200...01240.",
+		"..........012320.",
+		"........0012320..",
+		".....123333200...",
+		"....00000000.....",
+	],
+	"土": [
+		".......000000....",
+		".....033333210...",
+		"....03443211220..",
+		"...033321112220..",
+		"...033210112210..",
+		"....01221022110..",
+		".....010111110...",
+		"......0000000....",
+	],
+	"无": [
+		".......00........",
+		".......04300.....",
+		"........043300...",
+		"....00000243300..",
+		"0233333344444330.",
+		"01222222344444330",
+		"....00000243300..",
+		"........043300...",
+		".......04300.....",
+		".......00........",
+	],
 	"火": [
 		".....0...........",
 		"......000..000...",
@@ -56,6 +120,135 @@ const MOTIFS := {
 		"0................",
 	],
 }
+
+
+# 坐标取自 beacon.png 的 1254 × 1254 原稿。瞄准、灯光、碎片和攻击共用一套锚点。
+const PARTS := [Vector2(581, 849), Vector2(301, 753), Vector2(942, 207)]
+
+
+static func part_point(box: Rect2, index: int) -> Vector2:
+	var anchor: Vector2 = PARTS[index if index >= 0 and index < PARTS.size() else 0]
+	return (box.position + anchor * box.size / 1254.0).round()
+
+
+static func breakwater(canvas: CanvasItem, time: float, storm: bool) -> void:
+	var t := floorf(time * 18.0) / 18.0
+	if storm:
+		canvas.draw_rect(Rect2(0,-36,1280,720), Color("0b285969"))
+		# 涨潮后的斜雨。仅绘制在精灵后方，不随帧数积累。
+		for i in 52:
+			var drift := t * (1.0 + (i % 4) * 0.1)
+			var p := Vector2(fposmod(i*471-drift*95,1280),140+fposmod(i*73+drift*284,334))
+			_stroke(canvas,p,p+Vector2(-5,15),2,Color("a1eaff87"))
+	for i in 33:
+		var age := fposmod(t * (0.56 + (i%3)*0.11) + i*0.41,1)
+		var x := 72 + (i * 139) % 1136 - age * 32
+		var pos := Vector2(x, 235 + (i*19)%89)
+		var color := Color("9ef7ff") if storm or absf(x-291)>58 else Color("fff4ae")
+		var shine := sin(age*PI)
+		_box(canvas,pos,Vector2(18*shine,2),_fade(color,shine*0.82))
+		if i%5 == 1: _spark(canvas,pos,shine*5,_fade(color,shine))
+
+
+## 背光、引潮光束和水线在角色后方。塔破坏后立刻停止照明。
+static func tide(canvas: CanvasItem, box: Rect2, state: Dictionary, time: float, alpha: float) -> void:
+	var storm: bool = state.stage == 2
+	var t := floorf(time * 24.0) / 24.0
+	if storm:
+		var base := box.get_center() + Vector2(12,130)
+		for i in 3:
+			var u := fposmod(t*0.57 + i/3.0, 1)
+			var radii := Vector2(115 + 91*u, 12 + 22*u)
+			var wave := PackedVector2Array()
+			for j in 48:
+				var ray := Vector2.from_angle(TAU*j/47.0)
+				wave.append((base + ray*radii).round())
+			var fade := sin(PI*u)*alpha
+			canvas.draw_polyline(wave,_fade(Color("126fa6"),fade),7)
+			canvas.draw_polyline(wave,_fade(Color("95fbff"),fade),3)
+	if state.parts[2].hp <= 0: return
+	var lamp := part_point(box, 2)
+	var power := 1.0 if state.charging else 0.26
+	var direction := Vector2(cos(t*1.6), 0.14+0.06*sin(t*2.0))
+	for i in 3:
+		var tip := lamp + direction*(400 + i*25)
+		var edge := direction.orthogonal() * (63 - i*18)
+		canvas.draw_colored_polygon(PackedVector2Array([lamp,tip-edge,tip+edge]),
+			Color(1.0,0.91,0.53,alpha*power*0.17))
+
+
+## 镜片破碎时遮住原画中发亮的玻璃，保留栏杆、屋脊和底座。
+static func _darken_lamp(canvas: CanvasItem, at: Vector2, alpha: float) -> void:
+	for i in 3:
+		var center := at + Vector2(15*i - 15,0)
+		_box(canvas,center,Vector2(16,21),_fade(Color("243048"),alpha))
+		_box(canvas,center+Vector2(-3,-4),Vector2(4,9),_fade(Color("4b6481"),alpha))
+		_box(canvas,center+Vector2(7,0),Vector2(2,21),_fade(Color("121934"),alpha))
+		_box(canvas,center+Vector2(0,18),Vector2(13,8),_fade(Color("1d2c44"),alpha))
+	for p: Vector2 in [Vector2(-22,49), Vector2(11,67)]:
+		_box(canvas,at+p,Vector2(8,13),_fade(Color("372c44"),alpha))
+	_crack(canvas,at-Vector2(9,11),[Vector2(6,7),Vector2(-1,8),Vector2(8,10)],alpha)
+
+
+static func _crack(canvas: CanvasItem, at: Vector2, segments: Array, alpha: float) -> void:
+	for segment: Vector2 in segments:
+		var to := at + segment
+		_stroke(canvas,at+Vector2(2,1),to+Vector2(2,1),3,_fade(Color("aff4ff"),alpha*0.84),2)
+		_stroke(canvas,at,to,4,_fade(Color("121b39"),alpha),4)
+		at = to
+
+
+static func beacon(canvas: CanvasItem, box: Rect2, state: Dictionary, time: float,
+		target: int, fracture: float, alpha: float) -> void:
+	var t := floorf(time*24.0)/24.0
+	var lamp := part_point(box,2)
+	var claw := part_point(box,1)
+	if state.parts[1].hp <= 0:
+		_crack(canvas,claw+Vector2(-18,-35),[Vector2(6,14),Vector2(-5,8),Vector2(15,8),Vector2(-4,17)],alpha)
+		_crack(canvas,claw+Vector2(-4,-5),[Vector2(9,-9),Vector2(11,0),Vector2(6,-7)],alpha)
+		_crack(canvas,claw+Vector2(-21,37),[Vector2(-5,7),Vector2(3,9),Vector2(-6,9)],alpha)
+	if state.parts[2].hp <= 0:
+		_darken_lamp(canvas,lamp,alpha)
+	else:
+		var pulse := 0.5 + 0.5*sin(t*(7 if state.charging else 3))
+		var glow := (21.0 + pulse*9) if state.charging else (7.0 + pulse*4)
+		_gleam(canvas,lamp,glow,_fade(Color("fffdc4"),alpha))
+		if state.charging:
+			for i in 10:
+				var u := fposmod(i*0.1+t*0.72,1.0)
+				var ray := Vector2.from_angle(i*2.4 + t*1.7)
+				var peak := lamp + ray*Vector2(90,55)*(1-u)
+				var opacity := alpha*sin(u*PI)
+				_stroke(canvas,peak,peak+ray*12,5,_fade(Color("25d2fa"),opacity))
+				_spark(canvas,peak,6,_fade(Color("fff5ad"),opacity))
+			for i in 3:
+				var start := i*TAU/3.0-t*2.4
+				canvas.draw_arc(lamp,35+4*pulse,start,start+1.4,12,Color(0.6,1,1,alpha),3)
+	if state.stage == 2:
+		# 涨潮时水滴沿螺壳外侧逆流而上，避开头部与目标区域。
+		for i in 15:
+			var u := fposmod(i*0.39 + t*0.7, 1.0)
+			var x := box.end.x-7 if i%2 else box.position.x+3
+			var p := Vector2(x+12*sin(i+u*6),box.end.y-16-u*(100+i*4))
+			_fragment(canvas,p,u,i,"水",alpha*sin(PI*u)*0.94)
+	if target < 0: return
+	var point := part_point(box,target)
+	if fracture >= 0:
+		var palette: Array = PALETTES["水" if target == 1 else "光"]
+		for i in 15:
+			var u := minf(1.0,fracture*(1 + (i%3)*0.16))
+			var ray := Vector2.from_angle(i*2.4)
+			var chip := point + ray*Vector2(82,48)*u + Vector2.DOWN*(150*u*u-48*u)
+			_spike(canvas,chip,chip-ray*14,9,_fade(palette[2+i%3],(1-u)*alpha))
+	elif state.parts[target].hp > 0:
+		# 四道短角标只围住当前部位，留出中央形状。
+		var radius := (24 if target == 2 else 32) + roundi(2.0*sin(t*5.0))
+		for axis: Vector2 in [Vector2(-1,-1),Vector2(1,-1),Vector2(1,1),Vector2(-1,1)]:
+			var corner := point + axis*radius
+			for arm: Vector2 in [Vector2(axis.x,0),Vector2(0,axis.y)]:
+				var end := corner - arm*10
+				_stroke(canvas,corner+arm,end-arm,6,Color("1a233b"),6)
+				_stroke(canvas,corner,end,3,Color("fff194"),3)
 
 
 static func ambient(canvas: CanvasItem, time: float) -> void:
@@ -123,7 +316,7 @@ static func wake(canvas: CanvasItem, event: Dictionary, t: float, center: Vector
 		_fragment(canvas,tip,u,i,event.element,(1-u)*alpha)
 
 
-static func action(canvas: CanvasItem, event: Dictionary, progress: float, source: Vector2, target: Vector2) -> void:
+static func action(canvas: CanvasItem, event: Dictionary, progress: float, source: Vector2, target: Vector2, boss := false) -> void:
 	if progress <= 0.0 or progress >= 1.0 or event.is_empty():
 		return
 	var element: String = event.get("element", "无")
@@ -136,10 +329,14 @@ static func action(canvas: CanvasItem, event: Dictionary, progress: float, sourc
 			_switch(canvas, progress, source, PALETTES[element])
 		"attack":
 			var heavy: bool = event.get("name", "") in HEAVY
-			var rush: bool = element == "无" or event.name in RUSH
+			var rush: bool = not boss and event.name in RUSH
 			var aim := (target - source).normalized()
 			var origin := source + aim * 128.0 + Vector2(0, 9)
 			var contact := target - aim * (92.0 if rush else 50.0) + Vector2(0, 25)
+			if boss:
+				# 首领战始终走到真实落点，不能沿用普通精灵中心的留白补偿。
+				if event.side == 0: contact = target
+				else: origin = source
 			if progress < HIT:
 				if rush:
 					_rush(canvas,progress,origin,signf(aim.x),element,heavy)
@@ -361,6 +558,16 @@ static func _fragment(canvas: CanvasItem, point: Vector2, age: float, index: int
 	var palette: Array = PALETTES[element]
 	var size := 2.0 if index % 3 == 0 else 3.0
 	match element:
+		"冰":
+			var axis := Vector2.from_angle(index * 1.7 + age * 3) * size
+			_spike(canvas, point - axis * 3, point + axis * 4, size * 3, _fade(palette[1],alpha))
+			_spike(canvas, point - axis * 2, point + axis * 4, size * 1.5, _fade(palette[4],alpha))
+		"光":
+			_gleam(canvas,point,4 + size * 3,_fade(palette[3],alpha))
+		"暗":
+			_box(canvas, point, Vector2.ONE * size * 4, _fade(palette[0],alpha))
+			_box(canvas, point + Vector2.UP * size, Vector2.ONE * size * 2, _fade(palette[2],alpha))
+			_box(canvas, point - Vector2.ONE * size, Vector2.ONE * size, _fade(palette[3],alpha))
 		"木":
 			_leaf(canvas, point, index + age * 7, size, palette, alpha)
 		"水":

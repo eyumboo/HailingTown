@@ -7,6 +7,10 @@ signal chosen(slot: int)
 
 const Roster = preload("res://art/duel/roster.gd")
 const Species = preload("res://battle/species.gd")
+const Growth = preload("res://battle/growth.gd")
+const DETAILS := Rect2(802,514,216,45)
+var detail
+
 const TEAM := Rect2(84,62,250,54)
 const BOX := Rect2(350,62,250,54)
 const BACK := Rect2(1042,62,154,54)
@@ -123,10 +127,30 @@ func _deposit() -> void:
 	queue_redraw()
 
 
+func _inspect() -> void:
+	if active >= 0 or exchange >= 0 or _group().is_empty(): return
+	detail = preload("growth_view.gd").new()
+	add_child(detail)
+	detail.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	detail.show_unit(_group()[index])
+	detail.changed.connect(changed.emit)
+	detail.closed.connect(_dismiss)
+
+
+func _dismiss() -> void:
+	detail.queue_free()
+	detail = null
+	queue_redraw()
+
+
 func handle_input(event: InputEvent) -> void:
+	if detail != null:
+		detail.handle(event)
+		return
 	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
 		var pos: Vector2 = event.position
 		if BACK.has_point(pos): _back()
+		elif DETAILS.has_point(pos): _inspect()
 		elif PRIMARY.has_point(pos): _accept()
 		elif EXTRA.has_point(pos):
 			if active >= 0 or exchange >= 0: _back()
@@ -143,6 +167,7 @@ func handle_input(event: InputEvent) -> void:
 	var key: Key = event.keycode
 	if key in [KEY_ESCAPE,KEY_P]: _back()
 	elif key == KEY_TAB and exchange < 0: _tab(not box_mode)
+	elif key == KEY_I: _inspect()
 	elif key == KEY_X: _deposit()
 	elif key in [KEY_ENTER,KEY_SPACE,KEY_KP_ENTER]: _accept()
 	elif key >= KEY_1 and key <= KEY_6:
@@ -196,7 +221,8 @@ func _draw() -> void:
 		panel(r,Color("205773") if focus else BLUE,GOLD if focus else Color("50748a"),false)
 		caption(str(i+1),p+Vector2(25,35),17,GOLD if focus else WHITE)
 		_portrait(u,p+Vector2(75,36),Vector2(66,55))
-		caption(u.name,p+Vector2(160,34),22,WHITE)
+		caption(u.name,p+Vector2(160,24),20,WHITE)
+		caption("Lv.%d" % u.get("level",1),p+Vector2(160,49),15,TEAL)
 		diamond(p+Vector2(223,35),18,Color(TYPES[u.element]))
 		caption(u.element,p+Vector2(223,35),16,INK)
 		caption("%d / %d HP" % [u.hp,u.max_hp],p+Vector2(320,26),16,WHITE)
@@ -225,8 +251,19 @@ func _draw() -> void:
 	_portrait(u,Vector2(910,291),Vector2(291,190))
 	caption("%s属性      速度 %d      HP  %d / %d" % [u.element,u.speed,u.hp,u.max_hp],Vector2(910,412),19,TEAL)
 	caption(data[6],Vector2(910,457),17,PAPER,regular)
-	caption("撞击   ·   %s   ·   防御   ·   %s" % [data[4],data[5]],Vector2(910,502),19,WHITE)
-	caption(note,Vector2(910,543),17,GOLD)
+	var names := PackedStringArray()
+	if u.has("moves"):
+		var available := Growth.skills(u)
+		for move in u.moves: names.append(available[move].name)
+	else: names = PackedStringArray(["撞击",data[4],"防御",data[5]])
+	caption("  ·  ".join(names),Vector2(910,490),17,WHITE)
+	if active < 0 and exchange < 0:
+		_button(DETAILS,"I    详情与培养",false,18)
+		var free := Growth.free_points(u)
+		if free: caption("+%d 点" % free,Vector2(1078,537),16,GOLD)
+	if note:
+		plaque(Rect2(659,432,499,45),BLUE)
+		caption(note,Vector2(910,454),18,GOLD)
 	var action := "设为首发"
 	var extra := "X  存入仓库"
 	if active >= 0 or exchange >= 0:
