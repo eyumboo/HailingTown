@@ -41,6 +41,7 @@ class Outline:
 var _ground: Array[Outline] = []
 var _obstacles: Array[Outline] = []
 var _lamps: Array[Outline] = []
+var _lamp_bases: Array[Outline] = []
 var _lamp_fronts: Array[Polygon2D] = []
 var _harbor: Texture2D
 var _elapsed := 0.0
@@ -160,13 +161,13 @@ func can_walk(feet: Vector2) -> bool:
 
 func landmarks() -> Array:
 	return [
-		{"pos": Vector2(658, 338), "title": "潮汐站", "text": "一格格车窗，把海裁成了明信片。"},
-		{"pos": Vector2(936, 356), "title": "海边邮局", "text": "凑近投信口，能听见很小很小的浪声。"},
-		{"pos": Vector2(1256, 476), "title": "喷泉", "text": "池底只有一枚硬币，水光却数了好几遍。"},
-		{"pos": Vector2(176, 556), "title": "树下长椅", "text": "树荫往旁边挪了挪，给你留了个位子。"},
-		{"pos": Vector2(758, 662), "title": "露天咖啡座", "text": "风把隔壁桌的咖啡香先端来了。"},
-		{"pos": Vector2(790, 956), "title": "木栈桥", "text": "咚，咚。浪在木板底下敲门。"},
-		{"pos": Vector2(1342, 838), "title": "退潮沙滩", "text": "天都亮了，还有星星在沙滩上赖床。"},
+		{"pos": Vector2(658, 338), "title": "潮汐站"},
+		{"pos": Vector2(936, 356), "title": "海边邮局"},
+		{"pos": Vector2(1256, 476), "title": "喷泉"},
+		{"pos": Vector2(176, 556), "title": "树下长椅"},
+		{"pos": Vector2(758, 662), "title": "露天咖啡座"},
+		{"pos": Vector2(790, 956), "title": "木栈桥"},
+		{"pos": Vector2(1342, 838), "title": "退潮沙滩"},
 	]
 
 
@@ -265,14 +266,28 @@ func _trace_streets() -> void:
 
 
 func _lamp(x: int, y: int, top: int) -> void:
-	_obstacles.append(Outline.new([
-		x-7,y, x-8,y-10, x-4,y-16, x+4,y-16, x+8,y-10, x+7,y,
-	]))
+	# 地面只占灯座底部，灯杆和灯罩仍在人物经过后方时遮挡。
+	var base := Outline.new([
+		x-3,y, x-5,y-2, x-5,y-6, x-2,y-9,
+		x+2,y-9, x+5,y-6, x+5,y-2, x+3,y,
+	])
+	_obstacles.append(base)
+	_lamp_bases.append(base)
 	_lamps.append(Outline.new([
 		x-7,y, x-8,y-10, x-4,y-16, x-3,top+31, x-8,top+26, x-10,top+12,
 		x-3,top+4, x-2,top, x+2,top, x+3,top+4, x+10,top+12, x+8,top+26,
 		x+3,top+31, x+4,y-16, x+8,y-10, x+7,y,
 	]))
+
+
+func blocked_lamp_center(feet: Vector2, footprint: Array) -> Vector2:
+	for base in _lamp_bases:
+		if not base.bounds.grow(7).has_point(feet):
+			continue
+		for offset: Vector2 in footprint:
+			if base.contains(feet + offset):
+				return base.bounds.get_center()
+	return Vector2.INF
 
 
 func _trace_terraces() -> void:

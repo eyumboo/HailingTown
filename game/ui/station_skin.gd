@@ -109,17 +109,3 @@ func key_hint(key: String, action: String, center: Vector2, color := WHITE) -> v
 	plaque(box, color, 5)
 	caption(key, box.get_center(), 16, INK if color.get_luminance() > 0.45 else WHITE)
 	caption(action, Vector2(box.end.x+9+label_width*0.5, center.y), 18, color, regular)
-
-
-func lines(value: String, center: Vector2, max_width: float, px: int, color: Color) -> void:
-	var rows: Array[String] = []
-	var part := ""
-	for c in value:
-		if regular.get_string_size(part+c, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x > max_width or c == "\n":
-			rows.append(part)
-			part = ""
-		if c != "\n":
-			part += c
-	rows.append(part)
-	for i in rows.size():
-		caption(rows[i], center + Vector2(0, (i - (rows.size()-1)*0.5)*(px+9)), px, color, regular)

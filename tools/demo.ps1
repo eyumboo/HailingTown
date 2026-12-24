@@ -29,6 +29,7 @@ try {
     }
     Invoke-HailingCheck -Name 'import' -Options @('--import')
     Invoke-HailingCheck -Name 'movement' -Options @('--script','../tests/movement/test_movement.gd','--','--town') -Expect 'Movement: .*0 failures'
+    Invoke-HailingCheck -Name 'lamps' -Options @('--script','../tests/movement/test_lamps.gd') -Expect 'Lamps: .*0 failures'
     Invoke-HailingCheck -Name 'world' -Options @('--script','../tests/world/test_town.gd','--','--heroes') -Expect 'World: .*0 failures'
     Invoke-HailingCheck -Name 'playtest' -Options @('--script','../tests/playtest.gd') -Expect 'PLAYTEST .*0 failed'
     Invoke-HailingCheck -Name 'battle' -Project 'tests/battle' -Options @('--script','run.gd') -Expect 'battle checks=\d+ failures=0'

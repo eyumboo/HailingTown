@@ -46,6 +46,15 @@ func _send_key(key: Key, down: bool) -> void:
 	Input.flush_buffered_events()
 
 
+func _click(button: MouseButton, pointer: Vector2) -> void:
+	for down in [true, false]:
+		var event := InputEventMouseButton.new()
+		event.button_index = button
+		event.position = pointer
+		event.pressed = down
+		root.push_input(event, true)
+
+
 func _play() -> void:
 	captured = "--shots" in OS.get_cmdline_user_args()
 	change_scene_to_file("res://main.tscn")
@@ -70,9 +79,11 @@ func _play() -> void:
 		_check(body.texture.resource_path.ends_with(hero + ".png"), "sheet " + hero)
 		var origin: Vector2 = ex.player.position
 		_check(ex._can_stand(origin), "valid spawn")
-		_check(ui.seen.is_empty(), "fresh outing")
+		_click(MOUSE_BUTTON_WHEEL_DOWN, Vector2(500,310))
+		_check(ex.camera.zoom == Vector2(2,2), "wheel down ignored")
 		await _snap("03-"+hero)
 		_key(KEY_Z)
+		_click(MOUSE_BUTTON_WHEEL_UP, Vector2(500,310))
 		_check(ex.camera.zoom == Vector2.ONE, "wide view")
 		await _snap("03-wide-"+hero)
 		_key(KEY_Z)
@@ -87,12 +98,10 @@ func _play() -> void:
 		for tick in 6: await physics_frame
 		_send_key(KEY_D, false)
 		_check(ex.player.position.x > origin.x and body.frame_coords.y == 2, "hold D while walking")
-		_send_key(KEY_SHIFT, true)
 		_send_key(KEY_LEFT, true)
-		for tick in 7: await physics_frame
-		_send_key(KEY_SHIFT, false)
+		for tick in 9: await physics_frame
 		_send_key(KEY_LEFT, false)
-		_check(ex.player.position.x < origin.x and body.frame_coords.y == 1, "run left")
+		_check(ex.player.position.x < origin.x and body.frame_coords.y == 1, "move left")
 		await physics_frame
 		_check(body.frame_coords.x == 0, "stand after releasing the keys")
 		ex.start(hero)
@@ -100,16 +109,18 @@ func _play() -> void:
 		var path: Array = path_a if hero == "a1" else path_b
 		for course in [[Vector2.LEFT,106], [Vector2.UP,106]]:
 			for i in course[1]:
-				ex._advance(course[0], false, 1.0/96.0)
+				ex._advance(course[0], 1.0/168.0)
 				path.append(ex.player.position)
 				_check(ex._can_stand(ex.player.position), "inside footpath")
 		await process_frame
 		await process_frame
-		_check(ui.closest == 0, "reach station")
-		_key(KEY_E)
-		await _snap("05-note")
-		_check(ui.mode == ui.Mode.NOTE and ui.seen.size()==1, "landmark reached")
-		_key(KEY_SPACE)
+		_check(ex.player.position == Vector2(658,338), "reach station")
+		for key in [KEY_E, KEY_SPACE, KEY_ENTER]:
+			_key(key)
+			_check(ui.mode == ui.Mode.WALK and ex._active, "no scenery popup")
+		_click(MOUSE_BUTTON_LEFT, Vector2(640,665))
+		_check(ui.mode == ui.Mode.WALK and ex._active, "no scenery click")
+		await _snap("05-station")
 		_key(KEY_ESCAPE)
 		await _snap("06-pause")
 		_check(ui.mode == ui.Mode.PAUSE and not ex._active, "pause")
@@ -119,11 +130,7 @@ func _play() -> void:
 		_check(ui.mode == ui.Mode.SELECT, "choose again")
 	_check(path_a == path_b, "same journey")
 	# Pointer input should also select a character and enter the town.
-	var click := InputEventMouseButton.new()
-	click.button_index = MOUSE_BUTTON_LEFT
-	click.pressed = true
-	click.position = Vector2(485,290)
-	root.push_input(click, true)
+	_click(MOUSE_BUTTON_LEFT, Vector2(485,290))
 	await process_frame
 	_check(ui.choice==0 and ui.mode==ui.Mode.WALK, "click card")
 	# Check each marker, including areas where the camera stops at the shore.
@@ -138,18 +145,17 @@ func _play() -> void:
 		await _snap("09-" + label)
 		var in_front: bool = ex.town._lamp_fronts.any(func(node): return node.visible)
 		_check(in_front == (label=="lamp"), "lamp occlusion " + label)
-	for i in ui.sights.size():
-		var at: Vector2 = ui.sights[i].pos
-		_check(ex._can_stand(at), "marker %s" % ui.sights[i].title)
+	for i in ui.places.size():
+		var at: Vector2 = ui.places[i].pos
+		_check(ex._can_stand(at), "map label %s" % ui.places[i].title)
 		ex.player.position = at
 		ex._follow_player()
 		ex.camera.force_update_scroll()
 		await _snap("07-point-%d" % i)
 		_key(KEY_E)
-		_check(ui.mode==ui.Mode.NOTE, "open note %d" % i)
-		_key(KEY_E)
-	_check(ui.seen.size() == ui.sights.size(), "visit all markers")
+		_check(ui.mode == ui.Mode.WALK and ex._active, "uninterrupted walking %d" % i)
 	_key(KEY_M)
-	await _snap("08-complete")
+	_check(ui.chart_index == 6, "map opens on nearest place")
+	await _snap("08-beach-map")
 	print("PLAYTEST ", checks, " checks, ", failures, " failed")
 	quit(1 if failures else 0)

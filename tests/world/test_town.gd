@@ -66,10 +66,10 @@ func _run() -> void:
 	print("Reachable feet positions: %d  elapsed: %d ms" % [reached, Time.get_ticks_msec() - start])
 	_check(reached > 0, "起点无法站立")
 	var spots: Array = town.landmarks()
-	_check(spots.size() >= 5 and spots.size() <= 7, "观察点数量")
+	_check(spots.size() == 7, "地图地点数量")
 	for spot: Dictionary in spots:
-		_check(walk[_index(spot.pos)] == 2, "观察点不可达 " + spot.title)
-		_check(not spot.text.is_empty() and not town.area_at(spot.pos).is_empty(), "观察点缺文字")
+		_check(walk[_index(spot.pos)] == 2, "地点不可达 " + spot.title)
+		_check(not spot.title.is_empty() and not town.area_at(spot.pos).is_empty(), "缺少地名")
 	for label: String in ROUTES:
 		_check(walk[_index(ROUTES[label])] == 2, "不可达 " + label)
 	for label: String in BLOCKED:
@@ -158,7 +158,7 @@ func _play_routes(spots: Array) -> void:
 				var target := Vector2(_point(index))
 				var direction := target - explorer.player.position
 				# 只驱动实际移动函数，沿途不直接设置角色位置。
-				explorer._advance(direction, false, 1.0 / Explorer.WALK_SPEED)
+				explorer._advance(direction, 1.0 / Explorer.MOVE_SPEED)
 				if explorer.player.position != target:
 					_check(false, "%s 在去 %s 的路上受阻 %s" % [hero, spot.title, target])
 					break

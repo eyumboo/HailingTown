@@ -7,27 +7,25 @@ const PORTRAITS := [Rect2(254, 96, 458, 535), Rect2(785, 96, 458, 535)]
 const HEROES := ["a1", "c2"]
 const START := Rect2(501, 556, 278, 67)
 const LEAVE := Rect2(1148, 28, 104, 46)
-const MAP_KEY := Rect2(966, 24, 160, 52)
+const MAP_KEY := Rect2(1004, 24, 120, 52)
 const MENU_KEY := Rect2(1136, 24, 120, 52)
 const MAP_BOX := Rect2(82, 97, 792, 528)
 const CLOSE_MAP := Rect2(907, 553, 266, 66)
 const PAUSE_ITEMS := ["继续漫步", "重新选角", "退出游戏"]
-const RANGE := 52.0
 
-enum Mode { SELECT, WALK, MAP, NOTE, PAUSE }
+enum Mode { SELECT, WALK, MAP, PAUSE }
 var mode := Mode.SELECT
 var choice := 0
 var pause_choice := 0
 var explorer: Explorer
-var sights: Array = []
-var seen := {}
-var closest := -1
+var places: Array = []
 var chart_index := 0
 var clock := 0.0
 var elapsed := 0.0
 var pointer := Vector2(-10, -10)
 var show_help := false
 var wide_view := false
+var area := ""
 
 
 func _ready() -> void:
@@ -40,18 +38,22 @@ func _process(delta: float) -> void:
 	clock += delta
 	elapsed += delta
 	if mode == Mode.WALK:
-		closest = _find_sight(RANGE)
-		if elapsed > 9.0:
-			show_help = false
-	queue_redraw()
+		var location: String = explorer.town.area_at(explorer.player.position)
+		if area != location or (show_help and elapsed > 9.0):
+			area = location
+			show_help = show_help and elapsed <= 9.0
+			queue_redraw()
+	elif mode == Mode.SELECT or mode == Mode.MAP:
+		queue_redraw()
 
 
-func _find_sight(radius: float) -> int:
-	var index := -1
-	for i in sights.size():
-		var distance := explorer.player.position.distance_to(sights[i].pos)
-		if distance < radius:
-			radius = distance
+func _nearest_place() -> int:
+	var index := 0
+	var nearest := INF
+	for i in places.size():
+		var distance := explorer.player.position.distance_squared_to(places[i].pos)
+		if distance < nearest:
+			nearest = distance
 			index = i
 	return index
 
@@ -64,11 +66,9 @@ func _switch(next: Mode) -> void:
 		explorer.set_active(mode == Mode.WALK)
 		explorer.visible = mode != Mode.SELECT
 	if mode == Mode.MAP:
-		chart_index = maxi(0, _find_sight(INF))
+		chart_index = _nearest_place()
 	elif mode == Mode.PAUSE:
 		pause_choice = 0
-	elif mode == Mode.NOTE:
-		seen[closest] = true
 	queue_redraw()
 
 
@@ -79,9 +79,8 @@ func _embark() -> void:
 		get_tree().current_scene.add_child(explorer)
 	explorer.start(HEROES[choice])
 	_set_view(wide_view)
-	sights = explorer.town.landmarks()
-	seen.clear()
-	closest = -1
+	area = explorer.town.area_at(explorer.player.position)
+	places = explorer.town.landmarks()
 	_switch(Mode.WALK)
 	show_help = true
 
@@ -117,6 +116,8 @@ func _on_chart(pos: Vector2) -> Vector2:
 
 
 func _point(event: InputEventMouse, click: bool) -> void:
+	if mode == Mode.PAUSE or MENU_KEY.has_point(pointer) != MENU_KEY.has_point(event.position) or MAP_KEY.has_point(pointer) != MAP_KEY.has_point(event.position):
+		queue_redraw()
 	pointer = event.position
 	match mode:
 		Mode.SELECT:
@@ -134,10 +135,9 @@ func _point(event: InputEventMouse, click: bool) -> void:
 			if click:
 				if MENU_KEY.has_point(pointer): _switch(Mode.PAUSE)
 				elif MAP_KEY.has_point(pointer): _switch(Mode.MAP)
-				elif closest != -1 and Rect2(440, 617, 400, 92).has_point(pointer): _switch(Mode.NOTE)
 		Mode.MAP:
-			for i in sights.size():
-				if _map_line(i).has_point(pointer) or pointer.distance_to(_on_chart(sights[i].pos)) < 19:
+			for i in places.size():
+				if _map_line(i).has_point(pointer) or pointer.distance_to(_on_chart(places[i].pos)) < 19:
 					chart_index = i
 			if click and CLOSE_MAP.has_point(pointer): _switch(Mode.WALK)
 		Mode.PAUSE:
@@ -147,8 +147,6 @@ func _point(event: InputEventMouse, click: bool) -> void:
 					if click:
 						_pause_action()
 					return
-		Mode.NOTE:
-			if click: _switch(Mode.WALK)
 
 
 func _input(event: InputEvent) -> void:
@@ -158,18 +156,17 @@ func _input(event: InputEvent) -> void:
 	if event is InputEventMouseButton and event.is_pressed():
 		if event.button_index == MOUSE_BUTTON_LEFT:
 			_point(event, true)
-		elif mode == Mode.WALK and event.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
-			_set_view(event.button_index == MOUSE_BUTTON_WHEEL_DOWN)
 		return
 	if not (event is InputEventKey and event.pressed and not event.echo):
 		return
 	pointer = Vector2(-10, -10)
+	queue_redraw()
 	var key: int = event.keycode
 	if key == KEY_F11:
 		var w := get_window()
 		w.mode = Window.MODE_WINDOWED if w.mode == Window.MODE_FULLSCREEN else Window.MODE_FULLSCREEN
 		return
-	var accept := key in [KEY_ENTER, KEY_KP_ENTER, KEY_SPACE, KEY_E]
+	var accept := key in [KEY_ENTER, KEY_KP_ENTER, KEY_SPACE]
 	var backward := key in [KEY_LEFT, KEY_UP, KEY_A, KEY_W]
 	var forward := key in [KEY_RIGHT, KEY_DOWN, KEY_D, KEY_TAB]
 	match mode:
@@ -185,13 +182,10 @@ func _input(event: InputEvent) -> void:
 			elif key == KEY_H:
 				show_help = not show_help
 				elapsed = 0
-			elif accept and closest != -1: _switch(Mode.NOTE)
 		Mode.MAP:
 			if key in [KEY_ESCAPE, KEY_M, KEY_TAB] or accept: _switch(Mode.WALK)
-			elif (forward or backward) and not sights.is_empty():
-				chart_index = posmod(chart_index + (1 if forward else -1), sights.size())
-		Mode.NOTE:
-			if accept or key == KEY_ESCAPE: _switch(Mode.WALK)
+			elif (forward or backward) and not places.is_empty():
+				chart_index = posmod(chart_index + (1 if forward else -1), places.size())
 		Mode.PAUSE:
 			if key == KEY_ESCAPE: _switch(Mode.WALK)
 			elif forward or backward:
@@ -209,7 +203,6 @@ func _draw() -> void:
 		draw_rect(VIEW, Color("081d37a8"))
 		match mode:
 			Mode.MAP: _draw_chart()
-			Mode.NOTE: _draw_note()
 			Mode.PAUSE: _draw_pause()
 
 
@@ -275,49 +268,29 @@ func _draw_station() -> void:
 
 
 func _draw_walk() -> void:
-	var feet := explorer.player.position
-	for i in sights.size():
-		var point: Vector2 = explorer.get_canvas_transform() * sights[i].pos
-		if not VIEW.grow(-20).has_point(point):
-			continue
-		var near := i == closest
-		if near:
-			point = explorer.get_canvas_transform() * feet + Vector2(0,-67 if wide_view else -109)
-		point.y += roundf(3*sin(clock*3+i))
-		diamond(point, 15, SHADOW)
-		diamond(point, 12, TEAL if seen.has(i) else GOLD)
-		diamond(point, 8, BLUE)
-		star(point, 6, WHITE)
-	var area: String = explorer.town.area_at(feet)
 	var width := heavy.get_string_size(area, HORIZONTAL_ALIGNMENT_LEFT, -1, 22).x + 87
 	panel(Rect2(24,24,width,56), BLUE, GOLD, false)
 	bell(Vector2(56,52),2)
 	caption(area, Vector2(24+width/2+21,52),22,PAPER)
 	panel(MAP_KEY, BLUE, GOLD if MAP_KEY.has_point(pointer) else PAPER, false)
-	key_hint("M", "地图 %d/%d" % [seen.size(), sights.size()], MAP_KEY.get_center())
+	key_hint("M", "地图", MAP_KEY.get_center())
 	panel(MENU_KEY, BLUE, GOLD if MENU_KEY.has_point(pointer) else PAPER, false)
 	key_hint("Esc", "菜单", MENU_KEY.get_center())
-	if closest != -1:
-		var box := Rect2(480,635,320,58)
-		panel(box)
-		key_hint("E", "查看  ·  " + str(sights[closest].title), box.get_center())
-	elif show_help and elapsed <= 9.0:
-		panel(Rect2(316,631,648,60),Color("12324def"),PAPER,false)
-		key_hint("WASD", "移动", Vector2(408,661))
-		key_hint("Shift", "跑步", Vector2(552,661))
-		key_hint("E", "查看", Vector2(678,661))
-		key_hint("Z", "远近", Vector2(787,661))
-		key_hint("H", "提示", Vector2(895,661))
+	if show_help:
+		panel(Rect2(432,631,416,60),Color("12324def"),PAPER,false)
+		key_hint("WASD", "移动", Vector2(520,661))
+		key_hint("Z", "远近", Vector2(662,661))
+		key_hint("H", "提示", Vector2(773,661))
 
 
 func _draw_chart() -> void:
 	panel(Rect2(57,50,1166,620))
 	panel(MAP_BOX.grow(8), INK, PAPER, false)
 	draw_texture_rect(HARBOR, MAP_BOX, false)
-	for i in sights.size():
-		var at := _on_chart(sights[i].pos)
+	for i in places.size():
+		var at := _on_chart(places[i].pos)
 		var active := i == chart_index
-		var color := TEAL if seen.has(i) else GOLD
+		var color := GOLD if active else PAPER
 		if active: diamond(at, 28, WHITE)
 		diamond(at, 22, INK)
 		diamond(at, 18, color)
@@ -325,34 +298,19 @@ func _draw_chart() -> void:
 		var line := _map_line(i)
 		if active: plaque(line, Color("285774"), 6)
 		caption("%02d" % (i+1), line.get_center()+Vector2(-108,0),18,color)
-		caption(sights[i].title, line.get_center(),21,WHITE)
-		if seen.has(i): star(line.get_center()+Vector2(108,0),8,TEAL)
+		caption(places[i].title, line.get_center(),21,WHITE)
 	var here := _on_chart(explorer.player.position)
 	draw_circle(here, 14+2*sin(clock*4), Color("fff5dbb0"))
 	draw_circle(here, 9, INK)
 	draw_circle(here, 6, CORAL)
 	caption("海铃镇", Vector2(1040,107), 36, PAPER, title_face)
-	var progress := "足迹已集齐" if seen.size() == sights.size() else "已查看  %d / %d" % [seen.size(),sights.size()]
-	caption(progress, Vector2(1040,155),19,TEAL)
+	caption(explorer.town.area_at(explorer.player.position), Vector2(1040,155),19,TEAL)
 	_button(CLOSE_MAP,"返回小镇",true)
-	draw_circle(Vector2(333,647),7,WHITE)
-	draw_circle(Vector2(333,647),5,CORAL)
-	caption("你的位置",Vector2(385,647),16,WHITE)
-	diamond(Vector2(473,647),7,GOLD)
-	caption("未查看",Vector2(517,647),16,WHITE)
-	star(Vector2(599,647),7,TEAL)
-	caption("已查看",Vector2(644,647),16,WHITE)
-
-
-func _draw_note() -> void:
-	var note: Dictionary = sights[closest]
-	panel(Rect2(252,448,776,226),PAPER)
-	panel(Rect2(280,424,254,57))
-	bell(Vector2(312,452),2)
-	caption(note.title,Vector2(424,452),23,WHITE)
-	caption("海铃镇   ·   %02d" % (closest+1),Vector2(897,480),18,SEA)
-	lines(note.text,Vector2(640,552),686,23,INK)
-	key_hint("E","收起",Vector2(944,636),BLUE)
+	draw_circle(Vector2(348,647),7,WHITE)
+	draw_circle(Vector2(348,647),5,CORAL)
+	caption("你的位置",Vector2(399,647),16,WHITE)
+	diamond(Vector2(501,647),7,GOLD)
+	caption("所选地点",Vector2(553,647),16,WHITE)
 
 
 func _draw_pause() -> void:
@@ -361,4 +319,4 @@ func _draw_pause() -> void:
 	caption("海铃镇",Vector2(640,245),30,PAPER,title_face)
 	for i in PAUSE_ITEMS.size():
 		_button(_menu_item(i), PAUSE_ITEMS[i], i == pause_choice)
-	caption("换人后从广场出发，清空本次足迹",Vector2(640,534),17,PAPER,regular)
+	caption("换人后从中央广场出发",Vector2(640,534),17,PAPER,regular)

@@ -85,17 +85,19 @@ func _test_keys(scene: TestExplorer, body: Sprite2D) -> void:
 			_key(keys[row], true)
 			scene._physics_process(0.05)
 			_key(keys[row], false)
-			var expected: Vector2 = SPAWN + DIRECTIONS[row] * 4.8
+			var expected: Vector2 = SPAWN + DIRECTIONS[row] * 8.4
 			_check(scene.player.position.distance_to(expected) < 0.01, "移动键 %s" % keys[row])
 			_check(body.frame_coords == Vector2i(1, row), "行走朝向 %d" % row)
 			scene._physics_process(0.05)
 			_check(body.frame_coords == Vector2i(0, row), "松键后保持朝向并站立")
 
 	scene.player.position = SPAWN
-	_key(KEY_SHIFT, true)
 	_key(KEY_D, true)
 	scene._physics_process(0.25)
-	_check(scene.player.position == SPAWN + Vector2(42, 0), "Shift 跑步")
+	_check(scene.player.position == SPAWN + Vector2(42, 0), "默认速度为每秒 168 像素")
+	_key(KEY_SHIFT, true)
+	scene._physics_process(0.25)
+	_check(scene.player.position == SPAWN + Vector2(84, 0), "Shift 不改变速度")
 	scene.set_active(false)
 	var paused := scene.player.position
 	scene._physics_process(0.2)
@@ -108,17 +110,17 @@ func _test_keys(scene: TestExplorer, body: Sprite2D) -> void:
 
 
 func _test_motion(scene: TestExplorer, body: Sprite2D) -> void:
-	for running in [false, true]:
+	for hz in [30, 60, 120]:
 		scene.player.position = SPAWN
-		scene._advance(Vector2.RIGHT, running, 0.5)
+		scene._advance(Vector2.RIGHT, 0.5)
 		var straight := scene.player.position.distance_to(SPAWN)
 		scene.player.position = SPAWN
-		for tick in 30:
-			scene._advance(Vector2(1, -1), running, 1.0 / 60.0)
+		for tick in int(hz * 0.5):
+			scene._advance(Vector2(1, -1), 1.0 / hz)
 		_check(absf(scene.player.position.distance_to(SPAWN) - straight) < 0.02, "斜向等速与分帧一致")
-	scene._advance(Vector2.ZERO, false, 0.1)
+	scene._advance(Vector2.ZERO, 0.1)
 	for column in [1, 2, 3, 0]:
-		scene._advance(Vector2.DOWN, false, 0.1 if column == 1 else 11.0 / 96.0)
+		scene._advance(Vector2.DOWN, (7.0 if column == 1 else 11.0) / Explorer.MOVE_SPEED)
 		_check(body.frame_coords == Vector2i(column, 0), "步态帧 %d" % column)
 
 
@@ -131,11 +133,11 @@ func _test_walls(scene: TestExplorer, body: Sprite2D) -> void:
 		scene.start(hero)
 		_check(scene.sheet_path == "res://art/%s.png" % hero, "换角贴图 %s" % hero)
 		_check(scene.player.position == SPAWN and scene.get_child_count() == 3, "重选回到同一起点且节点不重复")
-		scene._advance(Vector2.RIGHT, true, 0.5)
+		scene._advance(Vector2.RIGHT, 0.5)
 		_check(scene.player.position == Vector2(653, 384), "跑动不穿一像素薄墙")
-		scene._advance(Vector2.RIGHT, false, 0.25)
+		scene._advance(Vector2.RIGHT, 0.25)
 		_check(body.frame_coords == Vector2i(0, 2), "顶墙停步")
-		scene._advance(Vector2(1, -1), false, 0.25)
+		scene._advance(Vector2(1, -1), 0.25)
 		var pos := scene.player.position
 		_check(pos.x < 654 and pos.y < 368 and body.frame_coords.y == 3, "沿墙滑动且朝向实际移动方向")
 		if hero == "c2":
@@ -151,7 +153,7 @@ func _test_bounds(scene: TestExplorer) -> void:
 	for corner: Vector2 in [Vector2.ZERO, Vector2(size.x, 0), size, Vector2(0, size.y)]:
 		var outward := (corner - size / 2.0).sign()
 		scene.player.position = corner - outward * 20.0
-		scene._advance(outward, true, 0.4)
+		scene._advance(outward, 0.4)
 		var margin := (scene.player.position - corner).abs()
 		_check(margin.x >= 6 and margin.x < 7 and margin.y >= 3 and margin.y < 4, "脚底不越界 %s" % corner)
 		scene.camera.force_update_scroll()
@@ -176,7 +178,7 @@ func _test_town() -> bool:
 		var route: Array[Vector2] = [origin]
 		for direction: Vector2 in DIRECTIONS:
 			scene.player.position = origin
-			scene._advance(direction, false, 0.25)
+			scene._advance(direction, 0.25)
 			route.append(scene.player.position)
 			_check(scene._can_stand(scene.player.position), "海铃镇落脚点可站立")
 		_check(route.any(func(p: Vector2) -> bool: return p != origin), "可走出出生点")

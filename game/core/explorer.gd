@@ -3,8 +3,7 @@ extends Node2D
 ## 海铃镇探索。所有世界坐标都以角色脚底为准，角色选择只影响贴图。
 const MAP_SIZE := Vector2i(1536, 1024)
 const HERO_SHEETS := {"a1": "res://art/a1.png", "c2": "res://art/c2.png"}
-const WALK_SPEED := 96.0
-const RUN_SPEED := 168.0
+const MOVE_SPEED := 168.0
 const FRAME_DISTANCE := 11.0
 const FOOTPRINT := [
 	Vector2.ZERO, Vector2(-6, 0), Vector2(6, 0), Vector2(0, -3), Vector2(0, 3),
@@ -103,35 +102,64 @@ func _physics_process(delta: float) -> void:
 	var up := Input.is_key_pressed(KEY_UP) or Input.is_physical_key_pressed(KEY_W)
 	var down := Input.is_key_pressed(KEY_DOWN) or Input.is_physical_key_pressed(KEY_S)
 	var direction := Vector2(int(right) - int(left), int(down) - int(up))
-	_advance(direction, Input.is_key_pressed(KEY_SHIFT), delta)
+	_advance(direction, delta)
 
 
-func _advance(direction: Vector2, running: bool, delta: float) -> void:
+func _advance(direction: Vector2, delta: float) -> void:
 	if direction.is_zero_approx():
 		_stand()
 		return
-	var speed := RUN_SPEED if running else WALK_SPEED
-	var motion := direction.normalized() * speed * delta
+	var motion := direction.normalized() * MOVE_SPEED * delta
 	var old_position := player.position
-	# 每小步至多一个像素。两轴分别检查，一轴被挡时仍能沿另一轴滑动。
+	var skimming := false
+	# 每小步至多一个像素，优先走完整位移。只在遇到灯座时尝试沿弧线擦过。
 	var steps := maxi(1, ceili(motion.length()))
 	var step := motion / steps
 	for i in steps:
+		if _can_stand(player.position + step):
+			player.position += step
+			continue
+		if _glide_past_lamp(step):
+			skimming = true
+			continue
+		# 实墙和海岸仍按轴阻挡，不将角色自动带往别处。
+		if step.x == 0.0 or step.y == 0.0:
+			break
 		var candidate := player.position + Vector2(step.x, 0)
-		if step.x != 0.0 and _can_stand(candidate):
+		if _can_stand(candidate):
 			player.position = candidate
-		candidate = player.position + Vector2(0, step.y)
-		if step.y != 0.0 and _can_stand(candidate):
-			player.position = candidate
+		elif _can_stand(player.position + Vector2(0, step.y)):
+			player.position.y += step.y
+		else:
+			break
 	var moved := player.position - old_position
 	if moved.is_zero_approx():
 		_face(direction)
 		_stand()
 		return
-	_face(moved)
+	# 绕灯座的小幅横移不切换人物朝向。
+	_face(direction if skimming else moved)
 	_distance = fmod(_distance + moved.length(), FRAME_DISTANCE * 4.0)
 	_sprite.frame_coords.x = (1 + int(_distance / FRAME_DISTANCE)) % 4
 	_follow_player()
+
+
+func _glide_past_lamp(step: Vector2) -> bool:
+	if not town.has_method("blocked_lamp_center"):
+		return false
+	var center: Vector2 = town.blocked_lamp_center(player.position + step, FOOTPRINT)
+	if not center.is_finite():
+		return false
+	var side := signf(step.cross(player.position - center))
+	# 正对灯心时仍有实体阻挡，擦边时优先选偏离按键方向最小的步子。
+	if is_zero_approx(side):
+		return false
+	for angle in [15, 30, 45, 60, 75, 90]:
+		var next := player.position + step.rotated(side * deg_to_rad(angle))
+		if _can_stand(next):
+			player.position = next
+			return true
+	return false
 
 
 func _can_stand(feet: Vector2) -> bool:
