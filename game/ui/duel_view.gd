@@ -1,0 +1,311 @@
+extends "res://ui/duel_field.gd"
+## 练习赛界面。按键只由 Outing 转发，规则和时间由 Runner 管理。
+
+signal return_requested
+
+const PAUSE_BOX := Rect2(565, 84, 150, 43)
+const MENU := ["继续对战", "重新开始", "回到海铃镇"]
+const FINISH := ["再来一局", "回到海铃镇"]
+const NUMBERS := [KEY_1, KEY_2, KEY_3, KEY_4, KEY_5]
+const KEYPAD := [KEY_KP_1, KEY_KP_2, KEY_KP_3, KEY_KP_4, KEY_KP_5]
+const ELEMENT_COLORS := {
+	"火": Color("ff9263"), "水": Color("6cdcf8"), "木": Color("a6e27d"), "无": PAPER,
+}
+const QUIET := Color("afc4cf")
+var selected := 1
+var menu_index := 0
+var hover_pause := false
+var warning_left := 0.0
+var moves: Array
+
+
+func _ready() -> void:
+	super()
+	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	_restart()
+
+
+func _restart() -> void:
+	runner.reset()
+	menu_index = 0
+	selected = 1
+	hover_pause = false
+	warning_left = 0.0
+	clock = 0.0
+	_sync()
+
+
+func _sync() -> void:
+	state = runner.snapshot()
+	moves = runner.options()
+	queue_redraw()
+
+
+func _process(delta: float) -> void:
+	if runner.paused or runner.phase == "result":
+		return
+	clock += delta
+	warning_left = maxf(0.0, warning_left - delta)
+	var phase := runner.phase
+	runner.advance(delta)
+	if phase == "charge" or phase != runner.phase:
+		_sync()
+		if phase != "choice" and runner.phase == "choice" and (selected == 4 or not moves[selected].enabled):
+			# 换人后默认选中进攻，避免按确认键又换回刚退场的队员。
+			selected = 1 if moves[1].enabled else 0
+	else:
+		queue_redraw()
+
+
+func _submit(index: int) -> void:
+	if runner.phase != "choice" or runner.paused:
+		return
+	selected = index
+	if runner.submit(index):
+		warning_left = 0.0
+		_sync()
+	else:
+		warning_left = 1.3
+		queue_redraw()
+
+
+func _toggle_pause() -> void:
+	runner.set_paused(not runner.paused)
+	menu_index = 0
+	hover_pause = false
+	_sync()
+
+
+func _menu_action() -> void:
+	if runner.phase == "result":
+		if menu_index == 0:
+			_restart()
+		else:
+			return_requested.emit()
+		return
+	match menu_index:
+		0: _toggle_pause()
+		1: _restart()
+		2: return_requested.emit()
+
+
+func _move_box(i: int) -> Rect2:
+	var lift := 4 if runner.phase == "choice" and i == selected else 0
+	return Rect2(22 + i * 250, 559-lift, 236, 101+lift)
+
+
+func _menu_box(i: int) -> Rect2:
+	return Rect2(452, (329 if runner.phase == "result" else 281) + i * 70, 376, 56)
+
+
+func _point(pos: Vector2, click: bool) -> void:
+	queue_redraw()
+	if runner.phase == "result" or runner.paused:
+		for i in (FINISH if runner.phase == "result" else MENU).size():
+			if _menu_box(i).has_point(pos):
+				menu_index = i
+				if click: _menu_action()
+				return
+		return
+	hover_pause = PAUSE_BOX.has_point(pos)
+	if click and hover_pause:
+		_toggle_pause()
+	elif runner.phase == "choice":
+		for i in moves.size():
+			if _move_box(i).has_point(pos):
+				if i != selected: warning_left = 0.0
+				selected = i
+				if click: _submit(i)
+				return
+
+
+func handle_input(event: InputEvent) -> void:
+	if event is InputEventMouseMotion:
+		_point(event.position, false)
+		return
+	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+		_point(event.position, true)
+		return
+	if not (event is InputEventKey and event.pressed and not event.echo):
+		return
+	var key: Key = event.keycode
+	var result := runner.phase == "result"
+	var confirm := key in [KEY_ENTER, KEY_KP_ENTER, KEY_SPACE]
+	var step := 0
+	if key in [KEY_A, KEY_LEFT, KEY_UP, KEY_W]: step = -1
+	if key in [KEY_D, KEY_RIGHT, KEY_DOWN, KEY_S, KEY_TAB]: step = 1
+	hover_pause = false
+	queue_redraw()
+	if key == KEY_ESCAPE:
+		if result: return_requested.emit()
+		else: _toggle_pause()
+	elif result or runner.paused:
+		if step:
+			menu_index = posmod(menu_index + step, FINISH.size() if result else MENU.size())
+		elif result and key == KEY_R: _restart()
+		elif confirm: _menu_action()
+	elif runner.phase == "choice":
+		if step:
+			warning_left = 0.0
+			selected = posmod(selected + step, moves.size())
+		elif confirm: _submit(selected)
+		elif key in NUMBERS: _submit(NUMBERS.find(key))
+		elif key in KEYPAD: _submit(KEYPAD.find(key))
+
+
+func _draw() -> void:
+	_draw_field()
+	for side in 2:
+		_status(side)
+	panel(Rect2(512, 14, 256, 62), BLUE, GOLD)
+	bell(Vector2(550, 45), 2)
+	caption("海滨练习赛", Vector2(661, 45), 27, PAPER, title_face)
+	panel(PAUSE_BOX, SEA if hover_pause else BLUE, WHITE if hover_pause else GOLD, false)
+	key_hint("Esc", "暂停", PAUSE_BOX.get_center())
+	_commands()
+	if runner.paused or runner.phase == "result":
+		_overlay()
+
+
+func _bar(box: Rect2, value: float, tint: Color) -> void:
+	draw_rect(box.grow(2), INK)
+	draw_rect(box, Color("37556b"))
+	var fill := Rect2(box.position, Vector2(roundf(box.size.x*value), box.size.y))
+	draw_rect(fill, tint)
+	draw_rect(Rect2(fill.position, Vector2(fill.size.x, 2)), tint.lightened(0.36))
+
+
+func _status(side: int) -> void:
+	var unit := _visible_unit(side)
+	var slot := _visible_slot(side)
+	var reserve: Dictionary = state.teams[side][1-slot]
+	var p := Vector2(20 if side == 0 else 840, 14)
+	var accent := TEAL if side == 0 else Color("ffab82")
+	var bar: int = state.bars[side]
+	panel(Rect2(p, Vector2(420, 130)), BLUE, GOLD if bar == 100 else accent)
+	plaque(Rect2(p+Vector2(16,12),Vector2(58,29)), accent, 6)
+	caption("我方" if side == 0 else "对手", p+Vector2(45,26), 18, INK)
+	caption(unit.name, p+Vector2(125,25), 24, WHITE)
+	diamond(p+Vector2(189,27), 18, ELEMENT_COLORS[unit.element])
+	caption(unit.element, p+Vector2(189,26), 16, INK)
+	caption("EP", p+Vector2(250,26), 17, GOLD)
+	for i in 5:
+		var gem := p+Vector2(283+i*27,27)
+		diamond(gem, 13, INK)
+		diamond(gem, 10, GOLD if i < unit.ep else Color("496778"))
+		if i < unit.ep: diamond(gem+Vector2(0,-3),4,WHITE)
+	var hp := _display_hp(side, slot)
+	var ratio := float(hp)/float(unit.max_hp)
+	var health := Color("65e4ab") if ratio > 0.45 else (GOLD if ratio > 0.22 else Color("ff765c"))
+	caption("HP", p+Vector2(36,58), 17, WHITE)
+	_bar(Rect2(p+Vector2(62,51),Vector2(238,14)),ratio,health)
+	caption("%d / %d" % [hp,unit.max_hp], p+Vector2(355,57), 17, WHITE)
+	caption("行动", p+Vector2(36,83), 15, PAPER)
+	_bar(Rect2(p+Vector2(62,79),Vector2(238,9)), bar/100.0, GOLD)
+	caption("就绪" if bar == 100 else "%d%%" % bar, p+Vector2(355,82),16,GOLD)
+	draw_rect(Rect2(p+Vector2(18,97),Vector2(383,1)),Color("487083"))
+	caption("替补",p+Vector2(36,110),15,QUIET)
+	caption(reserve.name, p+Vector2(94,110),16,WHITE)
+	caption(reserve.element,p+Vector2(140,110),16,ELEMENT_COLORS[reserve.element])
+	var reserve_status := "%d / %d HP     %d EP" % [reserve.hp,reserve.max_hp,reserve.ep]
+	caption(reserve_status if reserve.hp else "已倒下",p+Vector2(301,110),16,QUIET)
+
+
+func _commands() -> void:
+	draw_rect(Rect2(0,495,1280,225), INK)
+	draw_rect(Rect2(0,498,1280,3), GOLD)
+	draw_rect(Rect2(0,501,1280,51), Color("153c55"))
+	var phase: String = {"choice":"我方行动", "thinking":"对手思考", "charge":"行动蓄力",
+		"action":"对手行动" if runner.event.get("side") == 1 else "我方行动", "result":"比赛结束"}[runner.phase]
+	var ready := runner.phase == "choice"
+	plaque(Rect2(24,509,123,34), GOLD if ready else TEAL, 7)
+	caption(phase,Vector2(85,525),20,INK)
+	var report := "行动条蓄满即可出招，选择时战斗暂停。"
+	if not runner.event.is_empty():
+		report = runner.event.text
+		if runner.phase == "action" and runner.progress < 0.42:
+			var e := runner.event
+			var user: Dictionary = runner.before.teams[e.side][runner.before.active[e.side]]
+			report = "%s准备换人" % user.name if e.kind == "switch" else "%s使出%s" % [user.name,e.name]
+	caption(report,Vector2(510,525),20,WHITE)
+	caption("火 克 木     木 克 水     水 克 火",Vector2(1080,525),17,PAPER)
+	for i in moves.size():
+		_move_card(i, moves[i], ready)
+	var move: Dictionary = moves[selected]
+	var detail: String = move.description
+	if move.kind == "switch": detail += "   ·   消耗本次行动，保留各自 EP"
+	if ready and not move.enabled:
+		if move.kind == "switch":
+			detail = "替补已倒下，不能换人"
+		else:
+			var missing: int = move.cost - _visible_unit(0).ep
+			detail = "还差 %d EP    " % missing + detail
+	if not ready: detail = "行动条蓄满即可出招，出战精灵随战斗时间恢复 EP"
+	var color := GOLD if warning_left > 0 else PAPER
+	caption(detail,Vector2(331,691),18,color)
+	key_hint("1–5","直接出招",Vector2(797,691))
+	key_hint("← →","选择",Vector2(990,691))
+	key_hint("Enter","确认",Vector2(1167,691))
+
+
+func _move_card(i: int, move: Dictionary, ready: bool) -> void:
+	var box := _move_box(i)
+	var focus := ready and i == selected
+	var enabled: bool = move.enabled
+	var accent: Color = ELEMENT_COLORS[move.element]
+	if move.kind == "guard": accent = TEAL
+	if move.kind == "switch": accent = Color("cdb4ff")
+	if not enabled: accent = Color("92aabb")
+	if focus: box.size.y -= 4
+	var bg := Color("1a4963") if enabled else Color("1a344a")
+	if focus: bg = Color("266179") if enabled else Color("414c55")
+	panel(box,bg,GOLD if focus else accent.darkened(0.24),false)
+	var p := box.position
+	plaque(Rect2(p+Vector2(16,14),Vector2(29,29)),GOLD if focus else accent,5)
+	caption(str(i+1),p+Vector2(30,28),18,INK)
+	caption(move.name,p+Vector2(117,31),24,WHITE if enabled else QUIET)
+	var badge: String = move.element
+	if move.kind == "guard": badge = "守"
+	if move.kind == "switch": badge = "换"
+	diamond(p+Vector2(199,31),20,accent)
+	caption(badge,p+Vector2(199,30),17,INK)
+	if move.kind == "switch":
+		var reserve: Dictionary = state.teams[0][1 - state.active[0]]
+		caption(reserve.name if reserve.hp else "已倒下",p+Vector2(118,71),18,accent)
+		return
+	var sub := "普通"
+	if move.kind == "guard": sub = "减伤 50%"
+	elif move.multiplier > 1: sub = "克制 ×1.5"
+	elif move.multiplier < 1: sub = "抵抗 ×0.75"
+	var cost_color := GOLD if enabled else QUIET
+	if ready and not enabled: cost_color = Color("ffad91")
+	caption("%d EP" % move.cost,p+Vector2(58,71),18,cost_color)
+	draw_rect(Rect2(p+Vector2(108,61),Vector2(2,22)),Color("547289"))
+	caption(sub,p+Vector2(163,71),17,accent)
+
+
+func _overlay() -> void:
+	draw_rect(VIEW,Color("071b34aa"))
+	var result := runner.phase == "result"
+	var win: bool = state.winner == 0
+	var color := GOLD if win or not result else TEAL
+	panel(Rect2(375,146,530,428),BLUE,color)
+	bell(Vector2(640,195),3)
+	var title := "对战暂停"
+	if result: title = "练习赛胜利" if win else "本场惜败"
+	caption(title,Vector2(640,245),37,color,title_face,3)
+	if result:
+		caption("共行动 %d 次   ·   %s" % [state.turns,runner.event.text],Vector2(640,292),18,WHITE)
+	var items := FINISH if result else MENU
+	for i in items.size():
+		var box := _menu_box(i)
+		var current := i == menu_index
+		panel(box,GOLD if current else BLUE,WHITE if current else Color("729aa2"))
+		caption(items[i],box.get_center(),23,INK if current else WHITE)
+		if current:
+			for side in [-1,1]: diamond(box.get_center()+Vector2(150*side,0),6,BRASS)
+	if result:
+		key_hint("R", "再战", Vector2(550,510))
+		key_hint("Esc", "回镇", Vector2(727,510))
+	else:
+		key_hint("Esc", "继续", Vector2(640,534))

@@ -93,6 +93,18 @@ func switch_to(side: int, slot: int) -> bool:
 	return true
 
 
+## 击倒会取消该方已就绪的行动。无替补时保留倒下者的位置供结算展示。
+func knockout(side: int, replacement: int = -1) -> bool:
+	if side < 0 or side >= _speeds.size():
+		return false
+	if replacement < -1 or replacement >= _speeds[side].size() or replacement == _active[side]:
+		return false
+	_bars[side] = 0
+	if replacement >= 0:
+		_active[side] = replacement
+	return true
+
+
 ## 返回副本，ep[方][队内位置] 包含替补。
 func state() -> Dictionary:
 	return {

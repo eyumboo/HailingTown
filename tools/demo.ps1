@@ -21,6 +21,18 @@ function Invoke-HailingCheck {
     }
 }
 
+function Test-HailingRelease {
+    param([string]$Script, [string]$LogName, [string]$Expect)
+    $log = Join-Path $out $LogName
+    $test = Join-Path $root $Script
+    $arguments = @('--headless','--quit-after','1200','--script',"`"$test`"",'--log-file',"`"$log`"")
+    $check = Start-Process -FilePath (Join-Path $release 'Hailing.exe') -ArgumentList $arguments -PassThru -Wait -WindowStyle Hidden
+    if ($check.ExitCode -ne 0 -or !(Select-String -LiteralPath $log -Pattern $Expect) -or (Select-String -LiteralPath $log -Pattern 'ERROR:|Parse Error|SCRIPT ERROR')) {
+        throw "Release tests failed, see $log"
+    }
+    Get-Content -LiteralPath $log -Encoding UTF8 | Select-String -Pattern $Expect
+}
+
 Push-Location -LiteralPath $root
 try {
     New-Item -ItemType Directory -Force -Path $release | Out-Null
@@ -33,17 +45,17 @@ try {
     Invoke-HailingCheck -Name 'world' -Options @('--script','../tests/world/test_town.gd','--','--heroes') -Expect 'World: .*0 failures'
     Invoke-HailingCheck -Name 'playtest' -Options @('--script','../tests/playtest.gd') -Expect 'PLAYTEST .*0 failed'
     Invoke-HailingCheck -Name 'battle' -Project 'tests/battle' -Options @('--script','run.gd') -Expect 'battle checks=\d+ failures=0'
+    Invoke-HailingCheck -Name 'duel-rules' -Project 'tests/battle' -Options @('--script','duel_test.gd') -Expect 'duel checks=\d+ failures=0'
+    Invoke-HailingCheck -Name 'duel-art' -Options @('--quit-after','100','--script','../tools/duel_art/check.gd') -Expect 'Duel art: 4/4 OK'
+    Invoke-HailingCheck -Name 'runner' -Options @('--script','../tests/runner/run.gd') -Expect 'runner checks=\d+ failures=0'
+    Invoke-HailingCheck -Name 'duel-playtest' -Options @('--quit-after','1200','--script','../tests/duel_playtest.gd') -Expect 'DUEL-PLAYTEST \d+ checks, 0 failed'
     if (!$TestOnly) {
         Invoke-HailingCheck -Name 'export' -Options @('--export-release','Windows Desktop')
         $exe = Join-Path $release 'Hailing.exe'
-        $smokeLog = Join-Path $out 'release-test.log'
-        $test = Join-Path $root 'tests/playtest.gd'
-        $check = Start-Process -FilePath $exe -ArgumentList @('--headless','--script',"`"$test`"",'--log-file',"`"$smokeLog`"") -PassThru -Wait -WindowStyle Hidden
-        if ($check.ExitCode -ne 0 -or !(Select-String -LiteralPath $smokeLog -Pattern 'PLAYTEST .*0 failed') -or (Select-String -LiteralPath $smokeLog -Pattern 'ERROR:')) {
-            throw "Release tests failed, see $smokeLog"
-        }
+        Test-HailingRelease 'tests/playtest.gd' 'release-test.log' '^PLAYTEST \d+ checks, 0 failed'
+        Test-HailingRelease 'tests/duel_playtest.gd' 'release-duel.log' '^DUEL-PLAYTEST \d+ checks, 0 failed'
         Copy-Item -LiteralPath 'third_party/godot/LICENSE.txt','third_party/godot/COPYRIGHT.txt','PLAY.md' -Destination $release
-        Compress-Archive -LiteralPath $release -DestinationPath (Join-Path $out 'Hailing-v0.1-P1-Windows.zip') -Force
+        Compress-Archive -LiteralPath $release -DestinationPath (Join-Path $out 'Hailing-v0.1-P2-Windows.zip') -Force
         Get-FileHash -LiteralPath $exe -Algorithm SHA256 | Format-List
     }
 } finally {

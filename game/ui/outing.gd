@@ -7,17 +7,19 @@ const PORTRAITS := [Rect2(254, 96, 458, 535), Rect2(785, 96, 458, 535)]
 const HEROES := ["a1", "c2"]
 const START := Rect2(501, 556, 278, 67)
 const LEAVE := Rect2(1148, 28, 104, 46)
+const MATCH_KEY := Rect2(837, 24, 155, 52)
 const MAP_KEY := Rect2(1004, 24, 120, 52)
 const MENU_KEY := Rect2(1136, 24, 120, 52)
 const MAP_BOX := Rect2(82, 97, 792, 528)
 const CLOSE_MAP := Rect2(907, 553, 266, 66)
 const PAUSE_ITEMS := ["继续漫步", "重新选角", "退出游戏"]
 
-enum Mode { SELECT, WALK, MAP, PAUSE }
+enum Mode { SELECT, WALK, MAP, PAUSE, DUEL }
 var mode := Mode.SELECT
 var choice := 0
 var pause_choice := 0
 var explorer: Explorer
+var duel
 var places: Array = []
 var chart_index := 0
 var clock := 0.0
@@ -31,7 +33,7 @@ var area := ""
 func _ready() -> void:
 	super()
 	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
-	get_window().title = "海铃镇  ·  漫步试玩"
+	get_window().title = "海铃镇  ·  精灵练习赛"
 
 
 func _process(delta: float) -> void:
@@ -64,7 +66,7 @@ func _switch(next: Mode) -> void:
 	show_help = false
 	if explorer != null:
 		explorer.set_active(mode == Mode.WALK)
-		explorer.visible = mode != Mode.SELECT
+		explorer.visible = mode != Mode.SELECT and mode != Mode.DUEL
 	if mode == Mode.MAP:
 		chart_index = _nearest_place()
 	elif mode == Mode.PAUSE:
@@ -83,6 +85,23 @@ func _embark() -> void:
 	places = explorer.town.landmarks()
 	_switch(Mode.WALK)
 	show_help = true
+
+
+func _start_match() -> void:
+	if mode != Mode.WALK:
+		return
+	_switch(Mode.DUEL)
+	duel = load("res://ui/duel_view.gd").new()
+	add_child(duel)
+	duel.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	duel.return_requested.connect(_back_to_town)
+
+
+func _back_to_town() -> void:
+	duel.hide()
+	duel.queue_free()
+	duel = null
+	_switch(Mode.WALK)
 
 
 func _set_view(wide: bool) -> void:
@@ -116,7 +135,7 @@ func _on_chart(pos: Vector2) -> Vector2:
 
 
 func _point(event: InputEventMouse, click: bool) -> void:
-	if mode == Mode.PAUSE or MENU_KEY.has_point(pointer) != MENU_KEY.has_point(event.position) or MAP_KEY.has_point(pointer) != MAP_KEY.has_point(event.position):
+	if mode == Mode.PAUSE or (mode == Mode.WALK and (event.position.y < 82 or pointer.y < 82)):
 		queue_redraw()
 	pointer = event.position
 	match mode:
@@ -135,6 +154,7 @@ func _point(event: InputEventMouse, click: bool) -> void:
 			if click:
 				if MENU_KEY.has_point(pointer): _switch(Mode.PAUSE)
 				elif MAP_KEY.has_point(pointer): _switch(Mode.MAP)
+				elif MATCH_KEY.has_point(pointer): _start_match()
 		Mode.MAP:
 			for i in places.size():
 				if _map_line(i).has_point(pointer) or pointer.distance_to(_on_chart(places[i].pos)) < 19:
@@ -150,6 +170,13 @@ func _point(event: InputEventMouse, click: bool) -> void:
 
 
 func _input(event: InputEvent) -> void:
+	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_F11:
+		var w := get_window()
+		w.mode = Window.MODE_WINDOWED if w.mode == Window.MODE_FULLSCREEN else Window.MODE_FULLSCREEN
+		return
+	if mode == Mode.DUEL:
+		duel.handle_input(event)
+		return
 	if event is InputEventMouseMotion:
 		_point(event, false)
 		return
@@ -162,10 +189,6 @@ func _input(event: InputEvent) -> void:
 	pointer = Vector2(-10, -10)
 	queue_redraw()
 	var key: int = event.keycode
-	if key == KEY_F11:
-		var w := get_window()
-		w.mode = Window.MODE_WINDOWED if w.mode == Window.MODE_FULLSCREEN else Window.MODE_FULLSCREEN
-		return
 	var accept := key in [KEY_ENTER, KEY_KP_ENTER, KEY_SPACE]
 	var backward := key in [KEY_LEFT, KEY_UP, KEY_A, KEY_W]
 	var forward := key in [KEY_RIGHT, KEY_DOWN, KEY_D, KEY_TAB]
@@ -177,6 +200,7 @@ func _input(event: InputEvent) -> void:
 			elif key == KEY_ESCAPE: get_tree().quit()
 		Mode.WALK:
 			if key == KEY_ESCAPE: _switch(Mode.PAUSE)
+			elif key == KEY_B: _start_match()
 			elif key in [KEY_M, KEY_TAB]: _switch(Mode.MAP)
 			elif key == KEY_Z: _set_view(not wide_view)
 			elif key == KEY_H:
@@ -194,6 +218,8 @@ func _input(event: InputEvent) -> void:
 
 
 func _draw() -> void:
+	if mode == Mode.DUEL:
+		return
 	if mode == Mode.SELECT:
 		_draw_station()
 		return
@@ -272,6 +298,8 @@ func _draw_walk() -> void:
 	panel(Rect2(24,24,width,56), BLUE, GOLD, false)
 	bell(Vector2(56,52),2)
 	caption(area, Vector2(24+width/2+21,52),22,PAPER)
+	panel(MATCH_KEY, SEA if MATCH_KEY.has_point(pointer) else BLUE, GOLD, false)
+	key_hint("B", "练习赛", MATCH_KEY.get_center(), GOLD)
 	panel(MAP_KEY, BLUE, GOLD if MAP_KEY.has_point(pointer) else PAPER, false)
 	key_hint("M", "地图", MAP_KEY.get_center())
 	panel(MENU_KEY, BLUE, GOLD if MENU_KEY.has_point(pointer) else PAPER, false)
