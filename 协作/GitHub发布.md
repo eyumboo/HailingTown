@@ -1,10 +1,10 @@
 # 海铃镇 · GitHub 发布交接
 
-[私有仓库](https://github.com/eyumboo/HailingTown) · [v0.2.11 预发布](https://github.com/eyumboo/HailingTown/releases/tag/v0.2.11) · [对应源码](https://github.com/eyumboo/HailingTown/tree/4c426944ca9844930d2af6434a51d5925b9c4e38)
+[公开仓库](https://github.com/eyumboo/HailingTown) · [v0.2.11 预发布](https://github.com/eyumboo/HailingTown/releases/tag/v0.2.11) · [对应源码](https://github.com/eyumboo/HailingTown/tree/4c426944ca9844930d2af6434a51d5925b9c4e38)
 
 ## 本次上传
 
-用户要求上传当前项目和成果。本次采用私有仓库，沿用本地 `master` 分支，远端为 `origin/master`。0.2.11 仍待试玩验收。预发布标签 `v0.2.11` 对应提交 `4c42694`，保留此前 6 次提交。
+按用户要求公开仓库，访客无需登录即可查看源码、开发记录和实机截图，并直接下载试玩包。默认分支为 `master`，远端为 `origin/master`。0.2.11 仍待试玩验收。预发布标签 `v0.2.11` 对应提交 `4c42694`，保留此前 6 次提交。
 
 | 下载内容 | 打开方式 |
 | --- | --- |

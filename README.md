@@ -4,7 +4,9 @@
 
 **Godot 4.5.1 · 2D 像素风精灵冒险 RPG · Windows x64**
 
-[下载试玩包](https://github.com/eyumboo/HailingTown/releases/download/v0.2.11/Hailing-v0.2.11-Windows.zip) · [28 秒实机短片](https://github.com/eyumboo/HailingTown/releases/download/v0.2.11/Hailing-v0.2.11-preview.mp4) · [预发布页与离线图册](https://github.com/eyumboo/HailingTown/releases/tag/v0.2.11) · [完整操作指南](PLAY.md)
+**[直接下载 Windows 试玩版（v0.2.11，336 MB）](https://github.com/eyumboo/HailingTown/releases/download/v0.2.11/Hailing-v0.2.11-Windows.zip)** · [28 秒实机短片](https://github.com/eyumboo/HailingTown/releases/download/v0.2.11/Hailing-v0.2.11-preview.mp4) · [预发布页与离线图册](https://github.com/eyumboo/HailingTown/releases/tag/v0.2.11) · [完整操作指南](PLAY.md)
+
+无需登录 GitHub。解压后双击 `Hailing.exe` 即可试玩。
 
 | 锈潮群山 · 废弃货运站 | 折锋竹螳迎战磁轨天牛 |
 | --- | --- |
