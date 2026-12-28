@@ -76,7 +76,8 @@ func _growth() -> bool:
 	_check(u.level == 1 and Growth.free_points(u) == 0 and not Growth.spend(u, 0), "经验未满不升级")
 	_check(not Growth.equip(u, 1, 4) and not Growth.equip(u, -1, 0), "锁定技能与无效槽位")
 	Growth.award(u, Growth.needed(2) + 4)
-	_check(u.level == 3 and u.xp == 3 and Growth.free_points(u) == 6, "连续升级余量与每级三点")
+	_check(u.level == 3 and u.xp == 3 and Growth.free_points(u) == 0, "连续升级余量与每级三点自动分配")
+	Growth.refund(u)
 	var base: Array = u.stats.duplicate()
 	for i in 6:
 		_check(Growth.spend(u, i) and u.stats[i] > base[i], "六维加点 %d" % i)
@@ -84,13 +85,13 @@ func _growth() -> bool:
 	Growth.refund(u)
 	Growth.refund(u)
 	_check(u.stats == base and Growth.free_points(u) == 6, "重复洗点不叠加")
-	_check(not Growth.equip(u, 0, 5) and u.moves == [0, 1, 2, 3], "最后一个免费攻击不可移除")
+	_check(Growth.equip(u, 0, 5) and u.moves == [5, 1, 2, 3], "防御可作为唯一零耗技能")
 	_check(Growth.equip(u, 0, 4) and Growth.equip(u, 2, 4) and u.moves == [2, 1, 4, 3], "免费攻击替换及换位")
 	_check(not Growth.equip(u, 1, 1000) and not Growth.equip(u, 1, -1), "不存在的技能")
 	u.hp = 0
 	Growth.award(u, 999999)
 	Growth.award(u, 10)
-	_check(u.level == 20 and u.xp == 0 and u.hp == 0 and Growth.free_points(u) == 57, "满级封顶且不复活")
+	_check(u.level == 20 and u.xp == 0 and u.hp == 0 and Growth.free_points(u) == 6, "满级封顶，保留洗点所得且不复活")
 	_check(Growth.equip(u, 1, 7), "高级技能可用")
 	return true
 
@@ -147,12 +148,26 @@ func _roster() -> bool:
 	var j := Journey.new()
 	for id in ["reed", "lamp", "crag", "oat"]: j.party.append(_unit(id))
 	var rival := _unit("ray")
-	Growth.award(rival, 160)
+	Growth.award(rival, 210)
+	Growth.refund(rival)
 	Growth.equip(rival, 0, 4)
-	Growth.spend(rival, 1)
+	for i in 15: _check(Growth.spend(rival, 1 if i==0 else 2), "高等级捕获样本加点")
 	rival.hp = 17
+	# 捕获时已过首个进化等级。比较进化后的派生数值，同时逐项核对原始成长记录。
+	var original := rival.duplicate(true)
+	var expected := original.duplicate(true)
+	expected.stage = 1
+	Growth.ensure(expected)
 	var state := {"teams": [j.party.duplicate(true), [rival]], "wild": true, "used": [0], "outcome": "caught"}
-	_check(j.finish(state).contains("仓库") and j.storage[0] == rival, "满队保留捕获对象全部成长数据")
+	_check(j.finish(state).contains("仓库") and j.party.size() == 6 and j.storage.size() == 1, "满队捕获送入仓库")
+	var stored: Dictionary = j.storage[0]
+	expected.loan = false
+	_check(stored == expected and stored.stage == 1 and stored.art == "ray_1" and stored.max_hp > original.max_hp,
+			"按进化后形态重算面板")
+	for key in ["id", "level", "xp", "iv", "points", "trait", "moves", "hp"]:
+		_check(stored[key] == original[key], "满队保留捕获成长数据 " + key)
+	_check(stored.moves[0] == 4 and stored.points[1] == 1 and stored.hp == 17, "保留自选配招、加点与残血")
+	_check(rival == original and j.evolutions == [{"id":"ray", "from":0, "to":1}], "仅仓库副本进化一次")
 	rival.iv.fill(99)
 	_check(j.storage[0].iv != rival.iv, "捕获数据深拷贝")
 	_check(j.withdraw(0, 3) and j.lead(3) and j.party[0].moves[0] == 4, "满队交换并首发")
@@ -231,7 +246,8 @@ func _migration() -> bool:
 	_check(FileAccess.get_file_as_string(path) == old and j.save() and FileAccess.get_file_as_string(path + ".bak") == old, "首次写回保留原档")
 	var u: Dictionary = j.party[0]
 	Growth.award(u, 100000)
-	Growth.spend(u, 0)
+	Growth.refund(u)
+	_check(Growth.spend(u, 0), "高等级洗点后手动分配")
 	Growth.equip(u, 0, 4)
 	u.hp = u.max_hp
 	_check(u.hp > 85 and j.save(), "高等级生命超出旧上限仍能保存")
@@ -257,7 +273,7 @@ func _invalid() -> bool:
 	for invalid in [{"level": 21}, {"level": 1.5}, {"xp": 30}, {"hp": 101}, {"hp": 0},
 			{"iv": [0, 0, 0, 0, 0, -1]}, {"points": [0, 0, 0, 0, 1, 0]}, {"trait": "未知"},
 			{"moves": [0, 0, 2, 3]}, {"moves": [0, 1, 2, 4]}, {"id": "beacon"},
-			{"level": 5, "moves": [1, 2, 3, 5]}, {"level": 2, "points": [1, 1, 1, 1, 0, 0]}]:
+			{"level": 5, "moves": [1, 6, 3, 5]}, {"level": 2, "points": [1, 1, 1, 1, 0, 0]}]:
 		var bad := data.duplicate(true)
 		bad.party[0].merge(invalid, true)
 		_write(JSON.stringify(bad))

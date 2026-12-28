@@ -45,6 +45,7 @@ func _record(count: int) -> void:
 
 func _await_input() -> void:
 	for i in 160:
+		if ui.duel.runner.phase=="replace": _tap(KEY_ENTER)
 		if ui.duel.runner.phase in ["choice","result"]: return
 		ui.duel._process(0.18)
 	errors += 1

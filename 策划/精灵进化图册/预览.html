@@ -1,0 +1,291 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>海铃镇 · 精灵进化图册</title>
+<style>
+:root{--ink:#143842;--teal:#0c6865;--gold:#ffd376;--rule:#c4d6cf;--muted:#516e72;--paper:#fffef8;--mint:#e2f4ed;--gap:clamp(15px,2vw,30px);color-scheme:light}
+*{box-sizing:border-box}
+body,h1,h2,p,figure{margin:0}
+body{background:#ecf1eb;color:var(--ink);font:16px/1.5 "Microsoft YaHei UI","PingFang SC",sans-serif}
+button,select,input{font:inherit;color:inherit;min-width:0}
+button,select{cursor:pointer}
+button{border:0;padding:0;background:none}
+button:disabled{opacity:.4;cursor:default}
+a{color:var(--teal);text-underline-offset:.25em}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #e18b2a;outline-offset:2px}
+[hidden]{display:none!important}
+img{display:block;user-select:none}
+.num{font-family:Consolas,monospace;font-weight:bold;letter-spacing:.04em}
+header{background:#123d47;color:#fffef6;border-bottom:4px solid #e4b768}
+.top,.wrap{max-width:1660px;margin:auto;padding:0 var(--gap)}
+.top,.flex,.nav,.badge,.controls,footer,.title,.mode{display:flex;align-items:center}
+.top,.nav,footer,.title{justify-content:space-between}
+.top{height:82px;gap:16px}
+.brand{gap:16px}
+.brand:before{content:"";width:15px;height:15px;background:var(--gold);box-shadow:0 0 0 3px #123d47,0 0 0 5px #75cbb5;transform:rotate(45deg);margin:0 10px}
+h1{font-size:clamp(18px,1.8vw,25px);line-height:1.35;letter-spacing:.05em}
+.brand small{font-size:12px;letter-spacing:.15em;color:#a8ded4;font-weight:bold}
+.totals{font-size:14px;color:#d2e8e2;margin-right:auto;padding-left:16px;border-left:1px solid #52777c}
+.totals b{color:var(--gold);font-size:19px}
+.mode{padding:4px;background:#0a303a;border-radius:8px;gap:4px}
+.mode button{font-size:14px;padding:7px 16px;border-radius:5px;font-weight:bold}
+.mode [aria-pressed=true]{background:#ffe2a4;color:#273b42}
+.wrap{display:grid;grid-template-columns:clamp(246px,21vw,304px) minmax(0,1fr);gap:var(--gap);margin:var(--gap) auto}
+aside,.panel,.tile{background:var(--paper);border:1px solid var(--rule);box-shadow:0 3px 0 #15383c0a;border-radius:12px}
+aside{display:flex;flex-direction:column;position:sticky;top:14px;height:calc(100dvh - 86px - var(--gap)*2);min-height:480px;max-height:1060px;overflow:hidden}
+.filter{padding:16px 15px 13px;border-bottom:1px solid var(--rule)}
+.title{font-size:15px;font-weight:bold;gap:9px}
+#count{color:var(--teal)}
+input,select{background:#fff;border:1px solid #bdcec9;border-radius:6px;padding:8px 10px;font-size:14px}
+input{display:block;width:100%;margin:12px 0 8px}
+.controls{gap:8px}
+.controls select{flex:1 1 0;padding:7px 6px}
+#list{flex:1;min-height:0;overflow:auto;padding:6px;scrollbar-width:thin;scrollbar-color:#a2bab0 transparent}
+.row{display:grid;grid-template-columns:25px 46px 1fr 24px;align-items:center;text-align:left;gap:8px;width:100%;padding:7px 8px;border:1px solid transparent;border-radius:7px}
+.row img{width:46px;height:46px;object-fit:contain}
+.row:hover,.tile:hover,.step:hover:not(:disabled){background:#f1f7ef;border-color:#94b8b1}
+.row[aria-current=true]{background:#dff2e8;border-color:#67b29c}
+.row .num{font-size:14px;color:var(--muted)}
+.row b{font-size:15px}
+.attr{background:var(--elem);color:#fff;font-size:13px;font-weight:700;border-radius:5px;text-align:center;width:24px;line-height:24px}
+main{min-width:0;align-self:start}
+.panel{overflow:hidden}
+.nav{padding:clamp(18px,2.1vw,34px);flex-wrap:wrap;gap:16px}
+.headline{flex-wrap:wrap;gap:9px}
+.no{color:var(--teal);font-size:18px}
+.badge{font-weight:bold;font-size:13px;background:var(--elem);padding:3px 9px;border-radius:5px;color:white}
+.tier{font-weight:bold;color:var(--muted);font-size:14px}
+h2{font-size:clamp(26px,2.8vw,41px);letter-spacing:.03em;line-height:1.35;margin-top:6px}
+.step{font-weight:bold;padding:9px 14px;border-radius:6px;border:1px solid var(--rule);background:#fff;font-size:14px;white-space:nowrap}
+.step.next{background:var(--teal);color:white;border-color:var(--teal);box-shadow:0 2px 0 #064844}
+.next:hover:not(:disabled){background:#075551}
+.evo{display:flex;align-items:stretch;justify-content:center;background:radial-gradient(#b2cfc450 1px,transparent 1.1px) 0 0/14px 14px,#f0f7f1;border-block:1px solid #ceded6;padding:clamp(16px,2.1vw,34px) 1.5%;gap:2.3%}
+.face{display:flex;align-items:center;flex-direction:column;justify-content:space-between;flex:1 1 0;min-width:0;position:relative;cursor:zoom-in;color:var(--ink)}
+.face:not(:last-child):after,.strip .art:not(:last-child):after{position:absolute;content:"";height:13px;width:13px;border:solid #90afa9;border-width:4px 4px 0 0;transform:rotate(45deg) translate(-40%,-40%);top:48%;right:-4%;pointer-events:none}
+.face .art{width:100%;max-width:min(36dvh,420px);min-width:min(100%,212px);transition:transform .18s}
+.art{position:relative;aspect-ratio:1;display:grid;grid-template:100% / 100%;place-items:center}
+.cut{position:relative;overflow:hidden;display:block}
+.cut img{position:absolute;max-width:none;max-height:none;display:block}
+img.full{height:96%;width:96%;position:absolute;inset:2%;object-fit:contain}
+.face:hover .art{transform:translateY(-4px)}
+.kind{color:#426565;font-weight:bold;display:inline-block;font-size:14px;padding:3px 14px;background:#dcece5;border-radius:4px;letter-spacing:.1em;margin-bottom:12px}
+.face:last-child .kind{background:#ffe2a4;color:#704411}
+.face strong{display:block;font-weight:bold;font-size:clamp(18px,1.65vw,26px);line-height:1.45;margin-top:8px}
+.caption{display:flex;align-items:flex-start;padding:clamp(20px,2.3vw,40px);gap:20px}
+.caption b{white-space:nowrap;padding-left:10px;border-left:4px solid #dfa748;line-height:1.5;color:var(--teal);margin-top:3px}
+.caption p{line-height:1.8;font-size:clamp(15px,1.2vw,18px)}
+footer{padding:14px clamp(16px,2.3vw,40px);gap:14px;font-size:14px;border-top:1px solid #dbe3da;flex-wrap:wrap;color:var(--muted)}
+.scale{font-size:13px;display:flex;align-items:center;gap:6px;white-space:nowrap;color:var(--muted);cursor:pointer}
+.scale input{width:16px;height:16px;accent-color:var(--teal);margin:0;cursor:pointer;flex:none}
+.footnote{font-size:13px;color:var(--muted);gap:10px;margin:16px 4px;display:flex;flex-wrap:wrap;justify-content:space-between}
+#sheet{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.tile{width:100%;text-align:left;display:block;padding:14px 16px 16px;cursor:pointer}
+.tile .title{justify-content:flex-start;gap:8px;font-size:16px}
+.tile .title small{margin-left:auto;color:var(--muted);font-weight:500}
+.strip{display:flex;gap:4%;align-items:center;justify-content:center;margin:10px auto 0}
+.strip .art{width:30%;max-width:210px}
+.strip .art:not(:last-child):after{width:7px;height:7px;border-width:2px 2px 0 0;right:-7%}
+.empty{padding:54px 16px;text-align:center;color:var(--muted)}
+.empty button{text-decoration:underline;text-underline-offset:4px;color:var(--teal)}
+dialog{background:#fffef8;padding:16px;max-width:96vw;max-height:96dvh;border:0;color:var(--ink);border-radius:12px;box-shadow:0 18px 50px #032b38aa}
+dialog::backdrop{background:#0b2638c9}
+dialog .art{width:min(80vw,69dvh,800px);margin:12px auto;background:#eff5ee;border-radius:8px}
+dialog .title{justify-content:space-between;gap:15px}
+dialog a{font-size:14px}
+dialog .controls{justify-content:space-between}
+#jump{display:none}
+@media(min-width:1500px){#sheet{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:1050px){.totals{display:none}.step{padding:8px 10px}.row b{font-size:14px}.nav{gap:8px}.face strong{font-size:18px}}
+@media(max-width:900px){
+ .wrap{display:block}
+ .top{height:68px}
+ aside{position:static;min-height:0;height:auto;margin-bottom:15px}
+ .filter{padding:12px;display:flex;flex-wrap:wrap;align-items:center;gap:9px;border-bottom:none}
+ .filter .title{display:none}
+ #list{display:none}
+ #jump{display:block;flex:1 1 140px}
+ input{flex:1 1 150px;margin:0}
+ .controls select{flex:auto}
+ #sheet{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:650px){
+ .top{gap:4px;padding:0 10px}
+ .brand{gap:8px}.brand:before{width:10px;height:10px;margin:0 7px}
+ .brand small{font-size:10px}
+ h1{letter-spacing:.01em;font-size:17px}
+ .mode{gap:2px;padding:3px}.mode button{padding:7px 10px;font-size:13px}
+ .wrap{padding:0 10px;margin:10px auto}
+ .filter{gap:6px;padding:8px}
+ .filter .controls{flex:1 1 46%}
+ .filter input{flex:1 1 42%;padding:7px 6px}
+ .filter select{font-size:13px;padding:7px 4px}
+ .filter #jump{flex:1 1 100%}
+ #sheet{grid-template-columns:1fr;gap:12px}
+ .nav{padding:14px 12px;align-items:flex-end}
+ .no,.tier{font-size:13px}.badge{padding:2px 6px;font-size:12px}
+ .headline{gap:6px}h2{font-size:22px}
+ .step{font-size:13px;padding:7px 9px}
+ .kind{font-size:12px;padding:2px 8px;margin-bottom:8px}
+ .face strong{font-size:clamp(13px,3.7vw,18px)}
+ .face:not(:last-child):after{width:5px;height:5px;border-width:2px 2px 0 0}
+ .caption{display:block;padding:16px}.caption b{font-size:14px}.caption p{margin-top:8px;font-size:15px}
+ footer{font-size:13px;gap:9px;padding:12px}
+ .footnote{gap:4px}.keys{display:none}
+}
+@media(prefers-reduced-motion:reduce){.face .art{transition:none}.face:hover .art{transform:none}}
+</style>
+</head>
+<body>
+<header>
+  <div class="top">
+    <div class="brand flex"><div><small>海铃镇　/　已验收</small><h1>精灵进化图册</h1></div></div>
+    <p class="totals"><b class="num">50</b> 条进化线　·　<b class="num">90</b> 个新形态　·　<b class="num">140</b> 个形态</p>
+    <div class="mode"><button id="detail" aria-pressed="true">逐条看</button><button id="overview" aria-pressed="false">总览</button></div>
+  </div>
+</header>
+<div class="wrap">
+  <aside aria-label="查找路线">
+    <div class="filter">
+      <div class="title">进化路线<span class="num" id="count"></span></div>
+      <input type="search" id="query" placeholder="搜编号或精灵名" aria-label="编号或任一阶段的名字" autocomplete="off">
+      <div class="controls">
+        <select id="element" aria-label="筛选属性"><option value="">全部属性</option></select>
+        <select id="length" aria-label="筛选路线"><option value="">全部路线</option><option value="3">三段 · 40</option><option value="2">两段 · 10</option></select>
+      </div>
+      <select id="jump" aria-label="跳到指定进化线"></select>
+    </div>
+    <nav id="list" aria-label="按验收厅编号选择终形"></nav>
+  </aside>
+  <main>
+    <div id="single" class="panel" aria-live="polite"></div>
+    <div id="sheet" hidden></div>
+    <p class="empty panel" id="empty" hidden>没有匹配的精灵　<button id="reset">清除筛选</button></p>
+    <div class="footnote">
+      <span>50 族均已接入验收厅，首批 15 族加入野外。</span>
+      <label class="scale"><input type="checkbox" id="aligned">等大对照</label>
+      <span class="keys">← → 翻页　·　点击立绘放大</span>
+    </div>
+  </main>
+</div>
+<dialog id="zoom" aria-labelledby="zoomTitle">
+  <div class="title"><strong id="zoomTitle"></strong><button class="step" id="close">关闭 ×</button></div>
+  <div id="large"></div>
+  <div class="controls"><button class="step" id="left">‹ 上一形态</button><a id="source" target="_blank" rel="noopener">看原图</a><button class="step" id="right">下一形态 ›</button></div>
+</dialog>
+<script src="索引.js"></script>
+<script>
+"use strict";
+const $ = key => document.getElementById(key);
+const num = n => String(n).padStart(2,"0");
+const tones = {火:"#b74b31",水:"#226c9c",木:"#3d7846",雷:"#90601e",冰:"#267582",风:"#1b7b69",土:"#845839",光:"#996413",暗:"#5a4a87",无:"#596575"};
+const hue = f => "--elem:"+tones[f.element];
+const src = f => f.plate[0]+"/"+f.plate+".png";
+const title = (f,i) => i===f.names.length-1 ? "终形" : i===0 ? "初形" : "中形";
+const query = $("query"),element=$("element"),lengthBox=$("length"),list=$("list"),zoom=$("zoom"),single=$("single"),sheet=$("sheet");
+for(const s of Object.keys(tones)) element.add(new Option(s+"属性",s));
+let subset=[],active=null,overview=false,focusIndex=0;
+function art(f,i,large=false){
+  const label=f.names[i];
+  const start='<span class="art">';
+  if(i===f.names.length-1) return start+'<img class="full" alt="'+label+'" src="'+f.src+'"></span>';
+  const [cw,ch,...cells]=PLATES[f.plate];
+  const [x,y,w,h]=cells[f.slots[i]];
+  const s=(large||$("aligned").checked?96:i===0?76:88)/Math.max(w,h);
+  const box="width:"+w*s+"%;height:"+h*s+"%";
+  const pos="left:"+(-x/w*100)+"%;top:"+(-y/h*100)+"%;width:"+(cw/w*100)+"%;height:"+(ch/h*100)+"%";
+  return start+'<span class="cut" style="'+box+'"><img alt="'+label+'" src="'+src(f)+'" style="'+pos+'"></span></span>';
+}
+function updateList(){
+  const key=query.value.trim().toLowerCase().replace(/^#|^ex/,"");
+  subset=FAMILIES.filter(f=>(!element.value||element.value===f.element)&&
+    (!lengthBox.value||f.names.length===Number(lengthBox.value))&&
+    (!key||num(f.id).includes(key)||f.names.some(name=>name.includes(key))));
+  if(!subset.includes(active)) active=subset[0]||null;
+  $("count").textContent=subset.length+" / "+FAMILIES.length;
+  list.innerHTML=subset.map(f=>'<button class="row" id="r'+f.id+'" style="'+hue(f)+'" data-id="'+f.id+'"><span class="num">'+num(f.id)+'</span><img src="'+f.src+'" alt=""><b>'+f.name+'</b><span class="attr">'+f.element+'</span></button>').join("");
+  $("jump").replaceChildren(...subset.map(f=>new Option(num(f.id)+" · "+f.name+"　"+f.element+"属性",f.id)));
+  $("jump").disabled=!active;
+  render();
+}
+function select(id){
+  active=subset.find(f=>f.id===Number(id))||subset[0]||null;
+  overview=false;
+  render();
+  if(innerWidth<=900||window.scrollY>100)window.scrollTo(0,0);
+}
+function render(){
+  $("empty").hidden=!!active;
+  sheet.hidden=!overview||!active;
+  single.hidden=overview||!active;
+  $("overview").setAttribute("aria-pressed",overview);
+  $("detail").setAttribute("aria-pressed",!overview);
+  if(!active)return;
+  const f=active,n=f.names.length;
+  $("jump").value=f.id;
+  list.querySelector('[aria-current=true]')?.removeAttribute("aria-current");
+  const current=$("r"+f.id);
+  if(!overview){
+    current.setAttribute("aria-current","true");
+    const dy=current.getBoundingClientRect().top-list.getBoundingClientRect().top;
+    if(dy<0||dy+current.offsetHeight>list.clientHeight)list.scrollTop+=dy-list.clientHeight/2+current.offsetHeight/2;
+    const dis=subset.length<2?" disabled":"";
+    single.style.cssText=hue(f);
+    single.innerHTML=
+      '<div class="nav"><div><div class="headline flex"><span class="no num">No. '+num(f.id)+'</span><span class="badge">'+f.element+'属性</span><span class="tier">'+(n===3?"三":"两")+'阶段</span></div><h2>'+f.name+'</h2></div>'+
+      '<div class="controls"><button class="step" data-step="-1"'+dis+'>‹ 上一条</button><button class="step next" data-step="1"'+dis+'>下一条 ›</button></div></div>'+
+      '<div class="evo">'+f.names.map((name,i)=>'<button class="face" data-stage="'+i+'" aria-label="放大'+name+'"><span class="kind">'+title(f,i)+'</span>'+art(f,i)+'<strong>'+name+'</strong></button>').join("")+'</div>'+
+      '<div class="caption"><b>形态变化</b><p>'+f.idea+'</p></div>'+
+      '<footer><span>终形专属技　<b>'+f.move+'</b></span><div><a target="_blank" rel="noopener" href="'+src(f)+'">前置形态原稿</a>　·　<a target="_blank" rel="noopener" href="'+f.src+'">终形原图</a></div></footer>';
+  }else{
+    sheet.innerHTML=subset.map(k=>'<button data-id="'+k.id+'" class="tile" style="'+hue(k)+'"><span class="title"><span class="num">'+num(k.id)+'</span><span class="attr">'+k.element+'</span>'+k.name+'<small>'+(k.names.length===3?'三':'两')+'阶段</small></span><span class="strip">'+k.names.map((_,i)=>art(k,i)).join("")+'</span></button>').join("");
+  }
+  try{ history.replaceState(null,"",overview?(lengthBox.value==="2"?"#two":lengthBox.value==="3"?"#three":"#all"):"#ex"+num(f.id)); }catch{}
+}
+function go(d){
+  if(!active)return;
+  if(zoom.open){show((focusIndex+d+active.names.length)%active.names.length);return}
+  if(overview||subset.length<=1)return;
+  select(subset[(subset.indexOf(active)+d+subset.length)%subset.length].id);
+}
+function show(i){
+  focusIndex=i;
+  $("zoomTitle").textContent=num(active.id)+"　"+title(active,i)+" · "+active.names[i];
+  $("large").innerHTML=art(active,i,true);
+  $("source").href=i===active.names.length-1?active.src:src(active);
+  if(!zoom.open)zoom.showModal();
+}
+for(const item of [list,sheet])item.addEventListener("click",e=>{
+  const btn=e.target.closest("[data-id]");
+  if(btn)select(btn.dataset.id);
+});
+$("detail").onclick=()=>{overview=false;render()};
+$("overview").onclick=()=>{overview=true;render()};
+$("close").onclick=()=>zoom.close();
+$("left").onclick=()=>go(-1);
+$("right").onclick=()=>go(1);
+zoom.addEventListener("click",e=>{if(e.target===zoom)zoom.close()});
+single.addEventListener("click",e=>{
+  const step=e.target.closest("[data-step]"),stage=e.target.closest("[data-stage]");
+  if(step)go(Number(step.dataset.step));
+  if(stage)show(Number(stage.dataset.stage));
+});
+$("aligned").onchange=render;
+query.oninput=updateList;
+element.onchange=lengthBox.onchange=updateList;
+$("jump").onchange=()=>select($("jump").value);
+$("reset").onclick=()=>{query.value=element.value=lengthBox.value="";updateList()};
+document.addEventListener("keydown",e=>{
+  if(e.ctrlKey||e.metaKey||e.altKey||e.target.matches("select,input,textarea"))return;
+  if(e.key==="ArrowLeft"||e.key==="ArrowRight"){e.preventDefault();go(e.key==="ArrowLeft"?-1:1)}
+});
+overview=["#all","#two","#three"].includes(location.hash);
+if(location.hash==="#two")lengthBox.value="2";
+if(location.hash==="#three")lengthBox.value="3";
+active=FAMILIES.find(f=>location.hash==="#ex"+num(f.id))||null;
+updateList();
+</script>
+</body>
+</html>

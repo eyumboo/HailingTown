@@ -2,7 +2,7 @@ extends SceneTree
 ## 以 60 帧推进实战并检查镜头、命中帧和重置。图形模式追加 -- --frames 可输出逐帧预览。
 
 const RATE := 60
-const KEYS := [KEY_4,KEY_2,KEY_5,KEY_4,KEY_2,KEY_2]
+const KEYS := [KEY_4,KEY_2,KEY_5,KEY_2,KEY_2,KEY_2]
 var folder := ""
 var frame := 0
 var view
@@ -88,6 +88,7 @@ func _play() -> void:
 			var path := folder.path_join("%04d.jpg" % frame)
 			_check(root.get_texture().get_image().save_jpg(path,0.98)==OK,"frame capture")
 		frame += 1
+	print("演示行动 ",runner.snapshot().turns," 玩家选招 ",selected," 胜方 ",runner.snapshot().winner)
 	_check(runner.phase == "result" and runner.snapshot().winner == 0, "expected win")
 	_check(runner.snapshot().turns == 9 and selected == KEYS.size(), "turn order changed")
 	_check(kinds.has_all(["火","木","水"]) and impact_frames >= 8, "missing elemental hit")

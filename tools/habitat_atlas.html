@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>海铃镇 · 栖息地图</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#e6f5ee;color:#0c4050;font:16px/1.5 "Microsoft YaHei UI","PingFang SC",sans-serif}
+main{max-width:1460px;margin:auto;padding:22px 3%}header,nav,.row,#tabs,.line,#family{display:flex;align-items:center;gap:10px}header,.row{justify-content:space-between}header{border-bottom:1px solid #a3cdc2;padding-bottom:14px}
+h1{margin:0;font-family:"STZhongsong","SimSun",serif;font-size:30px;letter-spacing:2px}h1 span{color:#207b77;font-weight:normal}
+small,footer{font-size:14px;color:#325e68}button,select{cursor:pointer;font:inherit;color:inherit;border:0;border-radius:9px;background:#fffdfa;padding:9px 16px;font-weight:600;box-shadow:0 1px 0 #95bcb4}
+button:hover,button:focus-visible,select:hover{background:#c2efe1}button.on{background:#0c5360;color:white}nav{margin:17px 0;flex-wrap:wrap}nav select{margin-left:auto;max-width:225px}
+#tabs{flex-wrap:wrap}section{display:grid;grid-template-columns:minmax(0,2.16fr) minmax(328px,1fr);gap:18px;align-items:start}
+#sea{width:100%;position:relative;background:#b1d8ce;aspect-ratio:3/2;box-shadow:0 3px 0 #0d5156;overflow:hidden;border-radius:14px;border:4px solid #fff}
+#land{width:100%;height:100%;display:block;object-fit:fill}.pin{position:absolute;width:5.25%;display:grid;aspect-ratio:1;place-items:center;background:#fffdf4;border:2px solid #154d5f;padding:1px;transform:translate(-50%,-50%);border-radius:50%;box-shadow:0 2px 4px #0c364888}
+.pin img{width:95%;height:95%;position:absolute;object-fit:contain}.pin.trace{background:#fff1b9;border-color:#a85b26}.pin.rare{background:#d4caff;border-color:#574690}
+.pin:hover,.pin:focus-visible,.pin.on{z-index:2;background:#fff9ce;border-color:#e44924;outline:3px solid white;transform:translate(-50%,-50%) scale(1.23)}
+#detail{background:#fffdf5;border:1px solid #badbd4;border-radius:16px;box-shadow:0 3px 0 #94c7bd;padding:19px 22px}
+#detail h2{margin:0;font-size:25px}#detail b{color:#a5371e}#portrait{display:block;object-fit:contain;margin:auto;width:100%;height:clamp(134px,13vw,190px);filter:drop-shadow(0 9px 3px #143e411a)}
+#family{justify-content:center;flex-wrap:wrap;gap:6px}#family button{font-size:14px;padding:6px 9px;border:1px solid #bedbd5}
+#bio{margin:13px 0;min-height:3em}#route{padding:12px 14px;background:#e0f4eb;border-radius:10px;margin:11px 0}#route strong{display:block;color:#115955;margin-bottom:4px}
+#dex{display:flex;flex-wrap:wrap;gap:7px;margin:8px 0}#dex button{font-size:14px;font-weight:500;padding:5px 9px}.line{margin:15px 0 9px;flex-wrap:wrap}.key{display:inline-block;width:13px;height:13px;border-radius:50%;border:2px solid #154d5f;background:#fffdf4}.key.b{background:#fff1b9;border-color:#a85b26}.key.c{background:#d4caff;border-color:#574690}
+footer{border-top:1px solid #a3cdc2;padding:13px 0;margin-top:20px}
+@media(max-width:960px){section{display:block}#detail{margin-top:18px}nav select{margin-left:0}header{flex-wrap:wrap}button,select{padding:8px;font-size:14px}h1{font-size:24px}main{padding:12px 2%}.pin{border-width:1px}#portrait{height:166px}}
+</style>
+<main>
+<header><h1>海铃镇 <span>· 栖息地图</span></h1><small>0.2.5　/　58 个家族　·　164 种形态</small></header>
+<nav><div id="tabs"></div><select aria-label="查找任意家族或进化形态" id="search"><option value="">查找精灵或进化形态</option></select></nav>
+<section><div><div id="sea"><img alt="当前地区的游戏地图" id="land"></div>
+<div class="line"><span class="key"></span><small id="normal">直接接触</small><span class="key b"></span><small>静观痕迹</small><span class="key c"></span><small>一次性奇遇</small></div><div id="dex"></div></div>
+<aside id="detail" aria-live="polite"><div class="row"><small id="no"></small><small id="role"></small></div><div class="row"><h2 id="name"></h2><b id="element"></b></div>
+<img id="portrait" alt=""><div id="family"></div><p id="bio"></p><small id="evo"></small><div id="route"><strong id="area"></strong><span id="how"></span></div>
+<strong id="move"></strong><br><small id="note"></small></aside></section>
+<footer>地图标出常驻栖息点，精灵会在附近活动。点选地图头像或下方名字，查看习性和进化路线。查找含未发现的形态，与你的游戏存档相互独立。</footer>
+</main>
+<script>
+const [maps,animals]=__HABITATS__;
+const $=id=>document.getElementById(id), write=(id,s)=>$(id).textContent=s;
+const steps=['从海铃镇向东出发，或按 G。','从滨海草原向东走，或按 L。','从退潮石滩向东走，或按 L。','从退潮石滩北崖的洞口进入。','在海岸森林依次点亮叶、花、果三块石碑，前往北侧林门。'];
+let zone=0,focusId='ember',stage=0;
+function button(parent,txt,fn,kind=''){const b=document.createElement('button');b.className=kind;b.innerText=txt;b.onclick=fn;parent.append(b);return b}
+for(const [id,data] of Object.entries(animals))data.forms.forEach(([name],i)=>$('search').add(new Option(name,id+'/'+i)));
+$('search').onchange=()=>{if(!$('search').value)return;const [id,i]=$('search').value.split('/');openMap(maps.findIndex(z=>z.zone===animals[id].main),id,+i)};
+maps.forEach((m,i)=>button($('tabs'),m.name,()=>openMap(i)));
+function openMap(i,id='',rank=0){
+zone=i;const m=maps[i];$('land').src=m.pic;$('land').alt=m.name;
+[...$('tabs').children].forEach((b,k)=>b.classList.toggle('on',k===i));
+document.querySelectorAll('.pin').forEach(b=>b.remove());$('dex').replaceChildren();
+write('normal',i>2?'岸边或林间按 Enter':'直接接触');
+for(const [code,x,y] of m.dots){const f=animals[code],label=f.forms[0][0],rare=i>2&&f.main!==m.zone;
+const pin=button($('sea'),'',()=>show(code),'pin'+(rare?' rare':f.trace?' trace':''));
+const icon=new Image();icon.src=f.forms[0][1];icon.alt=label;pin.append(icon);pin.title=label;pin.style.left=x/15.36+'%';pin.style.top=y/10.24+'%';pin.dataset.code=code;
+button($('dex'),label,()=>show(code)).dataset.code=code}
+show(id||m.dots[0][0],rank)}
+function show(id,rank=0){
+focusId=id;stage=rank;const a=animals[id],m=maps[zone],f=a.forms[rank],rare=zone>2&&a.main!==m.zone;
+$('search').value=id+'/'+rank;
+document.querySelectorAll('[data-code]').forEach(b=>b.classList.toggle('on',id===b.dataset.code));
+write('name',f[0]);write('no','图鉴 '+String(a.no).padStart(2,'0')+'　·　第 '+(rank+1)+' 形态');write('role',a.role);write('element',a.el+'属性');
+$('portrait').src=f[1];$('portrait').alt=f[0];$('family').replaceChildren();
+a.forms.forEach(([label],i)=>button($('family'),label,()=>show(id,i),rank===i?'on':''));
+write('bio',f[2]);write('evo',f[3]?'Lv.'+f[3]+' 进化为'+a.forms[rank+1][0]+'　·　潮晶最多提前两级':'已经是本族的最终形态');
+write('area',m.name+' · '+(rare?'特别遭遇':a.main===m.zone?a.area:'同族栖息地'));
+let how=zone>2?'靠近按 Enter 相遇。':a.trace?'在痕迹附近停一秒，等它现身再靠近。':'接触进入战斗，轮到你时按 C 捕获。';
+if(rare)how+='逃跑后可重试，击败或捕获后结束。';
+if((id==='ember'||id==='tide')&&m.zone===a.main)how+='收养时，带借来的伙伴在这里停一秒即可。';
+write('how',steps[zone]+(rank?'野外遇到的是'+a.forms[0][0]+'。':'')+how);
+write('move','Lv.5　'+a.move);write('note',a.note)}
+openMap(0,'ember');
+</script></html>

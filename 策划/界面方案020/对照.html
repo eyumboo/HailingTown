@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>海铃镇 · 北钟台界面对照</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#071b2b;color:#f9f1d9;font:16px/1.6 "Microsoft YaHei UI",sans-serif}main{max-width:1840px;margin:auto;padding:2.2vh 3.5vw}header,nav,footer{display:flex;align-items:center;flex-wrap:wrap;gap:10px}header,footer{justify-content:space-between}h1{font:600 clamp(19px,2.2vw,30px)/1.45 "SimSun",serif;margin:0}small{color:#75dfcc;font:600 13px/1.5 "Microsoft YaHei UI",sans-serif;letter-spacing:2px}button{color:#dbf6fa;font-weight:600;font-family:inherit;font-size:15px;line-height:2.8;cursor:pointer;background:#123348;border:1px solid #4c7d8a;padding:0 1.1em;border-radius:4px}button:hover{border-color:#ffdb87}button[aria-pressed=true]{background:#ffd071;color:#0a263b;border-color:#ffd071}button:focus-visible,a:focus-visible{outline:3px solid #fff;outline-offset:3px}section{margin:2vh auto 0;display:grid;grid-template-columns:minmax(0,1fr);gap:1.4vw;max-width:min(100%,140vh)}section.both{grid-template-columns:repeat(2,minmax(0,1fr));max-width:none}figure{margin:0;min-width:0}img{display:block;width:100%;height:auto;border:1px solid #487485}figcaption{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin:.5em 0;color:#b6cfd9;font-size:14px}b{font-size:16px;color:#ffda81}footer{border-top:1px solid #28516a;margin-top:1.2vh;padding-top:1.1vh;color:#a2c6d0;font-size:14px}a{color:#7dead8}a:hover img{border-color:#ffdb87}@media(max-width:930px){section.both{grid-template-columns:1fr}main{padding:20px 16px}nav{gap:6px}button{font-size:14px;padding:0 .7em}}
+</style>
+<main>
+<header>
+<div><small>海铃镇　／　探索界面选稿</small><h1>同一座北钟台，两种视野</h1></div>
+<nav aria-label="切换草图"><button type="button" aria-pressed="false">A　深海蓝与黄铜</button><button type="button" aria-pressed="false">B　瓷白与海玻璃</button><button type="button" aria-pressed="true">并排看</button></nav>
+</header>
+<section class="both">
+<figure><a href="A.png"><img src="A.png" width="1672" height="941" alt="深海蓝界面，左上地名、右上地图、右下快捷栏"></a><figcaption><b>A　深海蓝与黄铜</b>地名和地图分列两角，队伍与背包放在右下。</figcaption></figure>
+<figure><a href="B.png"><img src="B.png" width="1672" height="941" alt="瓷白界面，地图和地名合并在左上，右上是三枚快捷签"></a><figcaption><b>B　瓷白与海玻璃</b>左上合并地图与地名，右上收纳快捷键，石桥更完整。</figcaption></figure>
+</section>
+<footer><span>按 A、B 原位切换，按 0 并排看。点击草图打开原图。</span><span>两张均为待选静态稿　·　<a href="../../build/vault-north.png">查看当前实机</a></span></footer>
+</main>
+<script>
+const controls=[...document.querySelectorAll("button")], views=[...document.querySelectorAll("figure")]
+function show(index){
+ controls.forEach((button,i)=>button.setAttribute("aria-pressed",String(index===i)))
+ views.forEach((figure,i)=>figure.hidden=index!==2 && index!==i)
+ document.querySelector("section").classList.toggle("both",index===2)
+}
+controls.forEach((button,i)=>button.addEventListener("click",()=>show(i)))
+document.addEventListener("keydown",event=>{
+ if(event.altKey||event.metaKey||event.ctrlKey)return
+ const index=["a","b","0"].indexOf(event.key.toLowerCase())
+ if(index!==-1)show(index)
+})
+</script>
+</html>

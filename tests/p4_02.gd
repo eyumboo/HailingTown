@@ -145,7 +145,7 @@ func _run() -> void:
 	_key(KEY_ENTER)
 	await process_frame
 	await process_frame
-	_check(ui.detail and ui.portraits == ["ex50"], "详情只画一张大图")
+	_check(ui.detail and ui.portraits == ["ex50","ex50_0","ex50"], "详情大图及两段形态缩略图")
 	for field in ["name", "theme", "lore", "skill", "effect"]:
 		_check(ui.labels.has(entries[49][field]), "详情字段 " + field)
 	_check(ui.labels.has("无属性") and ui.labels.has("50  /  50"), "编号和属性")

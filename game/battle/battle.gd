@@ -3,6 +3,8 @@ extends RefCounted
 
 const TEAM_LIMIT := 6
 const BAR_SIZE := 100
+const ENTRY_BAR := 50
+const MAX_EP := 5
 const NO_SIDE := -1
 
 var _speeds: Array[Array] = []
@@ -17,7 +19,7 @@ var _switch_cost: int
 
 ## 每个数组按出场顺序给出速度。试玩中每步最多积满一条，回能按统一时间计算。
 func start(
-		left: Array, right: Array, initial_ep: int = 2, max_ep: int = 5,
+		left: Array, right: Array, initial_ep: int = 2, max_ep: int = MAX_EP,
 		regen_interval: int = 4, switch_cost: int = 0
 ) -> bool:
 	if initial_ep < 0 or initial_ep > max_ep or regen_interval < 1:
@@ -80,17 +82,114 @@ func act(side: int, cost: int = 0) -> bool:
 	return true
 
 
-## 普通换人消耗离场者的一次行动。各自保留 EP，新上场者从空条开始。
-func switch_to(side: int, slot: int) -> bool:
+## 普通换人消耗离场者的一次行动。各自保留 EP，主动换入从半条开始。
+func switch_to(side: int, slot: int, extra_cost := 0, entry := ENTRY_BAR) -> bool:
 	if side < 0 or side >= _speeds.size():
 		return false
 	if slot < 0 or slot >= _speeds[side].size() or slot == _active[side]:
 		return false
-	if not act(side, _switch_cost):
+	if extra_cost < 0 or extra_cost > _max_ep or entry < 0 or entry > BAR_SIZE:
+		return false
+	if not act(side, _switch_cost + extra_cost):
 		return false
 	_active[side] = slot
-	_bars[side] = 0
+	_bars[side] = entry
 	return true
+
+
+## 道具使用者留在场上，进度与普通换人一致，不保留满条溢出。
+func use_item(side: int) -> bool:
+	if not act(side): return false
+	_bars[side] = ENTRY_BAR
+	return true
+
+
+## 已结算的推条和压条最多达到就绪，不凭空产生连续的额外行动。
+func shift_bar(side: int, amount: int) -> int:
+	var old := _bars[side]
+	_bars[side] = clampi(old+amount, 0, maxi(old, BAR_SIZE))
+	return _bars[side] - old
+
+
+func recover_ep(side: int, amount: int) -> int:
+	return recover_slot(side,_active[side],amount)
+
+
+func recover_slot(side: int, slot: int, amount: int) -> int:
+	var current: int = _ep[side][slot]
+	var gain := clampi(amount, 0, _max_ep-current)
+	_ep[side][slot] += gain
+	return gain
+
+
+func drain_ep(side: int, amount: int) -> int:
+	var slot := _active[side]
+	var drained := clampi(amount,0,_ep[side][slot])
+	_ep[side][slot] -= drained
+	return drained
+
+
+## 按原槽位处理开场回能与战中变速，切换速度不改已积累的进度。
+func boost_initial_ep(side: int, amount: int) -> void:
+	for slot in _ep[side].size():
+		_ep[side][slot] = clampi(_ep[side][slot]+amount,0,_max_ep)
+
+
+func set_speed(side: int, slot: int, speed: int) -> void:
+	_speeds[side][slot] = clampi(speed,1,BAR_SIZE)
+
+
+## 从真实进度（包括越过满条的余量）推算四次出手，不调用 AI 或推进战斗时间。
+func forecast(slot := -1, forced := false, consume := true) -> Array:
+	if _speeds.is_empty(): return []
+	var bars := _bars.duplicate()
+	var active := _active.duplicate()
+	if slot >= 0:
+		if slot >= _speeds[0].size() or slot == active[0]: return []
+		if not forced and ready_side() != 0: return []
+		active[0] = slot
+		bars[0] = 0 if forced else ENTRY_BAR
+	elif consume and ready_side() == 0:
+		bars[0] -= BAR_SIZE
+	return _predict(bars, active)
+
+
+## 按当前选中的攻击推演。对手倒下时取消其就绪状态，按真实替补的速度从零起步。
+func forecast_attack(push: int, retreat: int, replacement := -1, speed_after := 0, foe_speed := 0) -> Array:
+	if ready_side() != 0 or replacement >= _speeds[1].size(): return []
+	var bars := _bars.duplicate()
+	var active := _active.duplicate()
+	bars[0] = mini(BAR_SIZE, bars[0] - BAR_SIZE + push)
+	bars[1] = maxi(0, bars[1] - retreat)
+	if replacement >= 0:
+		active[1] = replacement
+		bars[1] = 0
+	return _predict(bars, active, speed_after,foe_speed)
+
+
+## 用药传当前出战槽，接力传接手槽。读真实进度，不能截掉对方的就绪溢出。
+func forecast_special(slot: int, entry: int, retreat: int, speed_after := 0) -> Array:
+	if ready_side() != 0 or slot < 0 or slot >= _speeds[0].size(): return []
+	var bars := _bars.duplicate()
+	var active := _active.duplicate()
+	active[0] = slot
+	bars[0] = entry
+	bars[1] = maxi(0, bars[1]-retreat)
+	return _predict(bars, active, speed_after)
+
+
+func _predict(bars: Array, active: Array, speed_after := 0, foe_speed := 0) -> Array:
+	var result := []
+	var left: int = speed_after if speed_after > 0 else _speeds[0][active[0]]
+	var right: int = foe_speed if foe_speed > 0 else _speeds[1][active[1]]
+	for i in 4:
+		var ticks := maxi(0, mini(ceili(float(BAR_SIZE-bars[0])/left), ceili(float(BAR_SIZE-bars[1])/right)))
+		bars[0] += left*ticks
+		bars[1] += right*ticks
+		var side := 0 if bars[0] >= BAR_SIZE else 1
+		bars[side] -= BAR_SIZE
+		result.append(side)
+	return result
 
 
 ## 击倒会取消该方已就绪的行动。无替补时保留倒下者的位置供结算展示。

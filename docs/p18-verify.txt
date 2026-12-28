@@ -1,0 +1,41 @@
+海铃镇 0.2.11 · 珍稀形态展览馆
+Godot 4.5.1 · Windows x64
+
+源码通过 126 组
+  movement.log lamps.log sliding.log world.log playtest.log battle.log duel-rules.log duel-art.log runner.log duel-playtest.log duel-motion.log prairie.log p4-gallery.log p4-rules.log p4-growth.log p4-art.log p4-integration.log wave-art.log wave-gallery.log wave-rules.log wave2-rules.log trial-feedback.log wave-reviews.log wave-trip.log coast-world.log coast-combat.log coast-save.log coast-trip.log vault-world.log vault-combat.log vault-save.log vault-menus.log vault-trip.log wild-turns.log skill-ink.log battle-speed.log motion-room.log glass-coast_moves.log glass-crest.log glass-panels.log glass-families.log glass-travel.log care-01.log care-03.log care-04.log care-balance.log care-tour.log tactics-02.log tactics-03.log tactics-04.log tactics-difficulty.log tactics-field.log tactics-01.log tactics-tour.log life-01.log life-02.log life-03.log life-04.log life-rooms.log life-guide.log life-hud.log life-tour.log life-jobs.log habitat-01.log habitat-02.log habitat-03.log habitat-04.log habitat-guide.log habitat-hidden.log habitat-collection.log habitat-tour.log cup-02.log cup-03.log cup-04.log cup-cup.log cup-lab.log cup-filter.log cup-ui.log cup-paths.log cup-ladder.log cup-tour.log isle-02.log isle-03.log isle-03_balance.log isle-04.log isle-atlas.log isle-bui.log isle-isle.log isle-console.log isle-tour.log dive-01.log dive-02.log dive-03.log dive-04.log dive-chart.log dive-bui.log dive-audio.log dive-run.log dive-tour.log awake-01.log awake-02.log awake-03.log awake-04.log awake-chart.log awake-bui.log awake-guide.log awake-run.log awake-tour.log awake-sky.log awake-inspect.log rust-01.log rust-02.log rust-03.log rust-04.log rust-map.log rust-bui.log rust-bui-art.log rust-guide.log rust-cast.log rust-field.log rust-route.log rare-integration.log rare-trails.log rare-performance.log rare-room.log rare-trip.log
+
+Windows 成品通过 122 组
+  release-test.log release-duel.log release-motion.log release-prairie.log release-resume.log release-p4.log release-p4-read.log release-wave.log release-wave-art.log release-wave-gallery.log release-wave-rules.log release-wave2-rules.log release-trial-feedback.log release-sliding.log release-reviews-write.log release-reviews-read.log release-coast-world.log release-coast-combat.log release-coast-save.log release-coast-write.log release-coast-read.log release-vault-world.log release-vault-combat.log release-vault-save.log release-vault-menus-write.log release-vault-menus-read.log release-vault-trip-write.log release-vault-trip-read.log release-wild-turns.log release-skill-ink.log release-battle-speed.log release-motion-room.log release-glass-coast_moves.log release-glass-crest.log release-glass-panels.log release-glass-families.log release-glass-travel.log release-care-01.log release-care-03.log release-care-04.log release-care-balance.log release-care-tour.log release-tactics-02.log release-tactics-03.log release-tactics-04.log release-tactics-difficulty.log release-tactics-field.log release-tactics-01.log release-tactics-tour.log release-life-01.log release-life-02.log release-life-03.log release-life-04.log release-life-rooms.log release-life-guide.log release-life-hud.log release-life-tour.log release-life-jobs.log release-habitat-01.log release-habitat-02.log release-habitat-03.log release-habitat-04.log release-habitat-guide.log release-habitat-hidden.log release-habitat-collection.log release-habitat-tour.log release-cup-02.log release-cup-03.log release-cup-04.log release-cup-cup.log release-cup-lab.log release-cup-filter.log release-cup-ui.log release-cup-paths.log release-cup-ladder.log release-cup-tour.log release-isle-02.log release-isle-03.log release-isle-03_balance.log release-isle-04.log release-isle-atlas.log release-isle-bui.log release-isle-isle.log release-isle-console.log release-isle-tour.log release-dive-01.log release-dive-02.log release-dive-03.log release-dive-04.log release-dive-chart.log release-dive-bui.log release-dive-audio.log release-dive-run.log release-dive-tour.log release-awake-01.log release-awake-02.log release-awake-03.log release-awake-04.log release-awake-chart.log release-awake-bui.log release-awake-guide.log release-awake-run.log release-awake-tour.log release-awake-sky.log release-awake-inspect.log release-rust-01.log release-rust-02.log release-rust-03.log release-rust-04.log release-rust-map.log release-rust-bui.log release-rust-bui-art.log release-rust-guide.log release-rust-cast.log release-rust-field.log release-rust-route.log release-rare-integration.log release-rare-trails.log release-rare-performance.log release-rare-room.log release-rare-write.log release-rare-read.log
+
+以下为 Windows 成品专项检查、解压后复测与放映室录制的引擎日志摘录。
+exe-shots
+rare sheets=34 forms=164 grades={ "A": 30, "S": 20, "EX": 8 }
+P18_00 checks=1408 errors=0
+release-audit
+P18_03 checks=107917 errors=0 forms=164 ready=164 frames=14760 peak_triangles=4438
+verified-rare-close
+P15_BOOT checks=7 errors=0
+verified-menu-exit
+P15_BOOT checks=7 errors=0
+verified-00
+rare sheets=34 forms=164 grades={ "A": 30, "S": 20, "EX": 8 }
+P18_00 checks=1391 errors=0
+verified-04_trip
+P18_04_TRIP checks=15 errors=0
+film-test
+P18_00 checks=10 errors=0
+849 frames at 30 FPS (movie length: 00:00:28:09), recorded in 00:00:14 (200% of real-time speed).
+reel
+RARE_REEL families=58 frames=8700
+8700 frames at 30 FPS (movie length: 00:04:50:00), recorded in 00:02:06 (230% of real-time speed).
+
+图形模式使用 --quit-after 强制停止时，选角页和展览馆均可复现 town.ogg 与 sea.ogg 的释放警告。正常关窗与退出按键使用应用自身关闭流程，均通过。
+条件型多段效果按固定节拍展示。地图中的野外个体按家族原出场高度呈现。仅供展览馆验收。
+
+SHA-256
+2ba37dd748a7025fe1a9ed47af7584ac7763bba73971ac62141818f5185dc4f5  Hailing-v0.2.11/Hailing.exe
+b8aca8b4ef8bbf9ca8373620a7116d26f1b8b50ff02178193c48f0ea5084cffc  Hailing-v0.2.11-Windows.zip
+ecf262199d1231e275f184bcc0070e17d7972e4bbf8e9e1309b93f2c4cd5ee7c  Hailing-v0.2.11-preview.mp4
+03f89a69b0403a79c4ab72a238b9570777fbe419c21b6cb1372e079e9c8112b5  Hailing-v0.2.11-reel.mp4
+d9c843cc4a4cdc0f16e5ddd128bf2f30198ad7e15d8dc0d9ca50ff3e5107d002  Hailing-v0.2.11-review.html
+6c08dc48882f8ac7210ad93a2c767b802d8143f7baa31ba7fec2854480cf88f4  海铃镇-珍稀形态-58族164形态.zip

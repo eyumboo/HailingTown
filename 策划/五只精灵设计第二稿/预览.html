@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>海铃镇 · 五只精灵设计第二稿</title>
+<style>
+* { box-sizing:border-box }
+:root { color-scheme:light; --ink:#15383d; --line:#c9d5ca; --gold:#ecc177 }
+body { margin:0; background:#eff2ea; font:16px/1.65 "Microsoft YaHei UI","PingFang SC",sans-serif; color:var(--ink) }
+a { color:inherit; text-decoration:none }
+a:focus-visible, input:focus-visible + label { outline:3px solid #d18323; outline-offset:3px }
+a:hover { text-decoration:underline; text-underline-offset:4px }
+header { background:#12383c; color:#fff6df }
+.wrap { width:min(95%,1450px); margin-inline:auto }
+.mast,.brand,.tools,.pagefoot,.links,.pager,figcaption { display:flex; align-items:center; justify-content:space-between; gap:12px }
+.mast { min-height:64px; padding-block:10px }
+.brand { justify-content:flex-start }
+h1,h2,p,figure { margin:0 }
+h1 { font-size:19px; letter-spacing:.08em; font-weight:600 }
+.star { width:26px; height:26px; flex:none; color:var(--gold) }
+.status { color:var(--gold); font-size:13px; letter-spacing:.08em }
+.tools,.pagefoot,.links,figcaption { font-size:14px }
+.tools { gap:20px }
+#pair { position:absolute; width:1px; height:1px; opacity:0 }
+label[for=pair] { user-select:none; cursor:pointer; padding:5px 13px; border:1px solid #99b4ad; border-radius:6px; display:flex; gap:9px; align-items:center }
+label[for=pair]::before { content:""; width:14px; height:11px; border:1px solid currentColor; background:linear-gradient(90deg,transparent 44%,currentColor 44% 56%,transparent 56%) }
+#pair:checked + label { background:#f8d495; border-color:#f8d495; color:var(--ink) }
+nav { display:grid; grid-template-columns:repeat(5,1fr); margin-block:16px; gap:10px }
+nav a { display:flex; gap:14px; align-items:center; padding:7px; border:1px solid var(--line); border-radius:10px; background:#fbfcf7; color:#355153; min-width:0 }
+nav a:hover,nav a[aria-current] { border-color:var(--tone); color:var(--tone); text-decoration:none; box-shadow:0 0 0 1px var(--tone) }
+nav a[aria-current] { background:white }
+nav img { display:block; width:62px; aspect-ratio:1; object-fit:cover; object-position:left; border-radius:6px }
+nav small { font-size:13px; color:#5d706c; display:block }
+nav b { font-size:17px; letter-spacing:.07em }
+article { background:#fffcf6; border:1px solid var(--line); border-radius:14px; overflow:hidden; margin-bottom:12px; display:grid; grid-template-columns:minmax(0,1fr) clamp(312px,25vw,375px); scroll-margin-top:14px }
+article[hidden] { display:none }
+.plates { min-width:0; display:grid; grid-template-columns:minmax(0,1fr); background:#f8f2e4; align-items:center }
+figure { min-width:0 }
+figure a:first-child { display:block; cursor:zoom-in }
+figure img { display:block; margin:auto; width:100%; height:auto; max-width:max(675px,calc(150svh - 334px)) }
+figcaption { padding:7px 17px; color:#4c605c; background:#f6f1e4; border-top:1px solid #e5dbc9 }
+figcaption strong { color:var(--tone); font-size:13px; letter-spacing:.07em }
+figcaption a { font-size:13px }
+.old { display:none }
+.notes { display:flex; flex-direction:column; padding:clamp(20px,2.2vw,35px); gap:17px; border-left:1px solid #e1dccb }
+.kicker { font-size:13px; font-weight:600; letter-spacing:.09em; color:var(--tone) }
+h2 { font:700 clamp(30px,2.5vw,40px)/1.38 "STZhongsong","Songti SC","SimSun",serif; margin:6px 0; letter-spacing:.09em }
+.fusion { font-size:15px; font-weight:600; color:var(--tone) }
+.lead { font-weight:bold; font-size:17px; line-height:1.6; padding-bottom:8px }
+.desc { line-height:1.85; font-size:15px }
+.look { border-top:1px solid #e0ded2; font-size:14px; padding-top:14px; line-height:1.75; color:#48605c }
+.look b { color:var(--tone); margin-right:.6em }
+.links { margin-top:auto; justify-content:flex-start; gap:16px; color:#47605e; font-size:13px }
+.links a { border-bottom:1px solid #ccd7ce }
+.pager { margin-top:0; font-size:14px }
+.pager a { padding:6px 15px; border:1px solid var(--line); border-radius:6px; text-align:center }
+.pager a:last-child { background:var(--ink); color:#fffcf4; border-color:var(--ink) }
+.pager span { font-variant-numeric:tabular-nums; color:#617773 }
+.pagefoot { color:#4d645f; margin-bottom:20px; font-size:13px }
+body:has(#pair:checked) .old { display:block }
+body:has(#pair:checked) article:not([hidden]) { display:block }
+body:has(#pair:checked) .plates { grid-template-columns:repeat(2,minmax(0,1fr)); gap:1px; background:#c4cfbf }
+body:has(#pair:checked) .notes { display:grid; grid-template-columns:1fr 1.4fr 1.2fr; border-left:0; padding-block:18px; column-gap:30px }
+body:has(#pair:checked) .look { border-top:none; padding-top:0 }
+body:has(#pair:checked) .pager { grid-column:3; align-self:end }
+body:has(#pair:checked) .links { grid-column:1/3 }
+@media(max-height:795px) and (min-width:961px) {
+ .mast { min-height:54px; padding:6px 0 }
+ nav { margin:10px auto }
+ nav img { width:48px }
+ .notes { padding:20px; gap:12px }
+ .desc { line-height:1.7 }
+ .lead { font-size:16px }
+ .look { padding-top:10px }
+}
+@media(max-width:1050px) {
+ nav a { gap:8px }
+ nav img { width:48px }
+ nav b { font-size:15px }
+ nav small { font-size:12px }
+}
+@media(max-width:960px) {
+ article { display:block }
+ .notes { border:0; gap:12px }
+ .notes,.pagefoot { padding-inline:20px }
+ nav { gap:6px; margin:10px 0 }
+ nav a { flex-direction:column; text-align:center; gap:3px }
+ nav img { width:min(9vw,64px) }
+ nav small { line-height:1.25 }
+ nav b { font-size:14px; letter-spacing:0 }
+ .tools { gap:10px }
+ .pager { justify-content:center; gap:30px }
+ .links { gap:18px }
+ body:has(#pair:checked) .notes { display:flex }
+}
+@media(max-width:700px) {
+ .mast,.pagefoot { flex-wrap:wrap; gap:8px }
+ .tools { flex-grow:1; font-size:13px }
+ h1 { font-size:16px }
+ .brand { gap:9px; width:100% }
+ .star { width:19px; height:19px }
+ .status { margin-left:auto }
+ nav a { padding:5px 2px }
+ nav img { width:min(13vw,65px) }
+ nav small i { display:none }
+ nav b { display:none }
+ .pagefoot { padding-inline:2px }
+ figcaption { padding:6px 11px }
+ body:has(#pair:checked) .plates { grid-template-columns:minmax(0,1fr) }
+}
+</style>
+</head>
+<body>
+<header><div class="wrap mast">
+  <div class="brand">
+    <svg aria-hidden="true" class="star" viewBox="0 0 32 32" fill="currentColor"><path d="M14 0h4v8h3v3h3v3h8v4h-8v3h-3v3h-3v8h-4v-8h-3v-3H8v-3H0v-4h8v-3h3V8h3z"/><path fill="#12383c" d="M13 13h6v6h-6z"/></svg>
+    <h1>海铃镇 · 精灵设计第二稿</h1><span class="status">五只待验收</span>
+  </div>
+  <div class="tools">
+    <a href="绘图提示词.md" target="_blank" rel="noopener">融合思路与提示词 ↗</a>
+    <input type="checkbox" id="pair"><label for="pair">对照初稿</label>
+  </div>
+</div></header>
+<main class="wrap">
+<nav aria-label="按灵感来源选图">
+  <a href="#volibear" style="--tone:#30569b"><img src="01-雷鼓熊蛙.png" alt=""><span><small><i>01　</i>狗熊</small><b>雷鼓熊蛙</b></span></a>
+  <a href="#darius" style="--tone:#a33426"><img src="02-枫斧犀鸟.png" alt=""><span><small><i>02　</i>诺手</small><b>枫斧犀鸟</b></span></a>
+  <a href="#sett" style="--tone:#a24c0a"><img src="03-灯果拳虾.png" alt=""><span><small><i>03　</i>瑟提</small><b>灯果拳虾</b></span></a>
+  <a href="#mordekaiser" style="--tone:#1f6b56"><img src="04-沉钟水母.png" alt=""><span><small><i>04　</i>铁铠冥魂</small><b>沉钟水母</b></span></a>
+  <a href="#aatrox" style="--tone:#a22450"><img src="05-绯花剑鳐.png" alt=""><span><small><i>05　</i>剑魔</small><b>绯花剑鳐</b></span></a>
+</nav>
+<div aria-live="polite">
+<article id="volibear" style="--tone:#30569b" aria-labelledby="name0">
+  <div class="plates">
+    <figure class="old">
+      <a href="../五位英雄设计预览/01-沃利贝尔.png" target="_blank" rel="noopener"><img src="../五位英雄设计预览/01-沃利贝尔.png" alt="沃利贝尔的初稿" width="1536" height="1024"></a>
+      <figcaption><strong>初稿 · 沃利贝尔</strong><a href="../五位英雄设计预览/01-沃利贝尔.png" target="_blank" rel="noopener">初稿大图 ↗</a></figcaption>
+    </figure>
+    <figure>
+      <a href="01-雷鼓熊蛙.png" target="_blank" rel="noopener"><img src="01-雷鼓熊蛙.png" alt="蓝色熊蛙头顶卷云，金色螺纹鼓囊贴着脸，带蹼的双掌拍水放电。" width="1536" height="1024"></a>
+      <figcaption><strong>第二稿 · 雷鼓熊蛙</strong><a href="01-雷鼓熊蛙.png" target="_blank" rel="noopener">原尺寸 1536 × 1024 ↗</a></figcaption>
+    </figure>
+  </div>
+  <div class="notes">
+    <div><p class="kicker">01　沃利贝尔　/　扑地放电</p><h2 id="name0">雷鼓熊蛙</h2><p class="fusion">熊崽 × 牛蛙 × 雷鼓</p></div>
+    <div><p class="lead">它蹲得越低，水面就越早开始发颤。</p><p class="desc">它把后腿一蹬，驮着满背的云跃出水面。两颊的鸣囊像鼓面一样绷紧，等带蹼的熊掌拍回水里，一串电弧就从左掌蹿到右掌。</p></div>
+    <p class="look"><b>看图</b>右下是起跳，主图是落水。旧稿的雷晶换成了会随呼吸鼓起的金色鸣囊。</p>
+    <div class="links"><a href="../五位英雄设计预览/01-沃利贝尔.png" target="_blank" rel="noopener">初稿 ↗</a><a href="https://www.leagueoflegends.com/en-us/champions/volibear/" target="_blank" rel="noopener noreferrer">英雄介绍 ↗</a><a href="https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Volibear_0.jpg" target="_blank" rel="noopener noreferrer">官网原画 ↗</a></div>
+    <div class="pager"><a href="#aatrox">← 上一只</a><span>01 / 05</span><a href="#darius">下一只 →</a></div>
+  </div>
+</article>
+<article id="darius" style="--tone:#a33426" aria-labelledby="name1">
+  <div class="plates">
+    <figure class="old">
+      <a href="../五位英雄设计预览/02-德莱厄斯.png" target="_blank" rel="noopener"><img src="../五位英雄设计预览/02-德莱厄斯.png" alt="德莱厄斯的初稿" width="1536" height="1024"></a>
+      <figcaption><strong>初稿 · 德莱厄斯</strong><a href="../五位英雄设计预览/02-德莱厄斯.png" target="_blank" rel="noopener">初稿大图 ↗</a></figcaption>
+    </figure>
+    <figure>
+      <a href="02-枫斧犀鸟.png" target="_blank" rel="noopener"><img src="02-枫斧犀鸟.png" alt="黑羽犀鸟张爪跃起，枫红叶冠和五片红色尾叶向后展开，银色喙缘如斧。" width="1536" height="1024"></a>
+      <figcaption><strong>第二稿 · 枫斧犀鸟</strong><a href="02-枫斧犀鸟.png" target="_blank" rel="noopener">原尺寸 1536 × 1024 ↗</a></figcaption>
+    </figure>
+  </div>
+  <div class="notes">
+    <div><p class="kicker">02　德莱厄斯　/　钩住再劈</p><h2 id="name1">枫斧犀鸟</h2><p class="fusion">犀鸟 × 枫叶 × 斧刃</p></div>
+    <div><p class="lead">第五片尾叶转红时，它会突然收声。</p><p class="desc">它用喙尖的凹钩拉近猎物，再跃起，借全身的重量向下劈。每啄中一次，就有一片尾叶转红。尾叶全开时，还能帮它在俯冲末尾急停。</p></div>
+    <p class="look"><b>看图</b>主图的五片尾叶已经全红。右下的劈枝动作能看清喙缘的弧刃，红披风的轮廓则留给了尾羽。</p>
+    <div class="links"><a href="../五位英雄设计预览/02-德莱厄斯.png" target="_blank" rel="noopener">初稿 ↗</a><a href="https://www.leagueoflegends.com/en-us/champions/darius/" target="_blank" rel="noopener noreferrer">英雄介绍 ↗</a><a href="https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Darius_0.jpg" target="_blank" rel="noopener noreferrer">官网原画 ↗</a></div>
+    <div class="pager"><a href="#volibear">← 上一只</a><span>02 / 05</span><a href="#sett">下一只 →</a></div>
+  </div>
+</article>
+<article id="sett" style="--tone:#a24c0a" aria-labelledby="name2">
+  <div class="plates">
+    <figure class="old">
+      <a href="../五位英雄设计预览/03-瑟提.png" target="_blank" rel="noopener"><img src="../五位英雄设计预览/03-瑟提.png" alt="瑟提的初稿" width="1536" height="1024"></a>
+      <figcaption><strong>初稿 · 瑟提</strong><a href="../五位英雄设计预览/03-瑟提.png" target="_blank" rel="noopener">初稿大图 ↗</a></figcaption>
+    </figure>
+    <figure>
+      <a href="03-灯果拳虾.png" target="_blank" rel="noopener"><img src="03-灯果拳虾.png" alt="青绿虾身弯成弧，两枚橙红灯笼果长在前肢末端，一枚收在脸边，另一枚向前打出。" width="1536" height="1024"></a>
+      <figcaption><strong>第二稿 · 灯果拳虾</strong><a href="03-灯果拳虾.png" target="_blank" rel="noopener">原尺寸 1536 × 1024 ↗</a></figcaption>
+    </figure>
+  </div>
+  <div class="notes">
+    <div><p class="kicker">03　瑟提　/　蓄劲反拳</p><h2 id="name2">灯果拳虾</h2><p class="fusion">雀尾螳螂虾 × 灯笼果</p></div>
+    <div><p class="lead">它笑得越得意，下一拳就越重。</p><p class="desc">它先用小果拳试探。对手一回击，另一条前肢就顺势折起，把冲击压进果囊。金色叶脉一亮，虾尾猛甩，蓄足劲的大果拳直冲出去。</p></div>
+    <p class="look"><b>看图</b>两枚果拳一明一暗。右下放大了前肢蓄劲时弯折的关节，主图保留了眯眼挑衅的神气。</p>
+    <div class="links"><a href="../五位英雄设计预览/03-瑟提.png" target="_blank" rel="noopener">初稿 ↗</a><a href="https://www.leagueoflegends.com/en-us/champions/sett/" target="_blank" rel="noopener noreferrer">英雄介绍 ↗</a><a href="https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Sett_0.jpg" target="_blank" rel="noopener noreferrer">官网原画 ↗</a></div>
+    <div class="pager"><a href="#darius">← 上一只</a><span>03 / 05</span><a href="#mordekaiser">下一只 →</a></div>
+  </div>
+</article>
+<article id="mordekaiser" style="--tone:#1f6b56" aria-labelledby="name3">
+  <div class="plates">
+    <figure class="old">
+      <a href="../五位英雄设计预览/04-莫德凯撒.png" target="_blank" rel="noopener"><img src="../五位英雄设计预览/04-莫德凯撒.png" alt="莫德凯撒的初稿" width="1536" height="1024"></a>
+      <figcaption><strong>初稿 · 莫德凯撒</strong><a href="../五位英雄设计预览/04-莫德凯撒.png" target="_blank" rel="noopener">初稿大图 ↗</a></figcaption>
+    </figure>
+    <figure>
+      <a href="04-沉钟水母.png" target="_blank" rel="noopener"><img src="04-沉钟水母.png" alt="带铜绿的铁钟水母垂着发光钟舌，外圈链状触须正围住一条金色小鱼。" width="1536" height="1024"></a>
+      <figcaption><strong>第二稿 · 沉钟水母</strong><a href="04-沉钟水母.png" target="_blank" rel="noopener">原尺寸 1536 × 1024 ↗</a></figcaption>
+    </figure>
+  </div>
+  <div class="notes">
+    <div><p class="kicker">04　莫德凯撒　/　垂钟成牢</p><h2 id="name3">沉钟水母</h2><p class="fusion">水母 × 沉船铁钟 × 海藻</p></div>
+    <div><p class="lead">钟声响过，海里就只剩它和那条鱼。</p><p class="desc">伞盖长成一口附着藤壶的沉钟，钟舌发绿光引来小鱼。内圈软须探路，外圈环环相扣的藻须从下方合拢，把一个目标扣进钟下。</p></div>
+    <p class="look"><b>看图</b>对照主图留着的缺口和右下闭合的牢笼。旧稿里的铁甲和重锤变成了伞盖与钟舌，围困猎物的动作由触须完成。</p>
+    <div class="links"><a href="../五位英雄设计预览/04-莫德凯撒.png" target="_blank" rel="noopener">初稿 ↗</a><a href="https://www.leagueoflegends.com/en-us/champions/mordekaiser/" target="_blank" rel="noopener noreferrer">英雄介绍 ↗</a><a href="https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Mordekaiser_0.jpg" target="_blank" rel="noopener noreferrer">官网原画 ↗</a></div>
+    <div class="pager"><a href="#sett">← 上一只</a><span>04 / 05</span><a href="#aatrox">下一只 →</a></div>
+  </div>
+</article>
+<article id="aatrox" style="--tone:#a22450" aria-labelledby="name4">
+  <div class="plates">
+    <figure class="old">
+      <a href="../五位英雄设计预览/05-亚托克斯.png" target="_blank" rel="noopener"><img src="../五位英雄设计预览/05-亚托克斯.png" alt="亚托克斯的初稿" width="1536" height="1024"></a>
+      <figcaption><strong>初稿 · 亚托克斯</strong><a href="../五位英雄设计预览/05-亚托克斯.png" target="_blank" rel="noopener">初稿大图 ↗</a></figcaption>
+    </figure>
+    <figure>
+      <a href="05-绯花剑鳐.png" target="_blank" rel="noopener"><img src="05-绯花剑鳐.png" alt="黑紫剑鳐展开绯红双鳍，背上开着红花石蒜，长剑般的吻部向左下方俯冲。" width="1536" height="1024"></a>
+      <figcaption><strong>第二稿 · 绯花剑鳐</strong><a href="05-绯花剑鳐.png" target="_blank" rel="noopener">原尺寸 1536 × 1024 ↗</a></figcaption>
+    </figure>
+  </div>
+  <div class="notes">
+    <div><p class="kicker">05　亚托克斯　/　掠斩再生</p><h2 id="name4">绯花剑鳐</h2><p class="fusion">蝠鲼 × 剑鱼 × 红花石蒜</p></div>
+    <div><p class="lead">断裂的鳍缘，会先冒出一簇花芽。</p><p class="desc">吻骨向前长成双刃，鳐翼一翻，整条鱼就是划过海面的剑。背上的石蒜沿鳍膜扎根，每次掠斩都把夺来的养分送到破损的翼尖。</p></div>
+    <p class="look"><b>看图</b>主图右侧鳍尖正在抽芽，右下的俯视图能看清剑吻与脊背连成一线。三片飞花对应连续三次掠斩。</p>
+    <div class="links"><a href="../五位英雄设计预览/05-亚托克斯.png" target="_blank" rel="noopener">初稿 ↗</a><a href="https://www.leagueoflegends.com/en-us/champions/aatrox/" target="_blank" rel="noopener noreferrer">英雄介绍 ↗</a><a href="https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Aatrox_0.jpg" target="_blank" rel="noopener noreferrer">官网原画 ↗</a></div>
+    <div class="pager"><a href="#mordekaiser">← 上一只</a><span>05 / 05</span><a href="#volibear">下一只 →</a></div>
+  </div>
+</article>
+</div>
+<div class="pagefoot"><span>点击画稿可看大图，按键盘 ← → 切换精灵。</span><span>暂名和动作仅用于说明设计，尚未加入游戏。</span></div>
+</main>
+<script>
+const sheets = Array.from(document.querySelectorAll("article"));
+const tabs = Array.from(document.querySelectorAll("nav a"));
+function currentIndex() {
+  return Math.max(0,sheets.findIndex(s => "#" + s.id === location.hash));
+}
+function showSheet() {
+  const selected = currentIndex();
+  sheets.forEach((sheet,i) => {
+    sheet.hidden = i !== selected;
+    if (i === selected) tabs[i].setAttribute("aria-current","page");
+    else tabs[i].removeAttribute("aria-current");
+  });
+  document.title = sheets[selected].querySelector("h2").textContent + " · 海铃镇精灵设计第二稿";
+  window.scrollTo(0,0);
+}
+window.addEventListener("hashchange",showSheet);
+document.addEventListener("keydown",event => {
+  if (event.ctrlKey || event.altKey || event.metaKey || event.shiftKey) return;
+  const shift = event.key === "ArrowRight" ? 1 : event.key === "ArrowLeft" ? -1 : 0;
+  if (!shift) return;
+  event.preventDefault();
+  location.hash = sheets[(currentIndex()+shift+sheets.length)%sheets.length].id;
+});
+showSheet();
+</script>
+</body>
+</html>

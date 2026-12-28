@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>海铃镇 · 珍稀形态图册</title>
+<style>
+:root{color-scheme:dark;--sea:#0a1c2b;--card:#122e41;--border:#2b4d60;--ink:#f7f8ec;--text:#a3c4ce;--mint:#81ebd0;--gold:#ffd784;--stage:#15384b;--glow:#275064;--hover:#204759}
+body.pale{color-scheme:light;--sea:#edf3ef;--card:#fffdf7;--border:#c5d7d6;--ink:#0c3442;--text:#456873;--mint:#117565;--gold:#a65616;--stage:#e4eeec;--glow:#fffef5;--hover:#d5e8e5}
+*{box-sizing:border-box}body{margin:0;color:var(--ink);background:var(--sea);font:15px/1.6 "Microsoft YaHei","PingFang SC",sans-serif}
+button,input,select,textarea{font:inherit;color:inherit;background:var(--card);border:1px solid var(--border);border-radius:9px;padding:7px 14px;min-width:0}
+button,select{cursor:pointer}button:hover,button.on,button[aria-pressed=true]{background:var(--hover);color:var(--mint);border-color:var(--mint)}button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--gold)}
+button:disabled{opacity:.5;cursor:default}button.primary{background:var(--mint);color:var(--sea);font-weight:bold;border-color:transparent}
+h1,h2,h3,p,figure{margin:0}a{color:inherit;text-underline-offset:4px}small,.muted{color:var(--text)}.gold{color:var(--gold)}.mint{color:var(--mint)}
+header,.row,.tray,.actions,.status{display:flex;align-items:center;gap:10px}.end{margin-left:auto}.row{flex-wrap:wrap}
+#app{max-width:1570px;margin:auto;padding:18px 32px}header{padding-bottom:15px;border-bottom:1px solid var(--border);margin-bottom:16px;flex-wrap:wrap}
+h1{font-size:26px;letter-spacing:2px}.kicker{font-size:11px;letter-spacing:3px;color:var(--mint);font-weight:700}
+.brand{padding-right:14px}.numbers{border-left:1px solid var(--border);padding:4px 20px;color:var(--text)}.numbers b{color:var(--gold)}
+.tray{flex-wrap:wrap}.tray input{width:228px}.tray select{padding-right:8px}
+main{display:grid;grid-template-columns:238px 1fr;gap:21px;margin:17px 0}
+aside{border-radius:13px;border:1px solid var(--border);height:calc(100vh - 192px);min-height:500px;overflow:auto;scrollbar-width:thin;scrollbar-color:var(--border) transparent}
+aside button{display:flex;position:relative;gap:12px;align-items:center;border:0;border-radius:0;border-left:3px solid transparent;width:100%;padding:8px 10px;text-align:left;background:none;border-bottom:1px solid var(--border)}
+aside button.on{border-color:var(--mint);border-bottom-color:var(--border)}aside small{display:block}aside b{font-size:14px}
+.n{font:600 13px Consolas,monospace;letter-spacing:1px;color:var(--text)}.label{background:var(--hover);border:1px solid var(--border);border-radius:6px;padding:3px 10px;font-size:13px}
+article{min-width:0}h2{font-size:25px;letter-spacing:1px}h2 span{font-size:19px;padding-left:14px;color:var(--gold)}#story{margin:6px 0 16px;color:var(--text);font-size:15px}
+.cols{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:13px}.card{border:1px solid var(--border);border-radius:14px;background:var(--card);overflow:hidden}
+.card.active{border-color:var(--mint)}.card>.row{padding:9px 14px;gap:6px;justify-content:space-between}.card h3{font-size:17px}
+.view{position:relative;padding:15px 10px 6px;display:grid;place-items:center;width:100%;border:none;border-radius:0;background:radial-gradient(ellipse at 50% 64%,var(--glow),var(--stage));border-top:1px solid var(--border)}
+.view:focus-visible{outline-offset:-3px}.view .tag{position:absolute;left:12px;top:7px;font-size:12px;letter-spacing:2px;color:var(--gold)}.view .zoom{position:absolute;right:12px;top:6px;color:var(--text);font-size:18px}
+.view.normal{background:transparent}.view.normal .tag{color:var(--text)}.view:hover{background:var(--hover)}
+.sprite{position:relative;display:block;flex:none;overflow:hidden;pointer-events:none}.sprite img{position:absolute;max-width:none}
+.status{justify-content:center;gap:6px;padding:9px 4px;border-top:1px solid var(--border)}.status button{font-size:13px;padding:4px 11px}
+.actions{margin-top:12px;flex-wrap:wrap;gap:10px}.actions input{flex:1;min-width:100px}.actions p{font-size:13px}
+footer{color:var(--text);font-size:13px;display:flex;gap:15px;flex-wrap:wrap;margin:12px 0 6px;border-top:1px solid var(--border);padding-top:13px}
+main.all{display:block}.all aside{display:none}#cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(191px,1fr));gap:10px}
+.tile{display:grid;justify-items:center;align-content:space-between;gap:5px;padding:12px;background:linear-gradient(145deg,var(--stage),var(--card));border-radius:14px}
+.tile .top{display:flex;align-items:center;gap:8px;width:100%}.tile b{font-size:16px}.tile small{font-size:14px;color:var(--gold)}
+dialog{background:var(--sea);border:1px solid var(--border);border-radius:16px;max-width:97vw;max-height:97vh;color:var(--ink);padding:20px;min-width:min(580px,94vw)}dialog::backdrop{background:#00101fcc;backdrop-filter:blur(4px)}
+dialog .pair{display:flex;gap:14px;margin:15px 0}dialog .pair figure{text-align:center;background:radial-gradient(ellipse,var(--glow),var(--stage));padding:8px;border-radius:12px;min-width:0;display:grid;place-items:center}
+dialog h3{padding:0 0 6px}textarea{display:block;width:100%;height:44vh;margin:14px 0;resize:vertical}
+.empty{padding:44px;font-size:17px;color:var(--text);text-align:center}
+.print{width:1320px;padding:25px 38px;background:var(--sea)}.print header{margin-bottom:10px}.print header h1{font-size:30px}
+.print .line{display:grid;grid-template-columns:235px 1fr;align-items:center;border-bottom:1px solid var(--border);height:240px}
+.print h3{font-size:24px;margin:4px 0}.print .gold{font-size:18px}.print .stages{display:flex;height:224px;gap:12px}
+.stages figure{display:grid;place-items:center;flex:1;background:radial-gradient(ellipse,var(--glow),var(--card));border-radius:12px}
+.stages figcaption{font-size:16px;margin-bottom:5px}.stages figure .sprite{margin-top:6px}
+@media(max-width:1000px){#app{padding:12px}.numbers{display:none}main{display:block}aside{display:flex;min-height:0;height:auto;margin-bottom:14px}aside button{min-width:181px}.card>.row{padding:6px}.card h3{font-size:15px}.action{flex-wrap:wrap}.status button{font-size:12px;padding:4px 7px}}
+@media(max-width:660px){.tray input{width:100%}header .end{margin:0}.cols{grid-template-columns:1fr}h2,h1{font-size:21px}button{padding:7px 9px}.view{padding-top:10px}.card{display:grid;grid-template-columns:1fr 1fr}.card .row,.status{grid-column:1/-1}.card .view{align-content:center}.card .row{justify-content:center;gap:18px}.view .tag{letter-spacing:0}.view .zoom{display:none}#cards{grid-template-columns:1fr 1fr}.tile{padding:5px}.tile .top{justify-content:center}.actions p{display:none}}
+</style>
+</head>
+<body>
+<div id="app">
+<header><div class="brand"><div class="kicker">海铃镇　 /　 0.2.11</div><h1>珍稀形态图册</h1></div>
+<div class="numbers"><b>58</b> 个家族　 <b>164</b> 个阶段<br><small>与普通版共用属性和战斗数值</small></div>
+<button id="contrast" class="end">浅色底</button><button id="copy">汇总意见</button><span id="progress" class="mint"></span>
+</header>
+<div class="tray"><input id="find" type="search" placeholder="搜索精灵或珍稀形态" aria-label="搜索精灵或珍稀形态">
+<select id="elem" aria-label="按属性"><option value="">全部属性</option></select>
+<select id="filter" aria-label="筛选"><option value="">全部家族</option><option value="lock">首批五族</option><option value="new">新作 53 族</option><option value="2">两段进化</option><option value="3">三段进化</option><option value="revise">有待改项</option><option value="todo">尚未看完</option></select>
+<span id="count" class="muted"></span><button class="end" id="view">进化对照</button><button id="grid">终形一览</button></div>
+<main><aside id="list"></aside><article></article></main>
+<footer><span id="cache">标记只存在此浏览器，与游戏分开保存。汇总后可复制到对话。</span><span>游戏选角页按 R 试映动作和技能。</span><a class="end" href="终形总览.png">58 族总览</a><a href="制作说明.md">原图与提示词</a></footer>
+</div>
+<dialog></dialog>
+<script src="索引.js"></script>
+<script>
+'use strict';
+const $=s=>document.querySelector(s), el=document.documentElement, art=$('article'),list=$('aside'),dlg=$('dialog'),db='hailing.rare.v11.r1',params=location.hash.slice(1);
+const key=(f,i)=>f.code+'_'+i, pad=n=>String(n).padStart(2,'0'), num=f=>pad(ALBUM.indexOf(f)+1), last=f=>f.labels.length-1, tag=(f,i)=>i===0?'幼年':i===last(f)?'终形':'中间';
+let notes={}, current=ALBUM.find(f=>f.code===params)||ALBUM[0],items=ALBUM,stage=last(current),gallery=params==='all',pop='',printing=params==='sheet';
+const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+try{notes=JSON.parse(localStorage.getItem(db)||'{}')||{}}catch(e){$('#cache').textContent='浏览器限制了本地保存，关闭前请先汇总并复制。'}
+const status=(f,i)=>notes[key(f,i)]?.mark||0, comment=(f,i)=>notes[key(f,i)]?.text||'';
+function save(){try{localStorage.setItem(db,JSON.stringify(notes))}catch(e){$('#cache').textContent='无法本地保存，关闭前请先汇总并复制。'}counter()}
+function counter(){let seen=0,changes=0;for(const f of ALBUM)f.labels.forEach((_,i)=>{seen+=!!status(f,i);changes+=status(f,i)===2});$('#progress').textContent='已看 '+seen+' / 164　待改 '+changes}
+function sprite(f,i,kind,mw,mh){
+ let [path,x,y,w,h,sw,sh]=f.art[i][kind],scale=Math.min(mw/w,mh/h);
+ return '<span class="sprite" style="width:'+w*scale+'px;height:'+h*scale+'px"><img draggable="false" alt="'+f.labels[i]+' · '+(kind?f.title:'普通')+'" src="'+path+'" style="left:'+(-x*scale)+'px;top:'+(-y*scale)+'px;width:'+sw*scale+'px;height:'+sh*scale+'px"></span>'
+}
+function sheet(){
+ document.body.innerHTML='<div class="print"><header><div><div class="kicker">海铃镇　/　珍稀形态图册　　 0.2.11</div><h1>首批五族的进化链</h1></div><div class="end muted">幼年　 →　 中间　 →　 终形</div></header>'+
+ ALBUM.slice(0,5).map(f=>'<div class="line"><div><div class="kicker">'+f.lock+'　 /　 '+f.type+'属性</div><h3>'+f.labels.at(-1)+'</h3><b class="gold">'+f.title+'</b></div><div class="stages">'+f.labels.map((l,i)=>'<figure>'+sprite(f,i,1,289,178)+'<figcaption>'+l+'</figcaption></figure>').join('')+'</div></div>').join('')+'</div>'
+}
+function poster(){
+ document.body.innerHTML='<div style="width:1680px;padding:28px 30px"><header><div><div class="kicker">海铃镇　/　珍稀形态图册　 0.2.11</div><h1>58 族珍稀终形</h1></div><div class="end muted">前五族为所选终形　 ·　 按展览馆编号排列</div></header><div style="display:grid;grid-template-columns:repeat(6,1fr);grid-auto-rows:244px;gap:12px">'+
+ ALBUM.map(f=>'<figure class="tile" style="background:radial-gradient(ellipse at 50% 35%,var(--glow),var(--card));gap:2px;padding:8px 12px;border:1px solid var(--border)"><span class="top"><span class="n">'+num(f)+'</span><span class="mint">'+(f.lock||'')+'</span><span class="end muted">'+f.type+'属性</span></span>'+sprite(f,last(f),1,215,155)+'<figcaption><b>'+f.labels.at(-1)+'</b>　<span class="gold" style="font-size:16px">'+f.title+'</span></figcaption></figure>').join('')+
+ '<div style="grid-column:span 2;display:grid;align-content:center;justify-content:center;background:var(--card);border-radius:14px"><span class="kicker">完整进化链</span><h2>58 幼年　·　48 中间　·　58 终形</h2><p class="muted">选角页按 R 入馆，按 Tab 输入编号选族。</p></div></div></div>';
+}
+function filter(){
+ let term=$('#find').value.trim().toLowerCase(),type=$('#elem').value,rule=$('#filter').value;
+ items=ALBUM.filter(f=>(!type||f.type===type)&&[...f.labels,f.title,f.code,num(f)].join(' ').toLowerCase().includes(term)&&
+ (!rule||rule==='lock'&&f.lock||rule==='new'&&!f.lock||rule==f.labels.length||rule==='revise'&&f.labels.some((_,i)=>status(f,i)===2)||rule==='todo'&&f.labels.some((_,i)=>!status(f,i))));
+ if(items.length&&!items.includes(current)){current=items[0];stage=last(current)}
+ render()
+}
+function nav(f,i=last(f)){current=f;stage=i;gallery=false;render();if(pop==='zoom')zoom()}
+function step(d){if(items.length)nav(items[(items.indexOf(current)+items.length+d)%items.length])}
+function savemark(mark,i=stage){stage=i;let k=key(current,i);notes[k]={...notes[k],mark};save();filter()}
+function render(){
+ counter();$('#count').textContent=items.length+' 族';$('main').classList.toggle('all',gallery||!items.length);
+ $('#view').classList.toggle('on',!gallery);$('#grid').classList.toggle('on',gallery);
+ if(!items.length){list.innerHTML='';art.innerHTML='<p class="empty">没有符合条件的家族　<button data-act="clear">清除筛选</button></p>';return}
+ if(gallery){list.innerHTML='';const cols=innerWidth<660?2:Math.max(1,Math.floor((art.clientWidth+10)/201)),w=Math.min(176,art.clientWidth/cols-28);
+ art.innerHTML='<div id="cards">'+items.map(f=>'<button class="tile" data-family="'+f.code+'"><span class="top"><span class="n">'+num(f)+'</span><span>'+f.type+'</span><span class="end mint">'+(f.lock||'')+'</span></span>'+sprite(f,last(f),1,w,142)+'<b>'+f.labels.at(-1)+'</b><small>'+f.title+'</small></button>').join('')+'</div>';return}
+ let f=current;
+ list.innerHTML=items.map(t=>'<button class="'+(f===t?'on':'')+'" data-family="'+t.code+'"><span class="n">'+num(t)+'</span>'+sprite(t,last(t),1,45,44)+'<span><b>'+t.labels.at(-1)+'</b><small>'+t.title+'</small></span><span class="end gold">'+(t.labels.some((_,i)=>status(t,i)===2)?'!':t.labels.every((_,i)=>status(t,i)===1)?'✓':'')+'</span></button>').join('');
+ let active=$('aside .on');if(innerWidth>1000)list.scrollTop=active.offsetTop-list.firstElementChild.offsetTop-list.clientHeight/2+32;else list.scrollLeft=active.offsetLeft-list.firstElementChild.offsetLeft-list.clientWidth/2+90;
+ let w=innerWidth<=660?art.clientWidth*.46-22:(art.clientWidth-16*(f.labels.length-1))/f.labels.length-32;
+ let h=innerWidth<=660?140:Math.max(150,Math.min(248,(innerHeight-423)*.57));
+ art.innerHTML='<div class="row"><h2>'+f.labels.at(-1)+'<span>'+f.title+'</span></h2><span class="label">'+f.type+'属性</span>'+(f.lock?'<span class="label gold">终形已选　'+f.lock+'</span>':'')+'<button data-act="prev" class="end" aria-label="上一族">←</button><button aria-label="下一族" data-act="next">→</button></div><p id="story">'+f.story+'</p>'+
+ '<div class="cols" style="--n:'+f.labels.length+'">'+f.labels.map((l,i)=>'<div class="card '+(stage===i?'active':'')+'"><div class="row"><h3>'+l+'</h3><small>'+tag(f,i)+'</small></div>'+
+ [1,0].map(b=>'<button class="view '+(b?'':'normal')+'" data-zoom="'+i+'" style="height:'+Math.round(h*(b||innerWidth<=660?1:.72)+38)+'px"><span class="tag">'+(b?'珍稀':'普通')+'</span>'+sprite(f,i,b,w,h*(b||innerWidth<=660?1:.72))+'<span class="zoom">＋</span></button>').join('')+
+ '<div class="status">'+['未看','通过','待改'].map((t,j)=>'<button data-i="'+i+'" data-mark="'+j+'" aria-pressed="'+(status(f,i)===j)+'">'+t+'</button>').join('')+'</div></div>').join('')+
+ '</div><div class="actions"><select id="which" aria-label="备注阶段">'+f.labels.map((l,i)=>'<option value="'+i+'" '+(stage===i?'selected':'')+'>'+l+'</option>').join('')+'</select><input id="note" maxlength="180" aria-label="修改意见" value="'+esc(comment(f,stage))+'" placeholder="这一阶段的修改意见"><button data-act="yes">全族通过</button></div>';
+ $('#which').onchange=e=>{stage=+e.target.value;render()};$('#note').oninput=e=>{let k=key(current,stage);notes[k]={...notes[k],text:e.target.value};save()}
+}
+function zoom(){
+ let f=current,w=Math.min(790,innerWidth*.455-37),h=Math.min(730,innerHeight-225);
+ pop='zoom';dlg.innerHTML='<div class="row"><h3>'+f.labels[stage]+' · '+f.title+'</h3><button class="end" data-act="close">关闭　×</button></div><div class="pair">'+[0,1].map(b=>'<figure style="width:'+(w+16)+'px"><h3>'+(b?'珍稀':'普通')+'</h3>'+sprite(f,stage,b,w,Math.max(h,95))+'</figure>').join('')+'</div><div class="row"><button data-act="prev">← 上一族</button>'+f.labels.map((n,i)=>'<button class="'+(i===stage?'on':'')+'" data-zoom="'+i+'">'+n+'</button>').join('')+'<button class="end" data-act="next">下一族 →</button></div>';
+ if(!dlg.open)dlg.showModal()
+}
+function summary(){
+ let lines=[];for(let f of ALBUM) f.labels.forEach((n,i)=>{let m=status(f,i),t=comment(f,i);if(m||t)lines.push(num(f)+' '+n+' · '+f.title+'　'+['未看','通过','待改'][m]+(t?'　'+t:''))});
+ pop='summary';dlg.innerHTML='<div class="row"><h3>验收意见</h3><button data-act="close" class="end">关闭　×</button></div><textarea readonly></textarea><div class="row"><small>复制后发回对话，不会自动上传。</small><button class="end primary" id="export">复制意见</button></div>';
+ let txt=$('textarea');txt.value=lines.length?'海铃镇 0.2.11　珍稀形态\n'+lines.join('\n'):'暂时没有标记或备注。';$('#export').disabled=!lines.length;dlg.showModal();
+ $('#export').onclick=async e=>{txt.select();try{await navigator.clipboard.writeText(txt.value);$('#export').textContent='已复制'}catch{try{$('#export').textContent=document.execCommand('copy')?'已复制':'请按 Ctrl+C'}catch{$('#export').textContent='请按 Ctrl+C'}}}
+}
+if(printing)sheet();else if(params==='poster')poster();else{
+ for(const t of new Set(ALBUM.map(f=>f.type)))$('#elem').add(new Option(t+'属性',t));
+ $('#find').oninput=$('#elem').onchange=$('#filter').onchange=filter;
+ $('#grid').onclick=()=>{gallery=true;render()};$('#view').onclick=()=>{gallery=false;render()};$('#copy').onclick=summary;
+ $('#contrast').onclick=e=>{e.target.textContent=document.body.classList.toggle('pale')?'深色底':'浅色底'};
+ document.addEventListener('click',e=>{
+ let b=e.target.closest('button');if(!b)return;let d=b.dataset;
+ if(d.family){nav(ALBUM.find(f=>f.code===d.family));scrollTo(0,0)}
+ if(d.zoom!==undefined){stage=+d.zoom;zoom()}
+ if(d.mark!==undefined)savemark(+d.mark,+d.i);
+ if(d.act==='close')dlg.close();
+ if(d.act==='next'||d.act==='prev')step(d.act==='next'?1:-1);
+ if(d.act==='yes'){current.labels.forEach((_,i)=>{let k=key(current,i);notes[k]={...notes[k],mark:1}});save();filter()}
+ if(d.act==='clear'){$('#find').value=$('#elem').value=$('#filter').value='';filter()}
+ });
+ dlg.onclose=()=>{pop='';render()};
+ document.addEventListener('keydown',e=>{if(pop==='summary'||['INPUT','TEXTAREA','SELECT'].includes(e.target.tagName)||gallery||!items.length)return;
+ if(['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();step(e.key==='ArrowLeft'?-1:1)}
+ if(['ArrowUp','ArrowDown'].includes(e.key)){e.preventDefault();nav(current,(stage+current.labels.length+(e.key==='ArrowUp'?-1:1))%current.labels.length)}});
+ let wait;window.onresize=()=>{clearTimeout(wait);wait=setTimeout(()=>{render();if(pop==='zoom')zoom()},100)};filter()
+}
+</script></body></html>

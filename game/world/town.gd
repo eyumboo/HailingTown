@@ -41,7 +41,6 @@ class Outline:
 var _ground: Array[Outline] = []
 var _obstacles: Array[Outline] = []
 var _lamps: Array[Outline] = []
-var _lamp_bases: Array[Outline] = []
 var _lamp_fronts: Array[Polygon2D] = []
 var _harbor: Texture2D
 var _elapsed := 0.0
@@ -267,27 +266,15 @@ func _trace_streets() -> void:
 
 func _lamp(x: int, y: int, top: int) -> void:
 	# 地面只占灯座底部，灯杆和灯罩仍在人物经过后方时遮挡。
-	var base := Outline.new([
+	_obstacles.append(Outline.new([
 		x-3,y, x-5,y-2, x-5,y-6, x-2,y-9,
 		x+2,y-9, x+5,y-6, x+5,y-2, x+3,y,
-	])
-	_obstacles.append(base)
-	_lamp_bases.append(base)
+	]))
 	_lamps.append(Outline.new([
 		x-7,y, x-8,y-10, x-4,y-16, x-3,top+31, x-8,top+26, x-10,top+12,
 		x-3,top+4, x-2,top, x+2,top, x+3,top+4, x+10,top+12, x+8,top+26,
 		x+3,top+31, x+4,y-16, x+8,y-10, x+7,y,
 	]))
-
-
-func blocked_lamp_center(feet: Vector2, footprint: Array) -> Vector2:
-	for base in _lamp_bases:
-		if not base.bounds.grow(7).has_point(feet):
-			continue
-		for offset: Vector2 in footprint:
-			if base.contains(feet + offset):
-				return base.bounds.get_center()
-	return Vector2.INF
 
 
 func _trace_terraces() -> void:

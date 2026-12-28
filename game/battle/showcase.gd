@@ -1,109 +1,174 @@
 extends RefCounted
 ## 展厅使用自己的样本和等级，不占旅行队伍位置。
 
+const FEATURED := ["ex18","ex11","ex10","ex44","ex45"]
+const WAVE2 := [
+	"ex01","ex02","ex03","ex04","ex05","ex06","ex07","ex08","ex09",
+	"ex12","ex13","ex14","ex15","ex16","ex17","ex19","ex20","ex21",
+	"ex22","ex23","ex24","ex25","ex26","ex27","ex28","ex29","ex30",
+	"ex31","ex32","ex33","ex34","ex35","ex36","ex37","ex38","ex39",
+	"ex40","ex41","ex42","ex43","ex46","ex47","ex48","ex49","ex50",
+]
+# 六维依次为生命、物攻、物防、特攻、特防、速度。威力和攻击类型只用于第四招。
+const FEATURED_PROFILES := {
+	"ex18": {"stats":[148,31,28,35,26,12], "power":30, "physical":false},
+	"ex11": {"stats":[126,34,24,23,25,15], "power":19, "physical":true},
+	"ex10": {"stats":[134,37,29,22,28,12], "power":24, "physical":true},
+	"ex44": {"stats":[152,19,29,34,34,9], "power":29, "physical":false},
+	"ex45": {"stats":[116,34,23,28,25,13], "power":27, "physical":true},
+}
+
+const WAVE2_PROFILES := {
+	"ex01": {"stats":[140,24,28,32,29,12], "power":20, "physical":false},
+	"ex02": {"stats":[124,30,23,34,27,13], "power":19, "physical":false},
+	"ex03": {"stats":[143,23,29,35,27,11], "power":20, "physical":false},
+	"ex04": {"stats":[131,27,25,36,28,12], "power":20, "physical":true},
+	"ex05": {"stats":[148,36,34,21,25,11], "power":21, "physical":true},
+	"ex06": {"stats":[148,23,29,36,35,12], "power":39, "physical":false},
+	"ex07": {"stats":[140,33,23,26,33,14], "power":35, "physical":true},
+	"ex08": {"stats":[155,30,28,36,34,12], "power":36, "physical":false},
+	"ex09": {"stats":[151,37,27,24,34,12], "power":38, "physical":true},
+	"ex12": {"stats":[151,23,29,33,31,11], "power":29, "physical":false},
+	"ex13": {"stats":[149,36,33,22,25,12], "power":28, "physical":true},
+	"ex14": {"stats":[128,33,23,28,28,13], "power":26, "physical":true},
+	"ex15": {"stats":[130,22,22,34,29,12], "power":29, "physical":false},
+	"ex16": {"stats":[121,25,22,35,26,14], "power":22, "physical":false},
+	"ex17": {"stats":[126,34,23,29,28,16], "power":26, "physical":true},
+	"ex19": {"stats":[144,34,32,36,24,11], "power":27, "physical":true},
+	"ex20": {"stats":[143,32,29,26,29,12], "power":26, "physical":true},
+	"ex21": {"stats":[125,26,23,34,26,13], "power":27, "physical":false},
+	"ex22": {"stats":[128,25,23,33,23,12], "power":28, "physical":false},
+	"ex23": {"stats":[155,34,36,20,29,10], "power":30, "physical":true},
+	"ex24": {"stats":[132,24,27,35,28,13], "power":27, "physical":false},
+	"ex25": {"stats":[151,33,28,24,30,12], "power":22, "physical":true},
+	"ex26": {"stats":[128,34,28,24,28,13], "power":21, "physical":true},
+	"ex27": {"stats":[134,22,26,33,32,14], "power":22, "physical":false},
+	"ex28": {"stats":[134,37,27,28,26,12], "power":20, "physical":false},
+	"ex29": {"stats":[126,33,24,29,25,13], "power":21, "physical":true},
+	"ex30": {"stats":[126,34,23,28,26,15], "power":19, "physical":true},
+	"ex31": {"stats":[139,25,32,34,27,12], "power":26, "physical":false},
+	"ex32": {"stats":[156,22,42,21,32,9], "power":26, "physical":true},
+	"ex33": {"stats":[141,32,33,24,26,11], "power":25, "physical":true},
+	"ex34": {"stats":[138,35,28,22,27,12], "power":23, "physical":true},
+	"ex35": {"stats":[150,28,29,32,30,11], "power":23, "physical":false},
+	"ex36": {"stats":[123,23,23,35,29,14], "power":22, "physical":false},
+	"ex37": {"stats":[146,29,32,32,29,12], "power":24, "physical":false},
+	"ex38": {"stats":[130,21,25,35,32,11], "power":28, "physical":false},
+	"ex39": {"stats":[128,35,26,30,26,14], "power":26, "physical":true},
+	"ex40": {"stats":[157,24,27,33,33,11], "power":23, "physical":false},
+	"ex41": {"stats":[129,35,26,28,26,14], "power":24, "physical":true},
+	"ex42": {"stats":[130,23,23,36,29,12], "power":28, "physical":false},
+	"ex43": {"stats":[145,25,27,35,28,9], "power":30, "physical":false},
+	"ex46": {"stats":[138,35,24,23,28,12], "power":19, "physical":true},
+	"ex47": {"stats":[120,34,28,26,26,11], "power":27, "physical":true},
+	"ex48": {"stats":[133,23,26,34,28,12], "power":27, "physical":false},
+	"ex49": {"stats":[119,36,23,26,27,14], "power":24, "physical":true},
+	"ex50": {"stats":[147,34,29,21,26,11], "power":23, "physical":true},
+}
+
 const LIST := [
-	["绒烬鼬","火","火焰与守护","抱紧炭绒茧时，茧里的火会替它挡住第一阵寒风。","炭茧拥炉","护身"],
-	["裂窑犀","火","燃烧与扩散","窑火从肩背的陶片间钻出，越烧越旺。","连窑爆燃","叠势"],
-	["沸壶鹬","火","过热与机械","黄铜蒸汽壶长出了细腿，水开时会用喙吹响汽笛。","超压沸鸣","逆境"],
-	["蜕炉蝉","火","蜕变与龙焰","薄翼里折着大得多的火影，破壳时才全部展开。","赤翅蜕焰","转相"],
-	["铸钟獾","火","锻造与淬火","把岩块敲成铜钟，落爪的轻重决定了钟声。","熔钟锤","破甲"],
-	["潮弦蚌","水","潮汐与疗愈","贝壳里有五根水弦，退潮时才能听到它弹奏。","回潮曲","回春"],
-	["跃浪獭","水","腾跃与躲闪","尾巴卷住泡泡弹簧，在碎浪之间反复蹦跳。","踏沫跃","抢拍"],
-	["礁鼓章","水","触腕与共鸣","八条腕足轮流击鼓，越靠近海沟，鼓点越重。","深沟重拍","叠势"],
-	["沉钩鸬","水","深海与收割","潜入水底后，只留一枚倒钩般的喙划破水面。","沉锋潜袭","收割"],
-	["鞭汐魟","水","水鞭与欢悦","追着浪花打转，长尾在水里抽出一道弯月。","月涌鞭","回春"],
-	["棘座鸠","木","荆棘与生长","把种子埋在颈羽里，迎敌时长成一圈带刺的花。","绽棘轮","叠势"],
-	["树邮貘","木","林地与照料","用树洞一样的长鼻替林间幼兽送去新芽。","春邮","回春"],
-	["根岛龟","木","扎根与禁锢","移动得很慢，脚下的根须却能一眨眼爬满沙地。","封港根网","护身"],
-	["芽哨鼠","木","侦察与陷阱","把蓬松的刺果拴在路边，等路过的尾巴把它们带走。","伏路刺果","抢拍"],
-	["眠香蚕","木","花粉与睡意","满身细软的香粉，每蜷缩一次就散出薄薄一层。","香雾拥眠","护身"],
-	["旋电燕","雷","风暴与连击","它把相邻两道闪电缝在一起，针脚藏在翼尖。","飞针雷","叠势"],
-	["疾栓羚","雷","蓄电与疾驰","四蹄在风里摩擦生电，犄角会亮起黄绿色的弧光。","电蹄快步","抢拍"],
-	["云砧象","雷","雷暴与力量","雷云压在象背上，脚步落下时整片草坡都在发颤。","霆云踏","逆境"],
-	["两极螳","雷","切换与远近","双臂一合就能聚成一座电磁炮，张开又是两把锤。","合极闪","转相"],
-	["引弧蛙","雷","牵引与电流","舌尖的铜盘能把铁片从很远的地方吸回来。","磁舌弹","破甲"],
-	["霜弓羚","冰","寒霜与精准","两角恰好张成一把弓，呼出的白雾会凝成箭。","弦上霜","抢拍"],
-	["融晶螈","冰","结冰与再生","在透明冰卵里重新长出断尾，醒来时会吃掉卵壳。","冰卵回生","回春"],
-	["雪门牦","冰","盾墙与守护","结成一扇门的冰鬃能让小兽在暴风里避一避。","守门霜壁","护身"],
-	["寒棺蛾","冰","封冻与禁锢","垂落的黑色晶翅像两扇门，会把余温锁进冰里。","永夜封晶","破甲"],
-	["滚雪球犰","冰","滚动与雪球","下山时把自己裹进雪里，雪球会越滚越大。","雪崩滚撞","叠势"],
-	["苇锋鹤","风","斩风与格挡","翼缘像一排薄刀，转身就能把逆风分成两半。","折风翼","护身"],
-	["帆耳狐","风","顺风与庇护","张开帆状耳朵给同行者遮风，尾巴负责辨别风向。","顺风帆","回春"],
-	["碎翅隼","风","碎片与重组","平日散开的三块浮石会在俯冲时拼成完整的翼。","再合裂羽","转相"],
-	["双岚狼","风","双影与回返","真实的脚印只有一行，风却在它身后拖出两道尾迹。","折返岚","逆境"],
-	["巡空鼯","风","侦察与飞掠","从桅杆顶跃下，用翼膜上的眼斑迷惑猎物。","掠岸巡飞","抢拍"],
-	["层岩鲤","土","织石与滑行","潜进岩层，把一摞摞页岩推成可供滑翔的浪。","页岩翻浪","破甲"],
-	["断峰蜗","土","山岳与冲击","背着陡峭的山峰缓慢前行，下坡却快得惊人。","坠峰冲","护身"],
-	["辐轮獾","土","滚动与反击","硬质侧甲可以连成一只轮子，把冲劲原样送回。","轮甲还击","逆境"],
-	["听砂鳄","土","潜地与猎踪","两侧的扇耳会紧贴沙面，分辨远处细小的震动。","循震伏击","收割"],
-	["沙庭蚁","土","沙阵与统御","工蚁把沙堆成小小的城，触角一挥便排成战阵。","列阵沙垒","叠势"],
-	["棱镜雀","光","折射与光束","胸口三角晶体把清晨的日光折成七条细线。","虹线贯穿","破甲"],
-	["日冕狮","光","日轮与防御","蜷起来时，金色圆鬃会像遮阳伞一样护住整窝幼崽。","守日轮","护身"],
-	["祈星鹿","光","星光与疗愈","背上的萤火会飞向受伤的同伴，在伤口旁亮一晚。","繁星愈","回春"],
-	["寻迹穿山甲","光","探险与跃迁","前爪找到遗迹的缝隙，亮起时就从另一头钻了出来。","越隙星爪","抢拍"],
-	["巡铃鲸","光","漫游与音符","穿过云海时，腹下的风铃会替它收集远处的回声。","九霄鸣响","叠势"],
-	["影折蛛","暗","分身与伏击","脚下八道剪影里，只有一道会比它先动。","剪影袭","抢拍"],
-	["魇幕蝠","暗","梦魇与黑暗","巨翼一合，山谷里的月亮就像被一张幕布遮住了。","夜帷坠","收割"],
-	["引灯鮟","暗","引魂与锁链","一串发光的链节拖在额前，能把迷路的鱼带回深海。","引灯锁","破甲"],
-	["缚月鹫","暗","束缚与护盾","落地时用丝带般的羽毛围成一个不透光的圆。","月蚀围羽","护身"],
-	["绯滴蛭","暗","吸取与血潮","身体里亮着一滴红色液珠，越是饥饿越显得鲜艳。","汲红潮","回春"],
-	["四拍螺","无","四拍与收尾","背壳上四根短管依次亮起，最后一声最为响亮。","终拍","四拍"],
-	["衡轨兔","无","机械与轨道","双耳绕着一颗小行星转动，从来不差半拍。","偏心轨","转相"],
-	["漏刻鸮","无","时间与回溯","肚子里的沙子快流完时，它便倒挂在树枝上。","逆漏刻","逆境"],
-	["针决蜂","无","破绽与决斗","不肯浪费第二根刺，总是耐心等待对手露出空当。","寻隙穿针","破甲"],
-	["谷仓驼","无","收获与积累","每天往驼峰的筐里添一颗种子，日子久了便能装下一片田。","丰藏压阵","叠势"],
+	["抱烬小熊猫","火","火焰与守护","它的环尾卷成一圈小火炉，风一吹，尾端的炉口就合拢，护住怀里那枚温热的松果。","炉尾护果","合炉"],
+	["爆籽榴蜥","火","燃烧与扩散","背上的石榴鳞一受热就裂开，滚出去的火籽又会把下一片鳞点燃。","榴鳞连爆","引燃"],
+	["汽鸣鲀","火","过热与机械","壶腹越鼓，鳍褶扇得越快，直到背上壶嘴喷出一柱打卷的热汽。","沸腹汽柱","汽压"],
+	["蜕焰龙蝉","火","蜕变与龙焰","幼体从焦黑的蝉蜕里钻出，折在背里的两对薄翼一迎风，边缘就燃起龙焰。","蜕翼龙焰","蜕壳"],
+	["砧牙锻豚","火","锻造与淬火","胸肋像风箱一样鼓动，把鼻息烧得通红，额头的锤骨随即敲在两枚砧形獠牙上。","砧牙淬锋","淬火"],
+	["汐弦鹦螺","水","潮汐与疗愈","潮水穿过螺壳天生的弦孔，软腕拨动水弦，把疗愈的珍珠泡送出壳口。","潮弦珠泡","珠泡"],
+	["弹潮飞鱼","水","腾跃与躲闪","它像水黾一样轻点浪尖，压紧的螺旋尾巴一弹，就能跃过迎面而来的攻击。","弹尾越浪","弹射"],
+	["鼓礁蛸","水","触腕与共鸣","下方几条腕足紧抓礁面，上面两条轮流敲响头顶的鼓膜，第二拍总比第一拍传得远。","双腕礁鼓","回响"],
+	["钩渊鳗","水","深海与收割","它将身体缩成暗色的绳圈，猎物一露疲态，尾端的反钩便从下方向上挑起。","沉锚反钩","收尾"],
+	["灯果拳虾","水","灯笼果与折臂拳","礁缝里亮起两颗灯笼果。小拳轻叩螺壳时，另一条前肢已折紧，等着敲开那道裂纹。","灯果双拳","连拳"],
+	["枫斧犀鸟","木","斧喙与五片枫尾","它用钩喙拉近枯枝，再一斧劈断。每忙活一阵，身后就有一片枫尾转红。","枫喙钩斩","红羽"],
+	["苗圃貘","木","林地与照料","背上的藤篮里住着刚冒芽的幼苗，它每走几步就把莲蓬鼻伸向地面，给新栽的小树浇水。","莲蓬育苗","浇灌"],
+	["根笼鳄","木","扎根与禁锢","一张开嘴，下颌的支柱根便伸出趾爪，在泥里交错扣成一座笼子。","支根合笼","扣根"],
+	["刺果哨獴","木","侦察与陷阱","它踮起脚用两只望远镜般的眼睛巡查草路，尾巴一扫，带钩的苍耳便滚到来路上。","苍耳伏刺","布刺"],
+	["绵梦睡鼠","木","花粉与睡意","它把大尾巴弯成吊床，一打哈欠，合欢花粉便从尾梢轻轻飘落。","合欢垂梦","花粉"],
+	["三旋雷燕","雷","风暴与连击","它每次侧翻都会给三叶尾轮蓄电，到了第三次，电弧就会沿针状羽尖同时弹出。","三旋针雷","三旋"],
+	["疾电跳鼠","雷","蓄电与疾驰","脚踝的线圈随落地压紧、起跳松开，跳得越快，后脚蹬出的电光就越亮。","疾蹬放电","蹬地"],
+	["雷鼓熊蛙","雷","雷鼓与蹼掌","雷雨前，它伏在浅滩把喉囊鼓得滚圆。蛙腿一蹬，厚实的蹼掌拍出一圈蓝白电光。","蹼掌惊雷","蓄雷"],
+	["雷闩招潮蟹","雷","切换与远近","近处它用闭合的大螯砸击，远处便掰开螯尖，让两极间的电光跃向对手。","雷闩开合","开螯"],
+	["磁吻食蚁兽","雷","牵引与电流","它把长舌甩出去，舌尖的蹄形磁铁一吸住目标，舌根便像卷尺一样猛收。","磁舌回卷","牵引"],
+	["霜矢射水鱼","冰","寒霜与精准","它用背鳍和尾鳍绷出一张冰弓，金色环眼一锁定目标，嘴边的水柱就凝成一支冰矢。","环瞳冰矢","瞄准"],
+	["冰心雏企鹅","冰","结冰与再生","它把最后一点体温藏进冰卵，等壳上的雪莲张开，便能顶着新绒毛钻出来。","雪莲破卵","再生"],
+	["雪扉麝牛","冰","盾墙与守护","它低头时两片宽角向内合拢，沿冰缝咬合成一扇挡在同伴身前的雪门。","合角雪门","雪门"],
+	["寒梭蛛","冰","封冻与禁锢","它倒悬着用梭形足尖缠绕冰丝，晶片一收紧，就把猎物封进六棱长茧。","六棱霜茧","缠冰"],
+	["滚绒海豹","冰","滚动与雪球","它侧身滚进雪堆，柔软的长绒把雪一层层绕在身上，滚成的雪球也越来越重。","卷绒雪球","滚雪"],
+	["折锋竹螳","风","斩风与格挡","竹节似的前肢一边收成叶刃劈开气流，另一边展开整排扇叶替自己挡风。","折竹扇刃","开扇"],
+	["托风伞蝠","风","顺风与庇护","它把两翼弯成兜风的伞，蒲公英绒一歪，便知道该往哪边侧身替幼崽挡风。","蒲绒托风","托风"],
+	["拼羽琴鸟","风","碎片与重组","风把散开的瓷片一一送回翅缘，榫口一扣，整片翼羽便合成一把宽锋。","榫羽合锋","拼翼"],
+	["回岚貂","风","双影与回返","它把身子弓成回旋镖掠出去，留在原地的那道浅色风影会把它牵回起点。","回岚归影","返影"],
+	["巡羽蜻","风","侦察与飞掠","它悬在逆风里用宽阔的复眼巡视海岸，尾端风向标一转，四片窄翼便同时变向。","测风掠袭","巡飞"],
+	["织岩鲤","土","织石与滑行","它贴着石坡摆尾，梭形鳞片一进一退，把身下的页岩织成一道托着它滑行的石浪。","梭鳞石浪","岩层"],
+	["崩岳蜗","土","山岳与冲击","两根触角探准距离，它便把山壳往前一倾，让落锤般的岩檐砸下，护住柔软的腹足。","山壳坠锤","山壳"],
+	["棘轮犰狳","土","滚动与反击","受击时背甲向内压紧，等它抱成轮子，先前弯下的棘片便朝外弹起。","棘轮弹甲","反击"],
+	["听砂星鼹","土","潜地与猎踪","它把两只音叉状前爪插进沙层，鼻端的触瓣会朝脚步声最强的方向张开。","音叉伏砂","听砂"],
+	["阵塔蚁后","土","沙阵与统御","它从塔形腹节的拱门里压出一只只沙蚁，触角向前一指，沙蚁就排成护卫队。","沙模列阵","列兵"],
+	["分虹翠鸟","光","折射与光束","它压低长喙让光穿过颊侧的三棱晶，再把散开的彩光收成一道笔直的光束。","棱喙聚光","折光"],
+	["日冕鬣蜥","光","日轮与防御","它把颈褶撑成迎光的花盘，先替同伴遮住迎面一击，再把积下的阳光从花盘边缘放出。","日盘蓄照","储光"],
+	["星露海龙","光","星光与疗愈","头顶的星花在夜里收集星光，它再俯下长吻，把凝成的星露一滴滴送给受伤的同伴。","星花滴露","星露"],
+	["寻隙罗盘甲","光","探险与跃迁","它用背上的罗盘找准方向，前足再将一道光缝撑成圆门，一头钻到岩壁的另一侧。","罗盘隙跃","光门"],
+	["游铃鲸","光","漫游与音符","它把长途洄游遇到的风存进下颌的三朵花铃，每摆一次尾，就多唤醒一声清响。","三铃洄歌","花铃"],
+	["剪影狸","暗","分身与伏击","它用分叉的薄尾从月光里剪出一道会跑的影子，趁猎物追着影子转身，悄悄从背后扑上去。","月剪扑影","剪影"],
+	["夜幕眼蛾","暗","梦魇与黑暗","两片大翼低垂时会遮住月光，翅上半睁的假眼盯着猎物，把它拖进一场醒不来的梦。","假眼垂幕","夜幕"],
+	["引灯笼鱼","暗","引魂与锁链","发光的饵囊垂在一串中空骨环末端，游近的幽光一碰灯芯，骨环就会逐节缩回。","幽灯收链","收链"],
+	["沉钟水母","暗","铁钟与锁链触须","它像一口沉船上的铁钟，伞盖缓缓垂下。猎物一碰钟舌，四周的链状触须便合成牢笼。","钟链幽牢","禁锢"],
+	["绯花剑鳐","暗","剑吻与石蒜花脉","潜游时，剑吻和背脊绷成一线。擦过珊瑚划破的鳍缘，会沿着绯红的石蒜花脉慢慢长好。","绯花回锋","修鳍"],
+	["四拍啄木鸟","无","四拍与收尾","前三啄让冠羽像摆针一样越摆越高，第四啄便借着羽尖的坠力，把槌形长喙重重敲下。","槌冠四拍","重啄"],
+	["环轨龙猫","无","机械与轨道","它转动腰间的双层骨环，滚珠绕到胸前就能格挡，滑到身侧则借离心力猛甩出去。","环珠离心","骨环"],
+	["逆砂海马","无","时间与回溯","它用卷尾存下从沙漏腹囊落出的金砂，受伤时让砂逆流回上层，把身上的伤口拨回受伤前。","逆砂回流","回溯"],
+	["穿隙蜂鸟","无","破绽与决斗","它悬在半空寻找甲片的接缝，细长的针喙一穿而过，身后的红尾羽也像丝线般掠过去。","针吻穿隙","针隙"],
+	["满穗仓鼠","无","收获与积累","它每走几步就往颊囊里塞一把麦粒，等两颊鼓成沉甸甸的粮袋，便能借着分量压倒对手。","满颊穗压","藏粮"],
 ]
 const EFFECTS := {
-	"炭茧拥炉":"挡下寒风，下一次受击伤害减半。",
-	"连窑爆燃":"每次使用本招后，下次威力再加 15，最多加 45。",
-	"超压沸鸣":"每损失 4 点 HP，威力增加 1。",
-	"赤翅蜕焰":"首次使用后蜕壳，此后改用特攻，威力加 20。",
-	"熔钟锤":"锤穿防御姿态，忽略一半物防。",
-	"回潮曲":"潮音回荡，回复本次伤害 40% 的生命。",
-	"踏沫跃":"首次行动使用威力加 12，之后改为防御一次。",
-	"深沟重拍":"偶数次行动敲出重拍，威力增加 24。",
-	"沉锋潜袭":"敌人生命不过半时，威力增加 32。",
-	"月涌鞭":"自身生命越低，回复越多，最多吸取 70%。",
-	"绽棘轮":"每次行动积蓄一枚花苞，每枚加 8 威力，最多四枚。",
-	"春邮":"第一次送出新芽回复 10 HP，此后每次回复 18 HP。",
-	"封港根网":"首次扎根后防御一次，再次使用威力增加 18。",
-	"伏路刺果":"对满血目标威力增加 22。",
-	"香雾拥眠":"释放香粉，下一击伤害减半并回复 6 HP。",
-	"飞针雷":"每第三次行动，威力翻倍。",
-	"电蹄快步":"若快于对手，每多 1 点速度增加 4 威力。",
-	"霆云踏":"生命不过半时，威力加 16 并防御一次。",
-	"合极闪":"奇数次行动以锤攻击，偶数次改为特攻并加 14 威力。",
-	"磁舌弹":"穿透一半防御和防御姿态，首回合威力再加 6。",
-	"弦上霜":"第一箭威力加 20，后续冷箭威力加 6。",
-	"冰卵回生":"生命不过半时，冰卵首次破裂回复 36 HP。",
-	"守门霜壁":"防御一次。对手生命高于自己时，再回复 12 HP。",
-	"永夜封晶":"可穿透一半防御和防御姿态，偶数行动再加 8 威力。",
-	"雪崩滚撞":"滚动蓄势，威力随行动数的平方提高，最多加 36。",
-	"折风翼":"奇数次行动展开风障，偶数次行动加 16 威力。",
-	"顺风帆":"获得顺风。每点速度回复 1 HP。",
-	"再合裂羽":"第三次行动起，碎翼合一，改用物攻并加 26 威力。",
-	"折返岚":"生命损失过半会触发回返，威力增加 12 并回复 16 HP。",
-	"掠岸巡飞":"首次行动使用威力加 18，同时回复 5 HP。",
-	"页岩翻浪":"每次攻击揭开一层页岩，第二次起穿透一半防御。",
-	"坠峰冲":"攻击后获得防御，满血时加 10 威力。",
-	"轮甲还击":"将已损失 HP 的四分之一转为威力，最多加 26。",
-	"循震伏击":"对手每丢失 3 HP，伏击威力加 1。",
-	"列阵沙垒":"每次使用多列一队沙兵。每队加 10 威力和 5 HP，上限四队。",
-	"虹线贯穿":"光线穿透一半特防和防御姿态。",
-	"守日轮":"首次行动防御并回复 10 HP，之后改为威力加 10。",
-	"繁星愈":"星光回复 14 HP，生命不过半时额外回复 10 HP。",
-	"越隙星爪":"首击跃迁，穿透一半防御并增加 10 威力。",
-	"九霄鸣响":"每两次行动唤醒一只风铃，每只加 15 威力，最多三只。",
-	"剪影袭":"首次行动威力加 20，第三次行动影子回返再加 20。",
-	"夜帷坠":"生命低于自身的对手受到的招式威力增加 18。",
-	"引灯锁":"穿透一半防御和防御姿态，吸取伤害的 15%。",
-	"月蚀围羽":"生命高于一半时防御一次，否则回复 22 HP。",
-	"汲红潮":"绯潮汲取伤害的 55%，敌人残血时威力加 12。",
-	"终拍":"每逢自己的第四次行动，终拍威力变为三倍。",
-	"偏心轨":"轨道交替，奇数次使用防御，偶数次使用穿透一半防御。",
-	"逆漏刻":"回拨沙漏，首次受伤后使用可回复已损失 HP 的一半。",
-	"寻隙穿针":"瞄准弱点。若对方防御，穿透并增加 30 威力，否则加 8。",
-	"丰藏压阵":"每次行动储存一袋谷物，本场后续威力每袋加 7。",
+	"炉尾护果":"满血时合尾防御一次。受伤时回复18生命，下次受击少受10点。",
+	"榴鳞连爆":"上一招是火招时引燃邻鳞，威力加14，忽略防御姿态。",
+	"沸腹汽柱":"其他行动各蓄一格气压，每格威力加9。满两格破防御姿态，用后排空。",
+	"蜕翼龙焰":"首次披蜕防御一次，以物攻出招。此后展翼改用特攻，威力加10。",
+	"砧牙淬锋":"淬炼下一次撞击，变为威力32的火招，无视防御姿态和一半物防。",
+	"潮弦珠泡":"回复实伤的一半，四舍五入。溢出的治疗化为护泡，抵挡下次伤害。",
+	"弹尾越浪":"首次躲开下一次攻击。此后弹尾冲刺，本招威力加11。",
+	"双腕礁鼓":"连续行动都用本招，后一拍追加前一拍实伤的一半，向下取整。",
+	"沉锚反钩":"对手生命不超过一半时，反钩直接收走剩余生命。",
+	"灯果双拳":"轻重拳交替。轻拳使下次受击伤害减半，重拳威力翻倍。",
+	"枫喙钩斩":"每次行动染红一羽，每羽威力加 4。五羽全红时无视防御姿态和一半物防。",
+	"莲蓬育苗":"种下两株幼苗，之后两次防御各回复16生命。再用补至两株。",
+	"支根合笼":"首次让对手下次只能防御。再用时无视防御姿态和一半物防。",
+	"苍耳伏刺":"布下苍耳。受击后再用本招，引爆苍耳追加18点伤害，再布一枚。",
+	"合欢垂梦":"回复8生命，花粉使对手下次攻击只造成四分之一伤害。",
+	"三旋针雷":"自身每第三次行动用本招，三根针羽同时放电，造成三段等额伤害。",
+	"疾蹬放电":"接在撞击后，每快过对手1点速度就追加4点伤害。",
+	"蹼掌惊雷":"防御时鼓囊蓄雷，下次使用本招威力加 24，不叠加。",
+	"雷闩开合":"开场或接撞击时合螯物攻并防御一次。其余开螯特攻，忽略防御姿态。",
+	"磁舌回卷":"吸走对手的防御姿态给自己。对手未防御时，拉近使下次撞击追加14伤害。",
+	"环瞳冰矢":"紧接防御后射出瞄准一箭，无视防御造成55点固定伤害。",
+	"雪莲破卵":"生命不超过一半时用本招，破卵回复48生命并防御一次，每场限一次。",
+	"合角雪门":"合角挡住接下来两次攻击各16点伤害。再次使用刷新为两次。",
+	"六棱霜茧":"蛛丝冻成冰茧，接下来两次撞击或冰棱各追加12点伤害。再用刷新。",
+	"卷绒雪球":"每次攻击后滚大一圈，最多三圈。威力依次加3、12、27，防御后清零。",
+	"折竹扇刃":"开场或接防御时收扇斩，忽略一半物防。接攻击时开扇防御一次。",
+	"蒲绒托风":"每点自身速度回复1点生命。首次行动用本招还会撑伞防御一次。",
+	"榫羽合锋":"本场用过撞击和风旋后瓷翼合拢，改用物攻，威力加16并穿透防御姿态。",
+	"回岚归影":"第一次留下风影记录生命，下次用本招回到记录的生命。交替循环。",
+	"测风掠袭":"对手行动条过半时俯冲追加14伤害，否则悬停防御一次。",
+	"梭鳞石浪":"每次织一层页岩，此后每次受击每层减伤5点，最多三层。",
+	"山壳坠锤":"以物防代替物攻砸下岩檐，落地后防御一次。",
+	"棘轮弹甲":"把最近一次受击实伤的一半追加到本招，向下取整，弹出后清空。",
+	"音叉伏砂":"对手每缺1点EP，威力加5。对手剩2点EP或更少时还会忽略防御姿态。",
+	"沙模列阵":"每次召一队沙蚁，最多三队。撞击时每队追加9伤害，随后撤走一队。",
+	"棱喙聚光":"对满血目标折射三束光。目标受伤后合成一束，忽略防御姿态与一半特防。",
+	"日盘蓄照":"撑盘防御一次。受击后再用本招改为放光，追加那一击的实伤并放空花盘。",
+	"星花滴露":"从本次起连续三次自身行动结束各回复10生命。重用刷新为三次。",
+	"罗盘隙跃":"开启光门，下一次流明免耗EP，无视防御姿态与一半特防。",
+	"三铃洄歌":"每次用本招唤醒一铃，依次防御一次、回复20生命、威力加24，循环往复。",
+	"月剪扑影":"复制最近一次撞击或暮刃的实际伤害，追加到本招。每道影子只用一次。",
+	"假眼垂幕":"夜幕封住对手下一次行动的防御与四号招式。",
+	"幽灯收链":"对手每剩1点EP引回6点生命。剩至少3点时，骨环再护身一次。",
+	"钟链幽牢":"触须合拢，对手下一次行动只能使用撞击。",
+	"绯花回锋":"无视防御姿态和一半物防，回复已损生命的一半，向上取整。",
+	"槌冠四拍":"自身每四次行动的最后一拍用本招，威力变为三倍，忽略防御姿态。",
+	"环珠离心":"生命值不低于对手时防御一次。落后时滚珠忽略防御姿态，吸取实伤的三分之一。",
+	"逆砂回流":"回复最近一次受击损失的生命。每次受击只能回溯一次。",
+	"针吻穿隙":"穿过一半物防。若对手正在防御，改为固定造成其生命上限45%的伤害。",
+	"满颊穗压":"其他招式各存一把麦粒，最多三把。本招吃光存粮，每把加8威力并回复6生命。",
 }
 const STRIKES := {"火":"火星","水":"浪涌","木":"叶剪","雷":"落电","冰":"冰棱",
 	"风":"风旋","土":"掷石","光":"流明","暗":"暮刃","无":"劲气"}
@@ -120,7 +185,8 @@ static func entries() -> Array:
 		var row: Array = LIST[i]
 		var id := id_for(i)
 		result.append({"id":id,"name":row[0],"element":row[1],"theme":row[2],
-			"lore":row[3],"skill":row[4],"effect":EFFECTS[row[4]],"texture":Roster.texture(id)})
+			"lore":row[3],"skill":row[4],"effect":EFFECTS[row[4]],"texture":Roster.texture(id),
+			"featured":id in WAVE2})
 	return result
 
 
@@ -129,172 +195,442 @@ static func _move(title: String, element: String, cost: int, power: int, physica
 		"physical":physical,"kind":"attack" if power else "guard"}
 
 
+## 展厅和已投放的进化线共用专属招式定义。每次给出可独立调整等级的副本。
+static func special(id: String) -> Dictionary:
+	var row: Array = LIST[int(id.substr(2)) - 1]
+	var profile: Dictionary = FEATURED_PROFILES[id] if id in FEATURED else WAVE2_PROFILES[id]
+	return _move(row[4],row[1],3,profile.power,profile.physical)
+
+
+## 只估算伤害、当次治疗和普通防御以外的专属收益，避免 AI 持续刷新未消耗的效果。
+static func setup_value(user: Dictionary, target: Dictionary, bonus: Dictionary) -> int:
+	if bonus.get("bind", false) and not target.get("bell_bound", false): return 12
+	if bonus.get("seal", "") == "roots" and not target.has("seal"): return 14
+	if bonus.get("drowsy", false) and not user.get("drowsy", false): return 14
+	if bonus.get("ward", 0) > user.get("ward", 0): return mini(16, bonus.ward)
+	match user.id:
+		"ex02": return 6 if not user.get("last_fire", false) else 0
+		"ex05": return 12 if 0 in user.moves and not user.has("forged") else 0
+		"ex12": return 8 if 2 in user.moves and not user.get("buds", 0) else 0
+		"ex20": return 8 if 0 in user.moves and not user.has("pulled") and not target.guard else 0
+		"ex24": return 12 if (0 in user.moves or 1 in user.moves) and not user.get("ice", 0) else 0
+		"ex35": return 8 if 0 in user.moves and user.get("squads", 0) < 3 else 0
+		"ex39": return 10 if 1 in user.moves and not user.has("gate") else 0
+	return 0
+
+
 static func sample(i: int) -> Dictionary:
 	var row: Array = LIST[i]
+	var id := id_for(i)
 	var element: String = row[1]
-	var motif: String = row[5]
-	var physical := motif in ["逆境","破甲","抢拍","护身","转相"]
-	var speed := 15 if motif == "抢拍" else 10 + (i * 7) % 4
-	var hp := 120 + (i%5)*4 + (12 if motif in ["四拍","逆境"] else 0)
+	var profile: Dictionary = FEATURED_PROFILES[id] if id in FEATURED else WAVE2_PROFILES[id]
+	var stats: Array = profile.stats.duplicate()
 	var moves := [
-		_move("撞击","无",0,15,true),_move(STRIKES[element],element,2,25,not physical),
-		_move("防御","无",0,0,false),_move(row[4],element,3,30+i%4,physical)]
-	return {"name":row[0],"id":id_for(i),"element":element,"level":5,"hp":hp,"max_hp":hp,
-		"speed":speed,"guard":false,"motif":row[4],"actions":0,"casts":0,"hatched":false,"trial_moves":moves,
-		"stats":[hp,28+i%4,21+i%6,30-i%3,26-i%5,speed]}
+		_move("撞击","无",0,15,true), _move(STRIKES[element],element,2,25,not profile.physical),
+		_move("防御","无",0,0,false), special(id)]
+	return {"name":row[0],"id":id,"element":element,"level":5,"hp":stats[0],"max_hp":stats[0],
+		"speed":stats[5],"guard":false,"motif":row[4],"actions":0,"casts":0,"hatched":false,"trial_moves":moves,
+		"stats":stats}
 
 
-## 预览只读本场数据，实际扣血和消耗均由对战规则执行。
+## 预览只读本场数据。选项、实际伤害与出招反馈共用这份结果。
 static func signature(user: Dictionary, target: Dictionary, skill: Dictionary) -> Dictionary:
 	var result := skill.duplicate()
 	var turn: int = user.actions + 1
-	var missing: int = user.max_hp-user.hp
-	var low: bool = target.hp*2 <= target.max_hp
-	var hurt: bool = user.hp*2 <= user.max_hp
+	var missing: int = user.max_hp - user.hp
+	var last: int = user.get("last", -1)
+	var ep: int = target.get("ep", 0)
 	match user.motif:
-		"炭茧拥炉":
-			result.shield = true
-		"连窑爆燃":
-			result.power += mini(3,user.casts)*15
-		"超压沸鸣":
-			result.power += floori(missing/4.0)
-		"赤翅蜕焰":
-			if user.casts > 0:
+		"炉尾护果":
+			if missing == 0:
+				result.cue = "合炉"
+				result.shield = true
+			else:
+				result.cue = "暖果"
+				result.heal = 18
+				result.ward = 10
+		"榴鳞连爆":
+			var lit: bool = user.get("last_fire", last in [1, 3])
+			result.cue = "连爆" if lit else "点火"
+			result.ignore_guard = lit
+			if lit: result.power += 14
+		"沸腹汽柱":
+			var heat: int = user.get("heat", 0)
+			result.cue = "放汽%d/2" % heat
+			result.power += heat * 9
+			result.ignore_guard = heat == 2
+		"蜕翼龙焰":
+			result.cue = "披蜕" if user.casts == 0 else "龙翼"
+			if user.casts == 0:
+				result.shield = true
+			else:
 				result.physical = false
-				result.power += 20
-		"熔钟锤":
-			result.pierce = true
-		"回潮曲":
-			result.drain = 0.4
-		"踏沫跃":
-			if turn == 1: result.power += 12
-			else: result.shield = true
-		"深沟重拍":
-			if turn%2 == 0: result.power += 24
-		"沉锋潜袭":
-			if low: result.power += 32
-		"月涌鞭":
-			result.drain = 0.7 if hurt else 0.25
-		"绽棘轮":
-			result.power += mini(turn-1,4)*8
-		"春邮":
-			result.heal = 10 if user.casts == 0 else 18
-		"封港根网":
-			if user.casts==0: result.shield = true
-			else: result.power += 18
-		"伏路刺果":
-			if target.hp == target.max_hp: result.power += 22
-		"香雾拥眠":
-			result.shield = true
-			result.heal = 6
-		"飞针雷":
-			if turn%3==0: result.power *= 2
-		"电蹄快步":
-			result.power += maxi(0,user.speed-target.speed)*4
-		"霆云踏":
-			if hurt:
-				result.power += 16
-				result.shield = true
-		"合极闪":
-			result.physical = turn%2 == 1
-			if not result.physical: result.power += 14
-		"磁舌弹":
-			result.pierce = true
-			if turn==1: result.power += 6
-		"弦上霜":
-			result.power += 20 if user.casts==0 else 6
-		"冰卵回生":
-			if hurt and not user.hatched:
-				result.heal = 36
-				result.hatch = true
-		"守门霜壁":
-			result.shield = true
-			if target.hp>user.hp: result.heal = 12
-		"永夜封晶":
-			result.pierce = true
-			if turn%2 == 0: result.power += 8
-		"雪崩滚撞":
-			result.power += mini(turn*turn,36)
-		"折风翼":
-			if turn%2==1: result.shield = true
-			else: result.power += 16
-		"顺风帆":
-			result.heal = user.speed
-		"再合裂羽":
-			result.physical = turn>=3
-			if turn>=3: result.power += 26
-		"折返岚":
-			if user.hp*2<user.max_hp:
-				result.power += 12
-				result.heal = 16
-		"掠岸巡飞":
-			if turn==1:
-				result.power += 18
-				result.heal = 5
-		"页岩翻浪":
-			if user.casts>0:
-				result.pierce = true
 				result.power += 10
-		"坠峰冲":
-			result.shield = true
-			if missing==0: result.power += 10
-		"轮甲还击":
-			result.power += mini(26,floori(missing/4.0))
-		"循震伏击":
-			result.power += floori((target.max_hp-target.hp)/3.0)
-		"列阵沙垒":
-			result.power += mini(4,user.casts)*10
-			result.heal = mini(4,user.casts)*5
-		"虹线贯穿":
-			result.physical = false
-			result.pierce = true
-		"守日轮":
-			if turn==1:
-				result.shield = true
-				result.heal = 10
-			else: result.power += 10
-		"繁星愈":
-			result.heal = 24 if hurt else 14
-		"越隙星爪":
-			if user.casts==0:
-				result.pierce = true
-				result.power += 10
-		"九霄鸣响":
-			result.power += mini(3,floori(turn/2.0))*15
-		"剪影袭":
-			if turn in [1,3]: result.power += 20
-		"夜帷坠":
-			if target.hp<user.hp: result.power += 18
-		"引灯锁":
-			result.pierce = true
-			result.drain = 0.15
-		"月蚀围羽":
-			if hurt: result.heal = 22
-			else: result.shield = true
-		"汲红潮":
-			result.drain = 0.55
-			if low: result.power += 12
-		"终拍":
-			if turn%4==0: result.power *= 3
-		"偏心轨":
-			if user.casts%2==0: result.shield = true
+		"砧牙淬锋":
+			result.cue = "淬火"
+		"潮弦珠泡":
+			result.cue = "珠泡"
+		"弹尾越浪":
+			result.evade = user.casts == 0
+			result.cue = "越浪" if result.evade else "弹尾"
+			if not result.evade: result.power += 11
+		"双腕礁鼓":
+			result.extra = floori(user.get("previous_hit", 0) / 2.0) if last == 3 else 0
+			result.cue = "回响+%d" % result.extra if last == 3 else "起拍"
+		"沉锚反钩":
+			var hooked: bool = target.hp * 2 <= target.max_hp
+			result.cue = "收钩" if hooked else "沉锚"
+			if hooked: result.fixed = target.hp
+		"莲蓬育苗":
+			result.cue = "栽苗×2"
+		"支根合笼":
+			result.cue = "合笼" if user.casts == 0 else "破架"
+			if user.casts == 0: result.seal = "roots"
 			else: result.pierce = true
-		"逆漏刻":
-			if missing>0 and not user.hatched:
-				result.heal = ceili(missing*0.5)
-				result.hatch = true
-		"寻隙穿针":
-			result.power += 30 if target.guard else 8
-			result.pierce = target.guard
-		"丰藏压阵":
-			result.power += (turn-1)*7
+		"苍耳伏刺":
+			result.extra = 18 if user.get("prick", false) else 0
+			result.cue = "爆刺+18" if result.extra else "布刺"
+		"合欢垂梦":
+			result.cue = "花粉"
+			result.heal = 8
+			result.drowsy = true
+		"三旋针雷":
+			result.hits = 3 if turn % 3 == 0 else 1
+			result.cue = "针雷×%d" % result.hits
+		"疾蹬放电":
+			result.extra = 4 * maxi(0, user.speed - target.speed) if last == 0 else 0
+			if not user.has("trial_moves"): result.extra = mini(24, result.extra)
+			result.cue = "蹬跃+%d" % result.extra if last == 0 else "起跑"
+		"雷闩开合":
+			var close := last in [-1, 0]
+			result.cue = "合螯" if close else "远炮"
+			result.physical = close
+			result.shield = close
+			result.ignore_guard = not close
+		"磁舌回卷":
+			result.cue = "夺盾" if target.guard else "拉近"
+			result.ignore_guard = target.guard
+			result.shield = target.guard
+		"环瞳冰矢":
+			result.cue = "定射" if last == 2 else "弦射"
+			if last == 2: result.fixed = 55
+		"雪莲破卵":
+			var hatched: bool = user.get("hatched", false)
+			result.hatch = not hatched and user.hp * 2 <= user.max_hp
+			result.cue = "破卵" if result.hatch else ("新绒" if hatched else "藏温")
+			if result.hatch:
+				result.heal = 48
+				result.shield = true
+		"合角雪门":
+			result.cue = "雪门×2"
+			result.ward = 16
+			result.layers = 2
+		"六棱霜茧":
+			result.cue = "缠冰×2"
+		"卷绒雪球":
+			var rolls: int = user.get("rolls", 0)
+			result.cue = "雪球%d/3" % rolls
+			result.power += rolls * rolls * 3
+		"折竹扇刃":
+			result.half_armor = last in [-1, 2]
+			result.shield = not result.half_armor
+			result.cue = "叶刃" if result.half_armor else "扇障"
+		"蒲绒托风":
+			result.cue = "撑伞" if turn == 1 else "托风"
+			result.heal = user.speed
+			result.shield = turn == 1
+		"榫羽合锋":
+			var joined: bool = user.get("pieces", 0) == 3
+			result.cue = "合锋" if joined else "散羽"
+			result.physical = joined
+			result.ignore_guard = joined
+			if joined: result.power += 16
+		"回岚归影":
+			result.cue = "归影" if user.has("anchor") else "留影"
+			if user.has("anchor"): result.heal = user.anchor - user.hp
+		"测风掠袭":
+			result.shield = target.get("bar", 0) <= 50
+			result.extra = 0 if result.shield else 14
+			result.cue = "悬停" if result.shield else "俯冲+14"
+		"梭鳞石浪":
+			result.rock = mini(3, user.get("rock", 0) + 1)
+			result.cue = "岩层%d/3" % result.rock
+		"山壳坠锤":
+			result.cue = "岩檐"
+			result.use_defense = true
+			result.shield = true
+		"棘轮弹甲":
+			result.extra = floori(user.get("last_hit", 0) / 2.0)
+			result.cue = "棘片+%d" % result.extra
+		"音叉伏砂":
+			result.cue = "追迹%dEP" % ep
+			result.power += (5 - ep) * 5
+			result.ignore_guard = ep <= 2
+		"沙模列阵":
+			result.squads = mini(3, user.get("squads", 0) + 1)
+			result.cue = "沙蚁%d/3" % result.squads
+		"棱喙聚光":
+			result.pierce = target.hp < target.max_hp
+			result.cue = "聚光" if result.pierce else "分虹×3"
+			if not result.pierce:
+				result.power = 12
+				result.hits = 3
+		"日盘蓄照":
+			result.extra = user.get("sunlight", 0)
+			result.shield = result.extra == 0
+			result.cue = "撑盘" if result.shield else "放光+%d" % result.extra
+		"星花滴露":
+			result.cue = "星露×3"
+			result.heal = 10
+		"罗盘隙跃":
+			result.cue = "开门"
+		"三铃洄歌":
+			match user.casts % 3:
+				0:
+					result.cue = "一铃护身"
+					result.shield = true
+				1:
+					result.cue = "二铃疗愈"
+					result.heal = 20
+				2:
+					result.cue = "三铃齐鸣"
+					result.power += 24
+		"月剪扑影":
+			result.extra = user.get("shadow", 0)
+			result.cue = "剪影+%d" % result.extra
+		"假眼垂幕":
+			result.cue = "夜幕"
+			result.seal = "night"
+		"幽灯收链":
+			result.cue = "收链%dEP" % ep
+			result.heal = ep * 6
+			result.shield = ep >= 3
+		"槌冠四拍":
+			var beat := (turn - 1) % 4 + 1
+			result.cue = "啄击%d/4" % beat
+			result.ignore_guard = beat == 4
+			if beat == 4: result.power *= 3
+		"环珠离心":
+			result.shield = user.hp >= target.hp
+			result.ignore_guard = not result.shield
+			result.cue = "胸前格挡" if result.shield else "侧甩吸取"
+		"逆砂回流":
+			result.heal = user.get("last_hit", 0)
+			result.cue = "回砂"
+		"针吻穿隙":
+			result.cue = "穿隙" if target.guard else "探缝"
+			if target.guard: result.fixed = roundi(target.max_hp * 0.45)
+			else: result.half_armor = true
+		"满颊穗压":
+			var grain: int = user.get("grain", 0)
+			result.cue = "麦粒%d/3" % grain
+			result.power += grain * 8
+			result.heal = grain * 6
+		"灯果双拳":
+			var light: bool = user.casts % 2 == 0
+			result.cue = "轻拳" if light else "重拳"
+			result.shield = light
+			if not light: result.power *= 2
+		"枫喙钩斩":
+			var leaves := mini(5, turn)
+			result.cue = "红羽%d/5" % leaves
+			result.power += leaves * 4
+			result.pierce = leaves == 5
+		"蹼掌惊雷":
+			var charged: bool = user.get("charged", false)
+			result.cue = "放雷" if charged else "拍水"
+			if charged: result.power += 24
+		"钟链幽牢":
+			result.cue = "锁敌"
+			result.bind = true
+		"绯花回锋":
+			result.pierce = true
+			result.heal = ceili(missing * 0.5)
+			result.cue = "回复%d" % result.heal if user.has("trial_moves") else "回锋"
 	return result
+
+
+## 专属招式给其他三个槽位留下的效果。只修改本次预览的副本。
+static func follow_up(user: Dictionary, index: int, skill: Dictionary) -> Dictionary:
+	var result := skill.duplicate()
+	match user.id:
+		"ex05":
+			if index == 0 and user.get("forged", false):
+				result.merge({"cue":"淬火", "element":"火", "power":32, "pierce":true}, true)
+		"ex12":
+			if index == 2 and user.get("buds", 0) > 0:
+				result.cue = "浇灌"
+				result.heal = 16
+		"ex20":
+			if index == 0 and user.get("pulled", false):
+				result.cue = "拉近+14"
+				result.extra = 14
+		"ex24":
+			if index in [0, 1] and user.get("ice", 0) > 0:
+				result.cue = "碎冰+12"
+				result.extra = 12
+		"ex35":
+			if index == 0 and user.get("squads", 0) > 0:
+				result.extra = user.squads * 9
+				result.cue = "沙蚁+%d" % result.extra
+		"ex38":
+			if user.get("dew", 0) > 0:
+				result.cue = "滴露"
+				result.heal = 10
+		"ex39":
+			if index == 1 and user.get("gate", false):
+				result.merge({"cue":"穿门", "cost":0, "pierce":true}, true)
+	return result
+
+
+## 回复与护泡按实际扣血量、缺损生命计算，避免溢出量出现在预估里。
+static func finish_preview(user: Dictionary, move: Dictionary, skill: Dictionary) -> void:
+	if not skill.has("cue"): return
+	var missing: int = user.max_hp - user.hp
+	if user.id == "ex06":
+		var pearl := roundi(move.damage * 0.5)
+		skill.heal = pearl
+		skill.ward = maxi(0, pearl - missing)
+		skill.cue = "护泡%d" % skill.ward
+	elif user.id == "ex47" and not skill.shield:
+		skill.heal = roundi(move.damage / 3.0)
+	skill.heal = clampi(skill.get("heal", 0), 0, missing)
+	var damage_text := "防御" if skill.kind == "guard" else "预计伤害%d" % move.damage
+	if skill.get("hits", 1) > 1: damage_text = "合计伤害%d" % move.damage
+	move.description = "%s · %s" % [skill.cue, damage_text]
+	if skill.heal > 0: move.description += " 回%d" % skill.heal
+
+
+static func incoming(user: Dictionary, amount: int) -> int:
+	if user.get("evade", false): return 0
+	if user.get("drowsy", false): return maxi(1, roundi(amount * 0.25))
+	return maxi(0, amount - user.get("ward", 0) - 5 * user.get("rock", 0))
+
+
+## 格挡、回溯和反击只在攻击真正命中时更新。敌方防御不消耗这些状态。
+static func after_hit(user: Dictionary, event: Dictionary) -> void:
+	match user.id:
+		"ex01", "ex06", "ex23":
+			if user.get("layers", 0) > 0:
+				user.layers -= 1
+				if user.layers == 0: user.ward = 0
+				event.text += "  护层余%d" % user.layers
+		"ex07":
+			if user.erase("evade"): event.text = "%s跃过%s，未受伤害。" % [user.name, event.name]
+		"ex14":
+			if user.erase("trap"):
+				user.prick = true
+				event.text += "  苍耳挂刺"
+		"ex15":
+			if user.erase("drowsy"): event.text += "  花粉减伤"
+		"ex31":
+			if user.get("rock", 0) > 0: event.text += "  岩层减伤"
+		"ex33", "ex48":
+			user.last_hit = event.damage
+		"ex37":
+			if user.erase("disk"):
+				user.sunlight = event.damage
+				event.text += "  花盘储光%d" % event.damage
+
+
+static func _settle_wave2(user: Dictionary, index: int, event: Dictionary, bonus: Dictionary) -> void:
+	var cast := index == 3
+	user.last = index
+	if cast: user.casts += 1
+	if bonus.has("cue") and user.has("trial_moves"):
+		var outcome := "防御" if event.kind == "guard" else "造成%d点伤害" % event.damage
+		if event.ko: outcome += "，击倒对手"
+		event.text = "%s · %s，%s。" % [event.name, bonus.cue, outcome]
+	if bonus.get("shield", false):
+		user.guard = true
+		event.text += "  获得防御"
+	if bonus.get("heal", 0) > 0:
+		user.hp += bonus.heal
+		event.text += "  回复%d HP" % bonus.heal
+	if bonus.has("ward"):
+		user.ward = bonus.ward
+		user.layers = bonus.get("layers", 1) if user.ward > 0 else 0
+		if user.id == "ex01": event.text += "  护果减伤10"
+	match user.id:
+		"ex02":
+			user.last_fire = event.kind == "attack" and event.element == "火"
+		"ex03":
+			user.heat = 0 if cast else mini(2, user.get("heat", 0) + 1)
+			if not cast: event.text += "  气压%d/2" % user.heat
+		"ex05":
+			if cast: user.forged = true
+			elif index == 0: user.erase("forged")
+		"ex07":
+			if bonus.get("evade", false): user.evade = true
+		"ex08":
+			user.previous_hit = event.damage
+		"ex12":
+			if cast: user.buds = 2
+			elif index == 2 and user.get("buds", 0) > 0: user.buds -= 1
+		"ex14":
+			if cast:
+				user.prick = false
+				user.trap = true
+		"ex15":
+			if cast: user.drowsy = true
+		"ex20":
+			if cast and not bonus.shield: user.pulled = true
+			elif index == 0: user.erase("pulled")
+		"ex22":
+			if bonus.get("hatch", false): user.hatched = true
+		"ex24":
+			if cast: user.ice = 2
+			elif index in [0, 1] and user.get("ice", 0) > 0: user.ice -= 1
+		"ex25":
+			var previous: int = user.get("rolls", 0)
+			user.rolls = 0 if index == 2 else mini(3, previous + 1)
+			if index == 2: event.text += "  雪球清零"
+			elif user.rolls != previous: event.text += "  滚至%d/3" % user.rolls
+		"ex28":
+			if index in [0, 1]:
+				user.pieces = user.get("pieces", 0) | (1 << index)
+				event.text += "  瓷翼合锋" if user.pieces == 3 else "  拾得瓷羽"
+		"ex29":
+			if cast and not user.erase("anchor"): user.anchor = user.hp
+		"ex31":
+			if cast: user.rock = bonus.rock
+		"ex33", "ex48":
+			if cast: user.erase("last_hit")
+		"ex35":
+			if cast: user.squads = bonus.squads
+			elif index == 0 and user.get("squads", 0) > 0: user.squads -= 1
+		"ex37":
+			if cast:
+				if bonus.shield: user.disk = true
+				else: user.erase("sunlight")
+		"ex38":
+			user.dew = 2 if cast else maxi(0, user.get("dew", 0) - 1)
+		"ex39":
+			if cast: user.gate = true
+			elif index == 1: user.erase("gate")
+		"ex41":
+			if index in [0, 1]: user.shadow = event.damage
+			elif cast: user.erase("shadow")
+		"ex50":
+			user.grain = 0 if cast else mini(3, user.get("grain", 0) + 1)
+			if not cast: event.text += "  麦粒%d/3" % user.grain
 
 
 static func after_action(user: Dictionary, index: int, event: Dictionary, bonus: Dictionary) -> void:
 	user.actions += 1
+	if user.id in WAVE2:
+		_settle_wave2(user, index, event, bonus)
+		return
+	if user.motif == "蹼掌惊雷":
+		if index == 2:
+			user.charged = true
+			event.text += "  鼓囊蓄雷"
+		elif index == 3:
+			user.charged = false
 	if index != 3: return
 	user.casts += 1
+	if user.has("trial_moves") and bonus.has("cue") and not bonus.has("heal") and not event.ko:
+		event.text = "%s · %s，造成 %d 点伤害。" % [event.name, bonus.cue, event.damage]
 	if bonus.get("hatch",false): user.hatched = true
 	if bonus.get("shield",false):
 		user.guard = true

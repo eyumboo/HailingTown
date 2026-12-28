@@ -65,7 +65,9 @@ func _play() -> void:
 		var zoom: Vector2 = ex.camera.zoom
 		await _snap("town")
 		if i == 0: _key(KEY_B)
-		else: _click(ui.MATCH_KEY.get_center())
+		else:
+			_click(ui.MENU_KEY.get_center())
+			_click(ui.MATCH_KEY.get_center())
 		view = ui.duel
 		if view == null:
 			push_error("failed to enter duel")

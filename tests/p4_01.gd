@@ -21,6 +21,13 @@ class Field:
 		figures.append({"rect":rect, "mirror":mirror})
 		super._figure(tex,rect,tint,mirror)
 
+	func _paint_parts(art: String, pose: Transform2D, action: String, t: float, tint: Color) -> void:
+		# 展厅 18 号改用分层图。用实渲染待机轮廓外包框检查面板遮挡。
+		# 分层原点朝右，正 x 对应旧展厅中朝左原图的镜像。
+		var bounds := pose * Rect2(-151,-260,302,264)
+		figures.append({"rect":bounds, "mirror":pose.x.x>0, "art":art})
+		super._paint_parts(art,pose,action,t,tint)
+
 
 var field: Field
 
@@ -141,11 +148,15 @@ func _run() -> void:
 			field.runner.start_trial(sample)
 			field.state = field.runner.snapshot()
 			await _paint()
+			assert(field.figures.size()==2)
+			if sample.id=="ex18": assert(field.figures[0].get("art")=="ex18")
 			assert(field.state.trial and field.figures[0].mirror and not field.figures[1].mirror)
 			assert(not PANEL.intersects(field.figures[0].rect))
 			_strike(sample.element,sample.trial_moves[3].name,0,0)
-			field.runner.progress = 0.27
-			await _paint()
+			field.runner.event.trial_number = i+1
+			for p: float in [0.12,0.27,0.39,0.42,0.55,0.73]:
+				field.runner.progress = p
+				await _paint()
 			_strike("木","飞叶斩",1,0)
 			field.runner.progress = 0.46
 			await _paint()

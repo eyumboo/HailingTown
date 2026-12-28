@@ -1,0 +1,412 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>海铃镇 · 精灵图册 02 · 45 只续稿</title>
+<style>
+:root{--ink:#123a3c;--sea:#205b59;--paper:#fff7e6;--fog:#f0f2eb;--border:#ccd6ca;--sun:#f8ce83;color-scheme:light}
+*{box-sizing:border-box}
+body{margin:0;background:var(--fog);color:var(--ink);font:16px/1.6 "Microsoft YaHei UI","PingFang SC",sans-serif}
+h1,h2,p,figure{margin:0}
+a{color:inherit;text-underline-offset:4px;text-decoration-thickness:1px}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;background:#fffdf7;border:1px solid var(--border);border-radius:7px}
+button:hover{border-color:var(--sea)}
+a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid #da8627;outline-offset:3px}
+[hidden]{display:none!important}
+.wrap{width:min(94%,1560px);margin-inline:auto}
+header{background:var(--ink);color:#fff8e6}
+.mast,.brand,.refs,.lead,.search,.filter,.identity,.line,.title,.bottom,.move,.source,.topline,footer{display:flex;align-items:center;gap:12px}
+.mast,.lead,.line,.title,.bottom,.topline,footer{justify-content:space-between}
+.mast{min-height:62px}
+.brand{font-size:17px;font-weight:700;letter-spacing:.12em}
+.star{width:24px;height:24px;color:var(--sun)}
+.volume{color:var(--sun);font-size:12px;letter-spacing:.12em;padding-left:14px;border-left:1px solid #547674}
+.refs{font-size:13px;gap:24px}
+.refs a{text-decoration:none}
+.refs a:hover{text-decoration:underline}
+.lead{margin:22px auto 12px;gap:16px}
+h1,h2{font-family:"STZhongsong","Songti SC","SimSun",serif;letter-spacing:.055em;line-height:1.35}
+h1{font-size:30px;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.sub{font:normal 13px/1.5 "Microsoft YaHei UI",sans-serif;letter-spacing:.05em;color:#81551b;padding:3px 10px;background:#fae9c8;border:1px solid #ead5ad;border-radius:5px}
+.lead p{font-size:13px;color:#55706a;margin-top:5px}
+.search{min-width:270px;max-width:340px;width:28%;position:relative}
+.search input{background:#fffcf5;border:1px solid var(--border);border-radius:9px;padding:10px 12px 10px 39px;width:100%;font-size:14px}
+.search svg{position:absolute;left:13px;width:17px;pointer-events:none;color:#527269}
+.filter{flex-wrap:wrap;gap:7px;padding:7px 0 16px}
+.filter button{font-size:14px;min-width:55px;display:flex;gap:7px;align-items:center;justify-content:center;padding:5px 13px}
+.filter button[aria-pressed=true]{color:#fffef0;background:var(--ink);border-color:var(--ink)}
+.dot{width:9px;height:9px;display:inline-block;background:var(--accent);border-radius:2px;box-shadow:inset 0 0 0 1px #00000010}
+.filter button[aria-pressed=true] .dot{background:#ffe8ad}
+#total{font-size:13px;color:#42615c;margin-left:auto;font-variant-numeric:tabular-nums}
+.grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:17px}
+.entry{min-width:0;display:block;background:#fffdf8;border:1px solid #d2d7c9;border-radius:12px;overflow:hidden;text-decoration:none;box-shadow:0 2px 0 #203d3610;transition:box-shadow .16s,border-color .16s}
+.entry:hover{border-color:var(--accent);box-shadow:0 3px 14px #1b3e391f}
+.portrait{position:relative;display:block;overflow:hidden;isolation:isolate;width:100%;aspect-ratio:1;background:var(--paper)}
+.portrait img{display:block;position:absolute;max-width:none;height:auto;pointer-events:none}
+.copy{padding:13px 15px 15px;display:block;border-top:1px solid #ece3d3}
+.identity{gap:8px}
+.number{font:600 14px/1.5 ui-monospace,Consolas,monospace;letter-spacing:.02em;color:var(--accent);border:1px solid currentColor;border-radius:4px;padding:0 5px}
+.label{font-size:18px;letter-spacing:.025em;line-height:1.4}
+.type{display:inline-flex;gap:6px;align-items:center;font-size:13px;font-weight:600;color:var(--accent)}
+.summary{display:block;margin-top:6px;color:#566963;font-size:13px}
+#empty{text-align:center;padding:60px 0;color:#4b6764}
+#reset{padding:7px 16px;margin:12px auto}
+footer{margin:28px auto;padding:18px 0 32px;border-top:1px solid var(--border);font-size:13px;color:#4c6761}
+dialog{padding:0;border:1px solid #b9c8ba;border-radius:16px;width:min(1090px,94vw);max-width:none;max-height:94vh;max-height:94dvh;background:#fffcf5;color:var(--ink);box-shadow:0 25px 85px #001d2559;overscroll-behavior:contain}
+dialog::backdrop{background:rgb(9 34 37 / .79)}
+body:has(dialog[open]){overflow:hidden}
+.detail{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(335px,1fr)}
+.stage{display:flex;align-items:center;background:var(--paper);justify-content:center}
+.stage .portrait{max-width:90vh;max-width:max(410px,90dvh)}
+.detail aside{display:flex;flex-direction:column;gap:18px;padding:clamp(24px,3vw,40px);border-left:1px solid #ece3d3}
+.topline{font-size:13px;color:#55706a;margin-bottom:auto}
+#close{font-size:22px;padding:0;line-height:32px;width:34px;height:34px}
+#head{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+h2{font-size:clamp(28px,3vw,39px)}
+#blend{color:var(--accent);font-size:16px;font-weight:bold;margin-top:8px}
+#desc{font-size:17px;line-height:1.9;letter-spacing:.02em}
+.meta{font-size:14px;border-top:1px solid #e0ded1;padding-top:13px;display:grid;gap:8px}
+.source{gap:14px}
+.source span{color:#5a6f68;white-space:nowrap}
+.source a{color:#225f60}
+.bottom{margin-top:auto;gap:8px;font-size:14px}
+.bottom button{padding:8px 14px;white-space:nowrap}
+#next{background:var(--ink);color:white;border:1px solid var(--ink)}
+.bottom button:disabled{opacity:.5;cursor:default}
+#pos{font-variant-numeric:tabular-nums;font-size:13px;color:#526f68}
+@media(min-width:1540px){.grid{gap:21px}}
+@media(max-width:1160px){.grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}.copy{padding:12px}.label{font-size:17px}}
+@media(max-width:950px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}.filter button{min-width:44px;padding:5px 10px}.lead p{max-width:460px}.mast{gap:14px}.refs{gap:14px}.detail aside{padding:21px;gap:15px}}
+@media(max-width:745px){
+ .detail{display:block}.stage .portrait{max-width:min(80vw,50svh)}.detail aside{position:relative;border-left:none;border-top:1px solid #ece3d3;gap:13px;padding:19px}
+ #close{position:fixed;right:calc(3% + 12px);top:calc(3% + 10px);z-index:2;background:#fffcf5}
+ .topline{margin:0}.source{font-size:13px}#desc{font-size:15px;line-height:1.7}.bottom{margin-top:3px}
+ .mast{padding:12px 0;flex-wrap:wrap}.brand{font-size:15px}.volume{font-size:11px}.refs{font-size:12px}
+ .lead{flex-wrap:wrap;gap:9px;margin-top:16px}.lead p{max-width:none}.search{width:100%;max-width:100%;min-width:0}
+ .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+ .filter{gap:6px}.filter button{min-width:0;padding:5px 10px;gap:4px}
+ .copy{padding:10px 9px 11px}.label{font-size:16px}.summary{font-size:12px}.line,.identity{gap:6px}
+ .number{font-size:12px;padding-inline:3px}.type{font-size:12px}.dot{width:7px;height:7px}
+ .copy .type .dot{display:none}footer{display:block}footer a{display:inline-block;margin-top:8px}
+ h1{font-size:26px;gap:10px}
+}
+@media(max-width:385px){.label{font-size:14px}.copy .type{font-size:11px}.summary{font-size:11px}.identity{gap:4px}.line{gap:3px}}
+@media(max-height:570px) and (min-width:746px){.detail aside{gap:11px;padding:18px}#desc{font-size:15px}.meta{gap:2px}.bottom button{padding-block:5px}}
+@media(prefers-reduced-motion:reduce){.entry{transition:none}}
+</style>
+</head>
+<body id="top">
+<header><div class="mast wrap">
+ <div class="brand"><svg aria-hidden="true" class="star" viewBox="0 0 32 32" fill="currentColor"><path d="M14 0h4v8h3v3h3v3h8v4h-8v3h-3v3h-3v8h-4v-8h-3v-3H8v-3H0v-4h8v-3h3V8h3z"/><path fill="#12383c" d="M13 13h6v6h-6z"/></svg>海铃镇 · 精灵图册<span class="volume">续稿 02</span></div>
+ <div class="refs"><a target="_blank" rel="noopener" href="../五只精灵设计第二稿/预览.html">首批五只 ↗</a><a target="_blank" rel="noopener" href="提示词与说明.md">设计记录与提示词 ↗</a></div>
+</div></header>
+<main class="wrap">
+ <div class="lead">
+  <div><h1>四十五只新精灵 <span class="sub">静态稿已认可 · 待游戏内验收</span></h1>
+  <p>沿用 0.1.7 验收厅编号，首批 10、11、18、44、45 另册展示。点图查看原稿与设计说明。</p></div>
+  <label class="search"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="10" cy="10" r="7"/><path d="M15 15l7 7"/></svg><input id="q" type="search" placeholder="编号、暂名、英雄或原型" aria-label="搜索编号、暂名、英雄或原型" autocomplete="off"></label>
+ </div>
+ <nav class="filter" aria-label="按属性筛选">
+  <button type="button" data-type="" aria-pressed="true">全部</button>
+  <button type="button" data-type="火" aria-pressed="false" style="--accent:#b4341f"><span class="dot"></span>火</button>
+  <button type="button" data-type="水" aria-pressed="false" style="--accent:#1566a4"><span class="dot"></span>水</button>
+  <button type="button" data-type="木" aria-pressed="false" style="--accent:#37702a"><span class="dot"></span>木</button>
+  <button type="button" data-type="雷" aria-pressed="false" style="--accent:#915700"><span class="dot"></span>雷</button>
+  <button type="button" data-type="冰" aria-pressed="false" style="--accent:#236d8a"><span class="dot"></span>冰</button>
+  <button type="button" data-type="风" aria-pressed="false" style="--accent:#057465"><span class="dot"></span>风</button>
+  <button type="button" data-type="土" aria-pressed="false" style="--accent:#80512d"><span class="dot"></span>土</button>
+  <button type="button" data-type="光" aria-pressed="false" style="--accent:#ac6300"><span class="dot"></span>光</button>
+  <button type="button" data-type="暗" aria-pressed="false" style="--accent:#70428d"><span class="dot"></span>暗</button>
+  <button type="button" data-type="无" aria-pressed="false" style="--accent:#506172"><span class="dot"></span>无</button>
+  <output id="total" aria-live="polite">45 / 45 只</output>
+ </nav>
+ <section class="grid" aria-label="按编号排列的图稿">
+  <a class="entry" href="#ex01" style="--accent:#b4341f" data-number="01" data-type="火" data-theme="安妮" data-aspect="火焰与守护" data-slot="01 · 左" data-desc="它的环尾卷成一圈小火炉，风一吹，尾端的炉口就合拢，护住怀里那枚温热的松果。" aria-label="01 抱烬小熊猫，火，安妮">
+   <span class="portrait"><img src="图板01-01-02-03.png" style="width:278.4615%;left:6.7949%;top:4.1026%;clip-path:polygon(0% 0%,0% 100%,31.9061% 100%,31.9061% 0%)" alt="抱烬小熊猫" width="2172" height="724" draggable="false"></span>
+   <span class="copy"><span class="line"><span class="identity"><span class="number">01</span><b class="label">抱烬小熊猫</b></span><span class="type"><span class="dot"></span>火</span></span><span class="summary">小熊猫 × 暖炉 × 松果</span></span>
+  </a>
+  <a class="entry" href="#ex02" style="--accent:#b4341f" data-number="02" data-type="火" data-theme="布兰德" data-aspect="燃烧与扩散" data-slot="01 · 中" data-desc="背上的石榴鳞一受热就裂开，滚出去的火籽又会把下一片鳞点燃。" aria-label="02 爆籽榴蜥，火，布兰德">
+   <span class="portrait"><img src="图板01-01-02-03.png" style="width:275.6345%;left:-86.1675%;top:3.9975%;clip-path:polygon(31.9061% 0%,31.9061% 100%,66.4825% 100%,66.4825% 0%)" alt="爆籽榴蜥" width="2172" height="724" draggable="false"></span>
+   <span class="copy"><span class="line"><span class="identity"><span class="number">02</span><b class="label">爆籽榴蜥</b></span><span class="type"><span class="dot"></span>火</span></span><span class="summary">火蜥蜴 × 石榴 × 爆竹</span></span>
+  </a>
+  <a class="entry" href="#ex03" style="--accent:#b4341f" data-number="03" data-type="火" data-theme="兰博" data-aspect="过热与机械" data-slot="01 · 右" data-desc="壶腹越鼓，鳍褶扇得越快，直到背上壶嘴喷出一柱打卷的热汽。" aria-label="03 汽鸣鲀，火，兰博">
+   <span class="portrait"><img src="图板01-01-02-03.png" style="width:279.5367%;left:-183.7838%;top:6.242%;clip-path:polygon(66.4825% 0%,66.4825% 100%,100% 100%,100% 0%)" alt="汽鸣鲀" width="2172" height="724" draggable="false"></span>
+   <span class="copy"><span class="line"><span class="identity"><span class="number">03</span><b class="label">汽鸣鲀</b></span><span class="type"><span class="dot"></span>火</span></span><span class="summary">河豚 × 铜水壶 × 风箱</span></span>
+  </a>
+  <a class="entry" href="#ex04" style="--accent:#b4341f" data-number="04" data-type="火" data-theme="希瓦娜" data-aspect="蜕变与龙焰" data-slot="02 · 左" data-desc="幼体从焦黑的蝉蜕里钻出，折在背里的两对薄翼一迎风，边缘就燃起龙焰。" aria-label="04 蜕焰龙蝉，火，希瓦娜">
+   <span class="portrait"><img src="图板02-04-05-06.png" style="width:274.9367%;left:5.6329%;top:3.9873%;clip-path:polygon(0% 0%,0% 100%,28.1768% 100%,28.1768% 44.8895%,32.8269% 29.0055%,32.8269% 0%)" alt="蜕焰龙蝉" width="2172" height="724" draggable="false"></span>
+   <span class="copy"><span class="line"><span class="identity"><span class="number">04</span><b class="label">蜕焰龙蝉</b></span><span class="type"><span class="dot"></span>火</span></span><span class="summary">蝉 × 幼龙 × 薄绢</span></span>
+  </a>
+  <a class="entry" href="#ex05" style="--accent:#b4341f" data-number="05" data-type="火" data-theme="奥恩" data-aspect="锻造与淬火" data-slot="02 · 中" data-desc="胸肋像风箱一样鼓动，把鼻息烧得通红，额头的锤骨随即敲在两枚砧形獠牙上。" aria-label="05 砧牙锻豚，火，奥恩">
+   <span class="portrait"><img src="图板02-04-05-06.png" style="width:244.5946%;left:-66.6667%;top:8.0518%;clip-path:polygon(32.8269% 0%,32.8269% 29.0055%,28.1768% 44.8895%,28.1768% 100%,66.7127% 100%,66.7127% 0%)" alt="砧牙锻豚" width="2172" height="724" draggable="false"></span>
+   <span class="copy"><span class="line"><span class="identity"><span class="number">05</span><b class="label">砧牙锻豚</b></span><span class="type"><span class="dot"></span>火</span></span><span class="summary">野猪 × 铁砧 × 锻炉</span></span>
+  </a>
+  <a class="entry" href="#ex06" style="--accent:#1566a4" data-number="06" data-type="水" data-theme="娜美" data-aspect="潮汐与疗愈" data-slot="02 · 右" data-desc="潮水穿过螺壳天生的弦孔，软腕拨动水弦，把疗愈的珍珠泡送出壳口。" aria-label="06 汐弦鹦螺，水，娜美">
+   <span class="portrait"><img src="图板02-04-05-06.png" style="width:273.2075%;left:-178.4277%;top:4.6541%;clip-path:polygon(66.7127% 0%,66.7127% 100%,100% 100%,100% 0%)" alt="汐弦鹦螺" width="2172" height="724" draggable="false"></span>
+   <span class="copy"><span class="line"><span class="identity"><span class="number">06</span><b class="label">汐弦鹦螺</b></span><span class="type"><span class="dot"></span>水</span></span><span class="summary">鹦鹉螺 × 竖琴 × 珍珠</span></span>
+  </a>
+  <a class="entry" href="#ex07" style="--accent:#1566a4" data-number="07" data-type="水" data-theme="菲兹" data-aspect="腾跃与躲闪" data-slot="03 · 左" data-desc="它像水黾一样轻点浪尖，压紧的螺旋尾巴一弹，就能跃过迎面而来的攻击。" aria-label="07 弹潮飞鱼，水，菲兹">
+   <span class="portrait"><img src="图板03-07-08-09.png" style="width:289.2144%;left:1.8642%;top:2.4634%;clip-path:polygon(0% 0%,0% 100%,32.0902% 100%,32.0902% 0%)" alt="弹潮飞鱼" width="2172" height="724" draggable="false"></span>
+   <span class="copy"><span class="line"><span class="identity"><span class="number">07</span><b class="label">弹潮飞鱼</b></span><span class="type"><span class="dot"></span>水</span></span><span class="summary">飞鱼 × 弹簧 × 水黾</span></span>
+  </a>
+  <a class="entry" href="#ex08" style="--accent:#1566a4" data-number="08" data-type="水" data-theme="俄洛伊" data-aspect="触腕与共鸣" data-slot="03 · 中" data-desc="下方几条腕足紧抓礁面，上面两条轮流敲响头顶的鼓膜，第二拍总比第一拍传得远。" aria-label="08 鼓礁蛸，水，俄洛伊">
+   <span class="portrait"><img src="图板03-07-08-09.png" style="width:274.5891%;left:-84.3869%;top:4.1719%;clip-path:polygon(32.0902% 0%,32.0902% 100%,66.989% 100%,66.989% 0%)" alt="鼓礁蛸" width="2172" height="724" draggable="false"></span>
+   <span class="copy"><span class="line"><span class="identity"><span class="number">08</span><b class="label">鼓礁蛸</b></span><span class="type"><span class="dot"></span>水</span></span><span class="summary">章鱼 × 珊瑚礁 × 手鼓</span></span>
+  </a>
+  <a class="entry" href="#ex09" style="--accent:#1566a4" data-number="09" data-type="水" data-theme="派克" data-aspect="深海与收割" data-slot="03 · 右" data-desc="它将身体缩成暗色的绳圈，猎物一露疲态，尾端的反钩便从下方向上挑起。" aria-label="09 钩渊鳗，水，派克">
+   <span class="portrait"><img src="图板03-07-08-09.png" style="width:273.8966%;left:-179.3821%;top:4.6028%;clip-path:polygon(66.989% 0%,66.989% 100%,100% 100%,100% 0%)" alt="钩渊鳗" width="2172" height="724" draggable="false"></span>
+   <span class="copy"><span class="line"><span class="identity"><span class="number">09</span><b class="label">钩渊鳗</b></span><span class="type"><span class="dot"></span>水</span></span><span class="summary">深海鳗 × 倒钩 × 沉锚</span></span>
+  </a>
+  <a class="entry" href="#ex12" style="--accent:#37702a" data-number="12" data-type="木" data-theme="艾翁" data-aspect="林地与照料" data-slot="04 · 左" data-desc="背上的藤篮里住着刚冒芽的幼苗，它每走几步就把莲蓬鼻伸向地面，给新栽的小树浇水。" aria-label="12 苗圃貘，木，艾翁">
+   <span class="portrait"><img src="图板04-12-13-14.png" style="width:281.7121%;left:3.3074%;top:6.2257%;clip-path:polygon(0% 0%,0% 100%,31.3076% 100%,31.3076% 57.3204%,33.1031% 46.9613%,33.1031% 0%)" alt="苗圃貘" width="2172" height="724" draggable="false"></span>
+   <span class="copy"><span class="line"><span class="identity"><span class="number">12</span><b class="label">苗圃貘</b></span><span class="type"><span class="dot"></span>木</span></span><span class="summary">马来貘 × 藤篮 × 莲蓬</span></span>
+  </a>
+  <a class="entry" href="#ex13" style="--accent:#37702a" data-number="13" data-type="木" data-theme="茂凯" data-aspect="扎根与禁锢" data-slot="04 · 中" data-desc="一张开嘴，下颌的支柱根便伸出趾爪，在泥里交错扣成一座笼子。" aria-label="13 根笼鳄，木，茂凯">
+   <span class="portrait"><img src="图板04-12-13-14.png" style="width:233.7998%;left:-69.9677%;top:12.8633%;clip-path:polygon(33.1031% 0%,33.1031% 46.9613%,31.3076% 57.3204%,31.3076% 100%,71.593% 100%,71.593% 50.6906%,69.7974% 37.9834%,67.4954% 21.4088%,67.4954% 0%)" alt="根笼鳄" width="2172" height="724" draggable="false"></span>
+   <span class="copy"><span class="line"><span class="identity"><span class="number">13</span><b class="label">根笼鳄</b></span><span class="type"><span class="dot"></span>木</span></span><span class="summary">鳄鱼 × 红树林 × 捕蝇草</span></span>
+  </a>
+  <a class="entry" href="#ex14" style="--accent:#37702a" data-number="14" data-type="木" data-theme="提莫" data-aspect="侦察与陷阱" data-slot="04 · 右" data-desc="它踮起脚用两只望远镜般的眼睛巡查草路，尾巴一扫，带钩的苍耳便滚到来路上。" aria-label="14 刺果哨獴，木，提莫">
+   <span class="portrait"><img src="图板04-12-13-14.png" style="width:300%;left:-204.0746%;top:0.1381%;clip-path:polygon(67.4954% 0%,67.4954% 21.4088%,69.7974% 37.9834%,71.593% 50.6906%,71.593% 100%,100% 100%,100% 0%)" alt="刺果哨獴" width="2172" height="724" draggable="false"></span>
+   <span class="copy"><span class="line"><span class="identity"><span class="number">14</span><b class="label">刺果哨獴</b></span><span class="type"><span class="dot"></span>木</span></span><span class="summary">狐獴 × 苍耳 × 望远镜</span></span>
+  </a>
+  <a class="entry" href="#ex15" style="--accent:#37702a" data-number="15" data-type="木" data-theme="莉莉娅" data-aspect="花粉与睡意" data-slot="05 · 左" data-desc="它把大尾巴弯成吊床，一打哈欠，合欢花粉便从尾梢轻轻飘落。" aria-label="15 绵梦睡鼠，木，莉莉娅">
+   <span class="portrait"><img src="图板05-15-16-17.png" style="width:278.105%;left:5.3777%;top:4.0973%;clip-path:polygon(0% 0%,0% 100%,32.3665% 100%,32.3665% 0%)" alt="绵梦睡鼠" width="2172" height="724" draggable="false"></span>
+   <span class="copy"><span class="line"><span class="identity"><span class="number">15</span><b class="label">绵梦睡鼠</b></span><span class="type"><span class="dot"></span>木</span></span><span class="summary">睡鼠 × 合欢花 × 吊床</span></span>
+  </a>
+  <a class="entry" href="#ex16" style="--accent:#915700" data-number="16" data-type="雷" data-theme="凯南" data-aspect="风暴与连击" data-slot="05 · 中" data-desc="它每次侧翻都会给三叶尾轮蓄电，到了第三次，电弧就会沿针状羽尖同时弹出。" aria-label="16 三旋雷燕，雷，凯南">
+   <span class="portrait"><img src="图板05-15-16-17.png" style="width:265.8507%;left:-82.4969%;top:8.2007%;clip-path:polygon(32.3665% 0%,32.3665% 100%,67.2652% 100%,67.2652% 0%)" alt="三旋雷燕" width="2172" height="724" draggable="false"></span>
+   <span class="copy"><span class="line"><span class="identity"><span class="number">16</span><b class="label">三旋雷燕</b></span><span class="type"><span class="dot"></span>雷</span></span><span class="summary">雨燕 × 风车 × 松针</span></span>
+  </a>
+  <a class="entry" href="#ex17" style="--accent:#915700" data-number="17" data-type="雷" data-theme="泽丽" data-aspect="蓄电与疾驰" data-slot="05 · 右" data-desc="脚踝的线圈随落地压紧、起跳松开，跳得越快，后脚蹬出的电光就越亮。" aria-label="17 疾电跳鼠，雷，泽丽">
+   <span class="portrait"><img src="图板05-15-16-17.png" style="width:283.9216%;left:-187.5817%;top:3.1373%;clip-path:polygon(67.2652% 0%,67.2652% 100%,100% 100%,100% 0%)" alt="疾电跳鼠" width="2172" height="724" draggable="false"></span>
+   <span class="copy"><span class="line"><span class="identity"><span class="number">17</span><b class="label">疾电跳鼠</b></span><span class="type"><span class="dot"></span>雷</span></span><span class="summary">跳鼠 × 线圈 × 起跑器</span></span>
+  </a>
+  <a class="entry" href="#ex19" style="--accent:#915700" data-number="19" data-type="雷" data-theme="杰斯" data-aspect="切换与远近" data-slot="06 · 左" data-desc="近处它用闭合的大螯砸击，远处便掰开螯尖，让两极间的电光跃向对手。" aria-label="19 雷闩招潮蟹，雷，杰斯">
+   <span class="portrait"><img src="图板06-19-20-21.png" style="width:281.7121%;left:7.0687%;top:3.1777%;clip-path:polygon(0% 0%,0% 100%,28.2228% 100%,28.2228% 56.768%,30.5709% 33.8398%,30.5709% 0%)" alt="雷闩招潮蟹" width="2172" height="724" draggable="false"></span>
+   <span class="copy"><span class="line"><span class="identity"><span class="number">19</span><b class="label">雷闩招潮蟹</b></span><span class="type"><span class="dot"></span>雷</span></span><span class="summary">招潮蟹 × 击锤 × 放电管</span></span>
+  </a>
+  <a class="entry" href="#ex20" style="--accent:#915700" data-number="20" data-type="雷" data-theme="布里茨" data-aspect="牵引与电流" data-slot="06 · 中" data-desc="它把长舌甩出去，舌尖的蹄形磁铁一吸住目标，舌根便像卷尺一样猛收。" aria-label="20 磁吻食蚁兽，雷，布里茨">
+   <span class="portrait"><img src="图板06-19-20-21.png" style="width:245.9796%;left:-71.1778%;top:9.06%;clip-path:polygon(30.5709% 0%,30.5709% 33.8398%,28.2228% 56.768%,28.2228% 100%,68.6464% 100%,68.6464% 61.1878%,63.7201% 41.1602%,63.7201% 0%)" alt="磁吻食蚁兽" width="2172" height="724" draggable="false"></span>
+   <span class="copy"><span class="line"><span class="identity"><span class="number">20</span><b class="label">磁吻食蚁兽</b></span><span class="type"><span class="dot"></span>雷</span></span><span class="summary">食蚁兽 × 蹄形磁铁 × 卷尺</span></span>
+  </a>
+  <a class="entry" href="#ex21" style="--accent:#236d8a" data-number="21" data-type="冰" data-theme="艾希" data-aspect="寒霜与精准" data-slot="06 · 右" data-desc="它用背鳍和尾鳍绷出一张冰弓，金色环眼一锁定目标，嘴边的水柱就凝成一支冰矢。" aria-label="21 霜矢射水鱼，冰，艾希">
+   <span class="portrait"><img src="图板06-19-20-21.png" style="width:261.0577%;left:-164.4231%;top:6.7909%;clip-path:polygon(63.7201% 0%,63.7201% 41.1602%,68.6464% 61.1878%,68.6464% 100%,100% 100%,100% 0%)" alt="霜矢射水鱼" width="2172" height="724" draggable="false"></span>
+   <span class="copy"><span class="line"><span class="identity"><span class="number">21</span><b class="label">霜矢射水鱼</b></span><span class="type"><span class="dot"></span>冰</span></span><span class="summary">射水鱼 × 冰凌 × 弓弦</span></span>
+  </a>
+  <a class="entry" href="#ex22" style="--accent:#236d8a" data-number="22" data-type="冰" data-theme="艾尼维亚" data-aspect="结冰与再生" data-slot="07 · 左" data-desc="它把最后一点体温藏进冰卵，等壳上的雪莲张开，便能顶着新绒毛钻出来。" aria-label="22 冰心雏企鹅，冰，艾尼维亚">
+   <span class="portrait"><img src="图板07-22-23-24.png" style="width:274.5891%;left:7.1429%;top:4.3616%;clip-path:polygon(0% 0%,0% 100%,30.5709% 100%,30.5709% 0%)" alt="冰心雏企鹅" width="2172" height="724" draggable="false"></span>
+   <span class="copy"><span class="line"><span class="identity"><span class="number">22</span><b class="label">冰心雏企鹅</b></span><span class="type"><span class="dot"></span>冰</span></span><span class="summary">帝企鹅幼鸟 × 冰卵 × 雪莲</span></span>
+  </a>
+  <a class="entry" href="#ex23" style="--accent:#236d8a" data-number="23" data-type="冰" data-theme="布隆" data-aspect="盾墙与守护" data-slot="07 · 中" data-desc="它低头时两片宽角向内合拢，沿冰缝咬合成一扇挡在同伴身前的雪门。" aria-label="23 雪扉麝牛，冰，布隆">
+   <span class="portrait"><img src="图板07-22-23-24.png" style="width:237.6368%;left:-68.3807%;top:11.2144%;clip-path:polygon(30.5709% 0%,30.5709% 100%,69.5212% 100%,69.5212% 0%)" alt="雪扉麝牛" width="2172" height="724" draggable="false"></span>
+   <span class="copy"><span class="line"><span class="identity"><span class="number">23</span><b class="label">雪扉麝牛</b></span><span class="type"><span class="dot"></span>冰</span></span><span class="summary">麝牛 × 对开门 × 冰盾</span></span>
+  </a>
+  <a class="entry" href="#ex24" style="--accent:#236d8a" data-number="24" data-type="冰" data-theme="丽桑卓" data-aspect="封冻与禁锢" data-slot="07 · 右" data-desc="它倒悬着用梭形足尖缠绕冰丝，晶片一收紧，就把猎物封进六棱长茧。" aria-label="24 寒梭蛛，冰，丽桑卓">
+   <span class="portrait"><img src="图板07-22-23-24.png" style="width:273.8966%;left:-182.0303%;top:4.3506%;clip-path:polygon(69.5212% 0%,69.5212% 100%,100% 100%,100% 0%)" alt="寒梭蛛" width="2172" height="724" draggable="false"></span>
+   <span class="copy"><span class="line"><span class="identity"><span class="number">24</span><b class="label">寒梭蛛</b></span><span class="type"><span class="dot"></span>冰</span></span><span class="summary">跳蛛 × 冰梭 × 茧</span></span>
+  </a>
+  <a class="entry" href="#ex25" style="--accent:#236d8a" data-number="25" data-type="冰" data-theme="努努和威朗普" data-aspect="滚动与雪球" data-slot="08 · 左" data-desc="它侧身滚进雪堆，柔软的长绒把雪一层层绕在身上，滚成的雪球也越来越重。" aria-label="25 滚绒海豹，冰，努努和威朗普">
+   <span class="portrait"><img src="图板08-25-26-27.png" style="width:282.4447%;left:3.9662%;top:4.3563%;clip-path:polygon(0% 0%,0% 100%,32.965% 100%,32.965% 0%)" alt="滚绒海豹" width="2172" height="724" draggable="false"></span>
+   <span class="copy"><span class="line"><span class="identity"><span class="number">25</span><b class="label">滚绒海豹</b></span><span class="type"><span class="dot"></span>冰</span></span><span class="summary">海豹 × 毛线球 × 雪球</span></span>
+  </a>
+  <a class="entry" href="#ex26" style="--accent:#057465" data-number="26" data-type="风" data-theme="亚索" data-aspect="斩风与格挡" data-slot="08 · 中" data-desc="竹节似的前肢一边收成叶刃劈开气流，另一边展开整排扇叶替自己挡风。" aria-label="26 折锋竹螳，风，亚索">
+   <span class="portrait"><img src="图板08-25-26-27.png" style="width:281.7121%;left:-90.2075%;top:3.4371%;clip-path:polygon(32.965% 0%,32.965% 100%,66.2983% 100%,66.2983% 0%)" alt="折锋竹螳" width="2172" height="724" draggable="false"></span>
+   <span class="copy"><span class="line"><span class="identity"><span class="number">26</span><b class="label">折锋竹螳</b></span><span class="type"><span class="dot"></span>风</span></span><span class="summary">兰花螳螂 × 竹叶 × 折扇</span></span>
+  </a>
+  <a class="entry" href="#ex27" style="--accent:#057465" data-number="27" data-type="风" data-theme="迦娜" data-aspect="顺风与庇护" data-slot="08 · 右" data-desc="它把两翼弯成兜风的伞，蒲公英绒一歪，便知道该往哪边侧身替幼崽挡风。" aria-label="27 托风伞蝠，风，迦娜">
+   <span class="portrait"><img src="图板08-25-26-27.png" style="width:275.6345%;left:-179.3782%;top:4.5051%;clip-path:polygon(66.2983% 0%,66.2983% 100%,100% 100%,100% 0%)" alt="托风伞蝠" width="2172" height="724" draggable="false"></span>
+   <span class="copy"><span class="line"><span class="identity"><span class="number">27</span><b class="label">托风伞蝠</b></span><span class="type"><span class="dot"></span>风</span></span><span class="summary">狐蝠 × 蒲公英 × 降落伞</span></span>
+  </a>
+  <a class="entry" href="#ex28" style="--accent:#057465" data-number="28" data-type="风" data-theme="锐雯" data-aspect="碎片与重组" data-slot="09 · 左" data-desc="风把散开的瓷片一一送回翅缘，榫口一扣，整片翼羽便合成一把宽锋。" aria-label="28 拼羽琴鸟，风，锐雯">
+   <span class="portrait"><img src="图板09-28-29-30.png" style="width:278.819%;left:4.6855%;top:4.1078%;clip-path:polygon(0% 0%,0% 100%,32.3204% 100%,32.3204% 0%)" alt="拼羽琴鸟" width="2172" height="724" draggable="false"></span>
+   <span class="copy"><span class="line"><span class="identity"><span class="number">28</span><b class="label">拼羽琴鸟</b></span><span class="type"><span class="dot"></span>风</span></span><span class="summary">琴鸟 × 碎瓷 × 榫卯</span></span>
+  </a>
+  <a class="entry" href="#ex29" style="--accent:#057465" data-number="29" data-type="风" data-theme="永恩" data-aspect="双影与回返" data-slot="09 · 中" data-desc="它把身子弓成回旋镖掠出去，留在原地的那道浅色风影会把它牵回起点。" aria-label="29 回岚貂，风，永恩">
+   <span class="portrait"><img src="图板09-28-29-30.png" style="width:274.2424%;left:-84.9116%;top:4.798%;clip-path:polygon(32.3204% 0%,32.3204% 100%,66.2063% 100%,66.2063% 0%)" alt="回岚貂" width="2172" height="724" draggable="false"></span>
+   <span class="copy"><span class="line"><span class="identity"><span class="number">29</span><b class="label">回岚貂</b></span><span class="type"><span class="dot"></span>风</span></span><span class="summary">黄喉貂 × 回旋镖 × 风影</span></span>
+  </a>
+  <a class="entry" href="#ex30" style="--accent:#057465" data-number="30" data-type="风" data-theme="奎因" data-aspect="侦察与飞掠" data-slot="09 · 右" data-desc="它悬在逆风里用宽阔的复眼巡视海岸，尾端风向标一转，四片窄翼便同时变向。" aria-label="30 巡羽蜻，风，奎因">
+   <span class="portrait"><img src="图板09-28-29-30.png" style="width:274.2424%;left:-178.4722%;top:6.9444%;clip-path:polygon(66.2063% 0%,66.2063% 100%,100% 100%,100% 0%)" alt="巡羽蜻" width="2172" height="724" draggable="false"></span>
+   <span class="copy"><span class="line"><span class="identity"><span class="number">30</span><b class="label">巡羽蜻</b></span><span class="type"><span class="dot"></span>风</span></span><span class="summary">蜻蜓 × 风向标 × 广角镜</span></span>
+  </a>
+  <a class="entry" href="#ex31" style="--accent:#80512d" data-number="31" data-type="土" data-theme="塔莉垭" data-aspect="织石与滑行" data-slot="10 · 左" data-desc="它贴着石坡摆尾，梭形鳞片一进一退，把身下的页岩织成一道托着它滑行的石浪。" aria-label="31 织岩鲤，土，塔莉垭">
+   <span class="portrait"><img src="图板10-31-32-33.png" style="width:284.2932%;left:4.5157%;top:2.8796%;clip-path:polygon(0% 0%,0% 100%,31.3076% 100%,31.3076% 52.4862%,32.3665% 29.0055%,32.3665% 0%)" alt="织岩鲤" width="2172" height="724" draggable="false"></span>
+   <span class="copy"><span class="line"><span class="identity"><span class="number">31</span><b class="label">织岩鲤</b></span><span class="type"><span class="dot"></span>土</span></span><span class="summary">锦鲤 × 织梭 × 页岩</span></span>
+  </a>
+  <a class="entry" href="#ex32" style="--accent:#80512d" data-number="32" data-type="土" data-theme="墨菲特" data-aspect="山岳与冲击" data-slot="10 · 中" data-desc="两根触角探准距离，它便把山壳往前一倾，让落锤般的岩檐砸下，护住柔软的腹足。" aria-label="32 崩岳蜗，土，墨菲特">
+   <span class="portrait"><img src="图板10-31-32-33.png" style="width:253.4422%;left:-75.9627%;top:7.993%;clip-path:polygon(32.3665% 0%,32.3665% 29.0055%,31.3076% 52.4862%,31.3076% 100%,66.2063% 100%,66.2063% 75.9669%,68.0939% 49.8619%,68.0939% 0%)" alt="崩岳蜗" width="2172" height="724" draggable="false"></span>
+   <span class="copy"><span class="line"><span class="identity"><span class="number">32</span><b class="label">崩岳蜗</b></span><span class="type"><span class="dot"></span>土</span></span><span class="summary">蜗牛 × 山峰 × 落锤</span></span>
+  </a>
+  <a class="entry" href="#ex33" style="--accent:#80512d" data-number="33" data-type="土" data-theme="拉莫斯" data-aspect="滚动与反击" data-slot="10 · 右" data-desc="受击时背甲向内压紧，等它抱成轮子，先前弯下的棘片便朝外弹起。" aria-label="33 棘轮犰狳，土，拉莫斯">
+   <span class="portrait"><img src="图板10-31-32-33.png" style="width:284.2932%;left:-188.089%;top:2.6832%;clip-path:polygon(68.0939% 0%,68.0939% 49.8619%,66.2063% 75.9669%,66.2063% 100%,100% 100%,100% 0%)" alt="棘轮犰狳" width="2172" height="724" draggable="false"></span>
+   <span class="copy"><span class="line"><span class="identity"><span class="number">33</span><b class="label">棘轮犰狳</b></span><span class="type"><span class="dot"></span>土</span></span><span class="summary">犰狳 × 棘轮 × 弹片</span></span>
+  </a>
+  <a class="entry" href="#ex34" style="--accent:#80512d" data-number="34" data-type="土" data-theme="雷克塞" data-aspect="潜地与猎踪" data-slot="11 · 左" data-desc="它把两只音叉状前爪插进沙层，鼻端的触瓣会朝脚步声最强的方向张开。" aria-label="34 听砂星鼹，土，雷克塞">
+   <span class="portrait"><img src="图板11-34-35-36.png" style="width:285.7895%;left:3.6842%;top:2.1053%;clip-path:polygon(0% 0%,0% 100%,30.663% 100%,30.663% 69.7514%,33.1492% 35.9116%,33.1492% 0%)" alt="听砂星鼹" width="2172" height="724" draggable="false"></span>
+   <span class="copy"><span class="line"><span class="identity"><span class="number">34</span><b class="label">听砂星鼹</b></span><span class="type"><span class="dot"></span>土</span></span><span class="summary">星鼻鼹 × 音叉 × 流沙</span></span>
+  </a>
+  <a class="entry" href="#ex35" style="--accent:#80512d" data-number="35" data-type="土" data-theme="阿兹尔" data-aspect="沙阵与统御" data-slot="11 · 中" data-desc="它从塔形腹节的拱门里压出一只只沙蚁，触角向前一指，沙蚁就排成护卫队。" aria-label="35 阵塔蚁后，土，阿兹尔">
+   <span class="portrait"><img src="图板11-34-35-36.png" style="width:269.8137%;left:-81.677%;top:4.7826%;clip-path:polygon(33.1492% 0%,33.1492% 35.9116%,30.663% 69.7514%,30.663% 100%,66.2983% 100%,66.2983% 0%)" alt="阵塔蚁后" width="2172" height="724" draggable="false"></span>
+   <span class="copy"><span class="line"><span class="identity"><span class="number">35</span><b class="label">阵塔蚁后</b></span><span class="type"><span class="dot"></span>土</span></span><span class="summary">白蚁后 × 沙堡 × 陶模</span></span>
+  </a>
+  <a class="entry" href="#ex36" style="--accent:#ac6300" data-number="36" data-type="光" data-theme="拉克丝" data-aspect="折射与光束" data-slot="11 · 右" data-desc="它压低长喙让光穿过颊侧的三棱晶，再把散开的彩光收成一道笔直的光束。" aria-label="36 分虹翠鸟，光，拉克丝">
+   <span class="portrait"><img src="图板11-34-35-36.png" style="width:275.6345%;left:-179.632%;top:5.8376%;clip-path:polygon(66.2983% 0%,66.2983% 100%,100% 100%,100% 0%)" alt="分虹翠鸟" width="2172" height="724" draggable="false"></span>
+   <span class="copy"><span class="line"><span class="identity"><span class="number">36</span><b class="label">分虹翠鸟</b></span><span class="type"><span class="dot"></span>光</span></span><span class="summary">翠鸟 × 三棱镜 × 透镜</span></span>
+  </a>
+  <a class="entry" href="#ex37" style="--accent:#ac6300" data-number="37" data-type="光" data-theme="蕾欧娜" data-aspect="日轮与防御" data-slot="12 · 左" data-desc="它把颈褶撑成迎光的花盘，先替同伴遮住迎面一击，再把积下的阳光从花盘边缘放出。" aria-label="37 日冕鬣蜥，光，蕾欧娜">
+   <span class="portrait"><img src="图板12-37-38-39.png" style="width:278.819%;left:3.7227%;top:4.172%;clip-path:polygon(0% 0%,0% 100%,34.3462% 100%,34.3462% 0%)" alt="日冕鬣蜥" width="2172" height="724" draggable="false"></span>
+   <span class="copy"><span class="line"><span class="identity"><span class="number">37</span><b class="label">日冕鬣蜥</b></span><span class="type"><span class="dot"></span>光</span></span><span class="summary">伞蜥 × 向日葵 × 圆盾</span></span>
+  </a>
+  <a class="entry" href="#ex38" style="--accent:#ac6300" data-number="38" data-type="光" data-theme="索拉卡" data-aspect="星光与疗愈" data-slot="12 · 中" data-desc="头顶的星花在夜里收集星光，它再俯下长吻，把凝成的星露一滴滴送给受伤的同伴。" aria-label="38 星露海龙，光，索拉卡">
+   <span class="portrait"><img src="图板12-37-38-39.png" style="width:274.9367%;left:-88.1646%;top:4.1139%;clip-path:polygon(34.3462% 0%,34.3462% 100%,66.0681% 100%,66.0681% 0%)" alt="星露海龙" width="2172" height="724" draggable="false"></span>
+   <span class="copy"><span class="line"><span class="identity"><span class="number">38</span><b class="label">星露海龙</b></span><span class="type"><span class="dot"></span>光</span></span><span class="summary">叶海龙 × 星形花 × 滴管</span></span>
+  </a>
+  <a class="entry" href="#ex39" style="--accent:#ac6300" data-number="39" data-type="光" data-theme="伊泽瑞尔" data-aspect="探险与跃迁" data-slot="12 · 右" data-desc="它用背上的罗盘找准方向，前足再将一道光缝撑成圆门，一头钻到岩壁的另一侧。" aria-label="39 寻隙罗盘甲，光，伊泽瑞尔">
+   <span class="portrait"><img src="图板12-37-38-39.png" style="width:278.4615%;left:-182.4359%;top:3.5897%;clip-path:polygon(66.0681% 0%,66.0681% 100%,100% 100%,100% 0%)" alt="寻隙罗盘甲" width="2172" height="724" draggable="false"></span>
+   <span class="copy"><span class="line"><span class="identity"><span class="number">39</span><b class="label">寻隙罗盘甲</b></span><span class="type"><span class="dot"></span>光</span></span><span class="summary">虎甲虫 × 罗盘 × 圆拱门</span></span>
+  </a>
+  <a class="entry" href="#ex40" style="--accent:#ac6300" data-number="40" data-type="光" data-theme="巴德" data-aspect="漫游与音符" data-slot="13 · 左" data-desc="它把长途洄游遇到的风存进下颌的三朵花铃，每摆一次尾，就多唤醒一声清响。" aria-label="40 游铃鲸，光，巴德">
+   <span class="portrait"><img src="图板13-40-41-42.png" style="width:287.6821%;left:3.9073%;top:2.053%;clip-path:polygon(0% 0%,0% 100%,32.5967% 100%,32.5967% 0%)" alt="游铃鲸" width="2172" height="724" draggable="false"></span>
+   <span class="copy"><span class="line"><span class="identity"><span class="number">40</span><b class="label">游铃鲸</b></span><span class="type"><span class="dot"></span>光</span></span><span class="summary">座头鲸 × 风铃 × 悬铃花</span></span>
+  </a>
+  <a class="entry" href="#ex41" style="--accent:#70428d" data-number="41" data-type="暗" data-theme="劫" data-aspect="分身与伏击" data-slot="13 · 中" data-desc="它用分叉的薄尾从月光里剪出一道会跑的影子，趁猎物追着影子转身，悄悄从背后扑上去。" aria-label="41 剪影狸，暗，劫">
+   <span class="portrait"><img src="图板13-40-41-42.png" style="width:282.8125%;left:-89.1927%;top:3.0599%;clip-path:polygon(32.5967% 0%,32.5967% 100%,65.7459% 100%,65.7459% 0%)" alt="剪影狸" width="2172" height="724" draggable="false"></span>
+   <span class="copy"><span class="line"><span class="identity"><span class="number">41</span><b class="label">剪影狸</b></span><span class="type"><span class="dot"></span>暗</span></span><span class="summary">花面狸 × 剪纸 × 剪刀</span></span>
+  </a>
+  <a class="entry" href="#ex42" style="--accent:#70428d" data-number="42" data-type="暗" data-theme="魔腾" data-aspect="梦魇与黑暗" data-slot="13 · 右" data-desc="两片大翼低垂时会遮住月光，翅上半睁的假眼盯着猎物，把它拖进一场醒不来的梦。" aria-label="42 夜幕眼蛾，暗，魔腾">
+   <span class="portrait"><img src="图板13-40-41-42.png" style="width:269.145%;left:-174.4114%;top:5.0805%;clip-path:polygon(65.7459% 0%,65.7459% 100%,100% 100%,100% 0%)" alt="夜幕眼蛾" width="2172" height="724" draggable="false"></span>
+   <span class="copy"><span class="line"><span class="identity"><span class="number">42</span><b class="label">夜幕眼蛾</b></span><span class="type"><span class="dot"></span>暗</span></span><span class="summary">枯叶蛾 × 猫头鹰 × 帷幕</span></span>
+  </a>
+  <a class="entry" href="#ex43" style="--accent:#70428d" data-number="43" data-type="暗" data-theme="锤石" data-aspect="引魂与锁链" data-slot="14 · 左" data-desc="发光的饵囊垂在一串中空骨环末端，游近的幽光一碰灯芯，骨环就会逐节缩回。" aria-label="43 引灯笼鱼，暗，锤石">
+   <span class="portrait"><img src="图板14-43-46-47.png" style="width:274.2424%;left:4.2298%;top:4.5455%;clip-path:polygon(0% 0%,0% 100%,33.3794% 100%,33.3794% 0%)" alt="引灯笼鱼" width="2172" height="724" draggable="false"></span>
+   <span class="copy"><span class="line"><span class="identity"><span class="number">43</span><b class="label">引灯笼鱼</b></span><span class="type"><span class="dot"></span>暗</span></span><span class="summary">鮟鱇鱼 × 提灯 × 链扣</span></span>
+  </a>
+  <a class="entry" href="#ex46" style="--accent:#506172" data-number="46" data-type="无" data-theme="烬" data-aspect="四拍与收尾" data-slot="14 · 中" data-desc="前三啄让冠羽像摆针一样越摆越高，第四啄便借着羽尖的坠力，把槌形长喙重重敲下。" aria-label="46 四拍啄木鸟，无，烬">
+   <span class="portrait"><img src="图板14-43-46-47.png" style="width:275.2852%;left:-87.5158%;top:5.1965%;clip-path:polygon(33.3794% 0%,33.3794% 100%,66.5285% 100%,66.5285% 0%)" alt="四拍啄木鸟" width="2172" height="724" draggable="false"></span>
+   <span class="copy"><span class="line"><span class="identity"><span class="number">46</span><b class="label">四拍啄木鸟</b></span><span class="type"><span class="dot"></span>无</span></span><span class="summary">啄木鸟 × 节拍器 × 木槌</span></span>
+  </a>
+  <a class="entry" href="#ex47" style="--accent:#506172" data-number="47" data-type="无" data-theme="奥莉安娜" data-aspect="机械与轨道" data-slot="14 · 右" data-desc="它转动腰间的双层骨环，滚珠绕到胸前就能格挡，滑到身侧则借离心力猛甩出去。" aria-label="47 环轨龙猫，无，奥莉安娜">
+   <span class="portrait"><img src="图板14-43-46-47.png" style="width:275.6345%;left:-179.3782%;top:5.0761%;clip-path:polygon(66.5285% 0%,66.5285% 100%,100% 100%,100% 0%)" alt="环轨龙猫" width="2172" height="724" draggable="false"></span>
+   <span class="copy"><span class="line"><span class="identity"><span class="number">47</span><b class="label">环轨龙猫</b></span><span class="type"><span class="dot"></span>无</span></span><span class="summary">毛丝鼠 × 陀螺仪 × 滚珠</span></span>
+  </a>
+  <a class="entry" href="#ex48" style="--accent:#506172" data-number="48" data-type="无" data-theme="基兰" data-aspect="时间与回溯" data-slot="15 · 左" data-desc="它用卷尾存下从沙漏腹囊落出的金砂，受伤时让砂逆流回上层，把身上的伤口拨回受伤前。" aria-label="48 逆砂海马，无，基兰">
+   <span class="portrait"><img src="图板15-48-49-50.png" style="width:274.5891%;left:6.89%;top:4.2351%;clip-path:polygon(0% 0%,0% 100%,26.9337% 100%,26.9337% 0%)" alt="逆砂海马" width="2172" height="724" draggable="false"></span>
+   <span class="copy"><span class="line"><span class="identity"><span class="number">48</span><b class="label">逆砂海马</b></span><span class="type"><span class="dot"></span>无</span></span><span class="summary">海马 × 沙漏 × 回流管</span></span>
+  </a>
+  <a class="entry" href="#ex49" style="--accent:#506172" data-number="49" data-type="无" data-theme="菲奥娜" data-aspect="破绽与决斗" data-slot="15 · 中" data-desc="它悬在半空寻找甲片的接缝，细长的针喙一穿而过，身后的红尾羽也像丝线般掠过去。" aria-label="49 穿隙蜂鸟，无，菲奥娜">
+   <span class="portrait"><img src="图板15-48-49-50.png" style="width:240.7982%;left:-63.2483%;top:10.255%;clip-path:polygon(26.9337% 0%,26.9337% 100%,66.5746% 100%,66.5746% 0%)" alt="穿隙蜂鸟" width="2172" height="724" draggable="false"></span>
+   <span class="copy"><span class="line"><span class="identity"><span class="number">49</span><b class="label">穿隙蜂鸟</b></span><span class="type"><span class="dot"></span>无</span></span><span class="summary">蜂鸟 × 缝衣针 × 绣线</span></span>
+  </a>
+  <a class="entry" href="#ex50" style="--accent:#506172" data-number="50" data-type="无" data-theme="纳瑟斯" data-aspect="收获与积累" data-slot="15 · 右" data-desc="它每走几步就往颊囊里塞一把麦粒，等两颊鼓成沉甸甸的粮袋，便能借着分量压倒对手。" aria-label="50 满穗仓鼠，无，纳瑟斯">
+   <span class="portrait"><img src="图板15-48-49-50.png" style="width:276.6879%;left:-179.172%;top:4.0127%;clip-path:polygon(66.5746% 0%,66.5746% 100%,100% 100%,100% 0%)" alt="满穗仓鼠" width="2172" height="724" draggable="false"></span>
+   <span class="copy"><span class="line"><span class="identity"><span class="number">50</span><b class="label">满穗仓鼠</b></span><span class="type"><span class="dot"></span>无</span></span><span class="summary">仓鼠 × 麦穗 × 粮袋</span></span>
+  </a>
+ </section>
+ <div id="empty" hidden>没有匹配的精灵。<br><button id="reset">查看全部</button></div>
+</main>
+<footer class="wrap"><span>本地概念稿，名称暂定。看图时用 ← → 翻页，用 Esc 关闭。此页不写入游戏验收标记。</span><a href="#top">回到顶部 ↑</a></footer>
+<dialog id="reader" aria-labelledby="name" aria-describedby="desc">
+ <div class="detail">
+  <a id="big" class="stage" target="_blank" rel="noopener" aria-label="在新标签页打开完整图板"></a>
+  <aside>
+   <div class="topline"><div class="identity"><span class="number" id="num"></span><span class="type" id="kind"></span><span>静态稿已认可</span></div><button autofocus id="close" aria-label="关闭看图">×</button></div>
+   <div><h2 id="name"></h2><p id="blend"></p></div>
+   <p id="desc"></p>
+   <div class="meta">
+    <div class="source"><span>灵感来源</span><b id="hero"></b></div>
+    <div class="source"><span>保留主题</span><b id="idea"></b></div>
+    <div class="source"><span>完整图板</span><a target="_blank" rel="noopener" id="sheet"></a></div>
+   </div>
+   <div class="bottom"><button id="prev">← 上一只</button><span id="pos"></span><button id="next">下一只 →</button></div>
+  </aside>
+ </div>
+</dialog>
+<script>
+"use strict";
+const el = id => document.getElementById(id);
+const all = Array.from(document.querySelectorAll(".entry"));
+const filters = Array.from(document.querySelectorAll(".filter button"));
+const reader = el("reader");
+// 每只保留一个详情视图，连翻时复用已载入的本地图板。
+const portraits = new Map();
+for (const card of all) {
+ const portrait=card.querySelector(".portrait").cloneNode(true);
+ portrait.hidden=true;
+ portraits.set(card,portrait);
+ el("big").append(portrait);
+}
+let activeType = "", visible = all, current = null;
+function filter() {
+ const term = el("q").value.trim().toLowerCase().replace(/\s+/g,"");
+ const id = /^(?:ex|#)?(\d{1,2})$/.exec(term);
+ visible = all.filter(entry => {
+  const d = entry.dataset;
+  const text = [entry.textContent,d.theme,d.aspect,d.desc].join("").replace(/\s+/g,"").toLowerCase();
+  const match = id ? Number(d.number) === Number(id[1]) : text.includes(term);
+  entry.hidden = (activeType !== "" && activeType !== d.type) || !match;
+  return !entry.hidden;
+ });
+ filters.forEach(b => b.setAttribute("aria-pressed",String(activeType===b.dataset.type)));
+ el("total").textContent = visible.length + " / " + all.length + " 只";
+ el("empty").hidden = visible.length > 0;
+}
+function clearAll() { activeType=""; el("q").value=""; filter(); }
+filters.forEach(b=>b.addEventListener("click",()=>{activeType=b.dataset.type;filter();}));
+el("q").addEventListener("input",filter);
+el("reset").addEventListener("click",clearAll);
+function show() {
+ const card=all.find(c=>c.hash===location.hash);
+ if(!card) {if(reader.open)reader.close();return;}
+ if(card.hidden)clearAll();
+ if(current && current!==card)portraits.get(current).hidden=true;
+ current=card;
+ const d=card.dataset, img=card.querySelector("img");
+ const name=card.querySelector(".label").textContent;
+ reader.style.setProperty("--accent",card.style.getPropertyValue("--accent"));
+ el("num").textContent=d.number;
+ el("kind").textContent=d.type==="无" ? "无属性" : d.type+"属性";
+ el("name").textContent=name;
+ el("blend").textContent=card.querySelector(".summary").textContent;
+ el("desc").textContent=d.desc;
+ el("hero").textContent=d.theme;
+ el("idea").textContent=d.aspect;
+ el("sheet").textContent=d.slot+"　查看原图 ↗";
+ el("sheet").href=el("big").href=img.getAttribute("src");
+ portraits.get(card).hidden=false;
+ el("pos").textContent=(visible.indexOf(card)+1)+" / "+visible.length;
+ el("next").disabled=el("prev").disabled=visible.length<2;
+ if(!reader.open)reader.showModal();
+ reader.scrollTop=0;
+}
+function flip(delta) {
+ if(!reader.open || visible.length<2)return;
+ const idx=(visible.indexOf(current)+delta+visible.length)%visible.length;
+ history.replaceState(null,"",visible[idx].hash);
+ show();
+}
+function closeSheet() {
+ if(reader.open)reader.close();
+ if(/^#ex\d+$/i.test(location.hash))history.replaceState(null,"",location.href.split("#")[0]);
+}
+reader.addEventListener("cancel",e=>{e.preventDefault();closeSheet();});
+reader.addEventListener("click",e=>{
+ if(e.target!==reader)return;
+ const rect=reader.getBoundingClientRect();
+ if(e.clientX<rect.left||e.clientX>rect.right||e.clientY<rect.top||e.clientY>rect.bottom)closeSheet();
+});
+el("close").addEventListener("click",closeSheet);
+el("prev").addEventListener("click",()=>flip(-1));
+el("next").addEventListener("click",()=>flip(1));
+window.addEventListener("hashchange",show);
+document.addEventListener("keydown",e=>{
+ if(!reader.open||e.altKey||e.ctrlKey||e.metaKey||e.shiftKey)return;
+ if(e.key==="ArrowLeft"||e.key==="ArrowRight"){e.preventDefault();flip(e.key==="ArrowLeft"?-1:1);}
+});
+filter();
+show();
+</script>
+</body>
+</html>

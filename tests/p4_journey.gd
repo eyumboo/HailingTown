@@ -57,6 +57,7 @@ func _shot(label: String) -> void:
 
 func _wait() -> void:
 	for i in 120:
+		if ui.duel.runner.phase=="replace": _press(KEY_ENTER)
 		if ui.duel.runner.phase in ["choice","result"]: return
 		ui.duel._process(0.26)
 	_check(false,"no action ready")
@@ -78,12 +79,14 @@ func _run() -> void:
 	if "--read" in args:
 		_press(KEY_V)
 		_check(ui.gallery.selected==49 and ui.marks.size()==50 and ui.marks.ex01==1 and ui.marks.ex50==2,"marks persisted")
+		for i in 50:
+			_check(ui.marks.get(Showcase.id_for(i),0)==1+i%2,"mark after restart "+str(i+1))
 		_press(KEY_ESCAPE)
 		_press(KEY_ENTER)
 		_check(journey.boss_won and journey.souvenir=="引潮灯芯","reward persisted")
 		_check(journey.storage[0].id=="lamp" and journey.storage[0].hp==93,"storage persisted")
 		var hero: Dictionary = journey.party.filter(func(u):return u.id=="oat")[0]
-		_check(hero.level>=6 and hero.points[1]==1 and hero.moves[0]==4,"build persisted")
+		_check(hero.level>=6 and hero.points[1]>=1 and Growth.free_points(hero)==14 and hero.moves[0]==4,"build persisted")
 		_check(journey.hero=="c2" and journey.feet==Vector2(130,440),"map persisted")
 		_finish()
 		return
@@ -150,6 +153,8 @@ func _run() -> void:
 	await _shot("party")
 	_click(ui.team_panel.DETAILS.get_center())
 	var u: Dictionary = journey.party[0]
+	_check(Growth.free_points(u)==0,"new points auto assigned")
+	_press(KEY_R)
 	_press(KEY_DOWN)
 	_press(KEY_ENTER)
 	_check(u.points[1]==1 and Growth.free_points(u)==2,"add point")
@@ -197,13 +202,14 @@ func _run() -> void:
 		journey.party.append(guest)
 	_press(KEY_P)
 	_press(KEY_I)
+	_press(KEY_R)
 	_press(KEY_2)
 	_press(KEY_ENTER)
 	await _shot("growth")
 	_press(KEY_TAB)
 	_click(ui.team_panel.detail._skill_box(5).get_center())
 	_press(KEY_ENTER)
-	_check(journey.party[0].moves[0]==0,"keep free action")
+	_check(journey.party[0].moves==[5,1,2,3],"defend as sole free action")
 	_click(ui.team_panel.detail._skill_box(4).get_center())
 	_press(KEY_ENTER)
 	await _shot("moves")
@@ -236,6 +242,8 @@ func _run() -> void:
 	_check(journey.boss_won and journey.souvenir=="引潮灯芯" and ui.duel.summary.contains("引潮灯芯"),"reward")
 	await _shot("win")
 	_press(KEY_ENTER)
+	if ui.get("comic") != null: _press(KEY_ESCAPE)
+	_check(ui.mode==ui.Mode.BRIEF,"return to challenge after evolution")
 	_press(KEY_ESCAPE)
 	_check(ui.mode==ui.Mode.WALK and journey.meadow,"leave to same map")
 	_check(FileAccess.get_file_as_string(path+".p3.bak")==before,"archive unchanged")
@@ -244,8 +252,8 @@ func _run() -> void:
 
 func _finish() -> void:
 	journey.file_path=""
-	if not "--write" in args:
-		for ext in ["",".bak",".tmp",".cfg",".p3.bak"]:
+	if not "--write" in args and not "--keep" in args:
+		for ext in ["",".bak",".tmp",".cfg",".cfg.wave1",".cfg.wave2",".p3.bak"]:
 			if FileAccess.file_exists(path+ext): DirAccess.remove_absolute(path+ext)
 	print("P4-UI checks=",checks," errors=",errors)
 	quit(1 if errors else 0)

@@ -61,12 +61,21 @@ func _run() -> void:
 			print("%s %s -> %s  stalled %d/%d  turns %d  length %.2f  min %.2f" % [
 				hero, course[0], ex.player.position, stalled, course[2], changes, length, min_motion
 			])
-		# A direct run into the base still stops. Pushing sideways must free the player.
-		ex.player.position = Vector2(509, 428)
-		ex._advance(Vector2.DOWN, 0.35)
-		_check(ex.player.position.y < 464 and ex.player.position.x == 509, "blocked by the lamp base")
+		# 正对灯心持续按下，左侧留有通路，右侧紧靠露台。
+		ex.visit(false, Vector2(509, 428), {})
+		_check(not ex._can_stand(Vector2(509, 470)), "solid lamp base")
+		for tick in 47:
+			var before := ex.player.position
+			ex._advance(Vector2.DOWN, 1.0 / 60.0)
+			var delta := ex.player.position - before
+			_check(ex._can_stand(ex.player.position), "never cross the lamp or terrace")
+			_check(delta.length() > 0.01 and delta.length() <= 2.801, "keep sliding at walking speed")
+			_check(delta.y >= -0.001 and delta.x <= 0.001, "stable left bypass")
+		_check(ex.player.position.y > 492 and ex.player.position.x < 498, "past the base and terrace corner")
+		# 仍可主动改向，从灯座前立即侧移离开。
+		ex.visit(false, Vector2(509, 462), {})
 		ex._advance(Vector2.RIGHT, 0.2)
 		_check(ex.player.position.x > 541, "can immediately leave the base")
 	ex.free()
-	print("Lamps: %d traces, %d failures" % [TRACES.size() * 2, failures])
+	print("Lamps: %d traces, %d failures" % [(TRACES.size() + 1) * 2, failures])
 	quit(1 if failures else 0)

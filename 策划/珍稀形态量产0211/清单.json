@@ -1,0 +1,754 @@
+{
+  "families": {
+    "ember": [
+      "炭团獾",
+      "炭铲獾",
+      "炉脊巨獾"
+    ],
+    "tide": [
+      "浪花獭",
+      "贝舵獭",
+      "回澜巨獭"
+    ],
+    "reed": [
+      "苇笛鹭",
+      "鸣管鹭",
+      "凌风笙鹭"
+    ],
+    "crag": [
+      "砾堡蟹",
+      "叠礁蟹",
+      "海拱巨蟹"
+    ],
+    "lamp": [
+      "灯囊螺",
+      "焰窗螺",
+      "昼轮灯螺"
+    ],
+    "oat": [
+      "盐穗牛",
+      "缠穗牛",
+      "丰垄牦牛"
+    ],
+    "ray": [
+      "浪纱鳐",
+      "卷潮鳐",
+      "织澜翼鳐"
+    ],
+    "spark": [
+      "磁砂蚤",
+      "卷簧蚤",
+      "磁弓雷蚤"
+    ],
+    "ex01": [
+      "枕火崽",
+      "护果小熊猫",
+      "抱烬小熊猫"
+    ],
+    "ex02": [
+      "籽尾蜥",
+      "裂榴蜥",
+      "爆籽榴蜥"
+    ],
+    "ex03": [
+      "噗泡鲀",
+      "汽鸣鲀"
+    ],
+    "ex04": [
+      "炭壳蝉",
+      "启翅龙蝉",
+      "蜕焰龙蝉"
+    ],
+    "ex05": [
+      "拱炭豚",
+      "风箱豚",
+      "砧牙锻豚"
+    ],
+    "ex06": [
+      "一弦螺",
+      "三弦螺",
+      "汐弦鹦螺"
+    ],
+    "ex07": [
+      "跳浪鱼",
+      "弹潮飞鱼"
+    ],
+    "ex08": [
+      "拍头蛸",
+      "单槌蛸",
+      "鼓礁蛸"
+    ],
+    "ex09": [
+      "叶尾鳗",
+      "盘缆鳗",
+      "钩渊鳗"
+    ],
+    "ex10": [
+      "珠芽虾",
+      "错拳虾",
+      "灯果拳虾"
+    ],
+    "ex11": [
+      "枫芽雏",
+      "钩喙枫鸟",
+      "枫斧犀鸟"
+    ],
+    "ex12": [
+      "苔芽貘",
+      "藤苞貘",
+      "苗圃貘"
+    ],
+    "ex13": [
+      "卷须鳄",
+      "叉根鳄",
+      "根笼鳄"
+    ],
+    "ex14": [
+      "苞尾獴",
+      "钩果獴",
+      "刺果哨獴"
+    ],
+    "ex15": [
+      "枕苞鼠",
+      "绵梦睡鼠"
+    ],
+    "ex16": [
+      "独针燕",
+      "双旋燕",
+      "三旋雷燕"
+    ],
+    "ex17": [
+      "金踝跳鼠",
+      "疾电跳鼠"
+    ],
+    "ex18": [
+      "云耳蝌蚪",
+      "初雷蛙",
+      "雷鼓熊蛙"
+    ],
+    "ex19": [
+      "抱钳蟹",
+      "扣螯蟹",
+      "雷闩招潮蟹"
+    ],
+    "ex20": [
+      "探珠兽",
+      "弯磁兽",
+      "磁吻食蚁兽"
+    ],
+    "ex21": [
+      "含珠鱼",
+      "半弓鱼",
+      "霜矢射水鱼"
+    ],
+    "ex22": [
+      "窥冰企鹅",
+      "枕莲企鹅",
+      "冰心雏企鹅"
+    ],
+    "ex23": [
+      "晶角犊",
+      "垂冰麝牛",
+      "雪扉麝牛"
+    ],
+    "ex24": [
+      "抱丝蛛",
+      "缠晶蛛",
+      "寒梭蛛"
+    ],
+    "ex25": [
+      "绒球海豹",
+      "滚绒海豹"
+    ],
+    "ex26": [
+      "合笋螳",
+      "褶叶螳",
+      "折锋竹螳"
+    ],
+    "ex27": [
+      "绒芽蝠",
+      "托风伞蝠"
+    ],
+    "ex28": [
+      "初啼瓷雀",
+      "榫羽鸟",
+      "拼羽琴鸟"
+    ],
+    "ex29": [
+      "枕尾貂",
+      "分岚貂",
+      "回岚貂"
+    ],
+    "ex30": [
+      "苞尾水虿",
+      "试风蜻",
+      "巡羽蜻"
+    ],
+    "ex31": [
+      "点石鲤",
+      "叠鳞鲤",
+      "织岩鲤"
+    ],
+    "ex32": [
+      "苔球蜗",
+      "芽檐蜗",
+      "崩岳蜗"
+    ],
+    "ex33": [
+      "钝棘犰狳",
+      "钩尾犰狳",
+      "棘轮犰狳"
+    ],
+    "ex34": [
+      "伏砂鼹",
+      "听砂星鼹"
+    ],
+    "ex35": [
+      "沙丘蚁",
+      "双阶翼蚁",
+      "阵塔蚁后"
+    ],
+    "ex36": [
+      "晶尖雏",
+      "棱羽翠鸟",
+      "分虹翠鸟"
+    ],
+    "ex37": [
+      "日芽蜥",
+      "半阳鬣蜥",
+      "日冕鬣蜥"
+    ],
+    "ex38": [
+      "双叶海龙",
+      "初露海龙",
+      "星露海龙"
+    ],
+    "ex39": [
+      "指针甲",
+      "寻隙罗盘甲"
+    ],
+    "ex40": [
+      "苞铃鲸",
+      "双铃鲸",
+      "游铃鲸"
+    ],
+    "ex41": [
+      "缺月狸",
+      "剪影狸"
+    ],
+    "ex42": [
+      "月斑绒虫",
+      "半帘蛾",
+      "夜幕眼蛾"
+    ],
+    "ex43": [
+      "豆灯鱼",
+      "提灯鮟鱇",
+      "引灯笼鱼"
+    ],
+    "ex44": [
+      "幽铃水母",
+      "垂环水母",
+      "沉钟水母"
+    ],
+    "ex45": [
+      "蕾背鳐",
+      "绯芒鳐",
+      "绯花剑鳐"
+    ],
+    "ex46": [
+      "一点啄",
+      "三拍啄木鸟",
+      "四拍啄木鸟"
+    ],
+    "ex47": [
+      "抱珠鼠",
+      "滚环龙猫",
+      "环轨龙猫"
+    ],
+    "ex48": [
+      "砂泡海马",
+      "砂壶海马",
+      "逆砂海马"
+    ],
+    "ex49": [
+      "红丝雏",
+      "针眼蜂鸟",
+      "穿隙蜂鸟"
+    ],
+    "ex50": [
+      "麦芽仓鼠",
+      "满穗仓鼠"
+    ]
+  },
+  "selected": {
+    "ember": [
+      "01A",
+      "黑曜熔核"
+    ],
+    "tide": [
+      "02A",
+      "珊瑚花园"
+    ],
+    "ex26": [
+      "03B",
+      "兰花隐刃"
+    ],
+    "ex44": [
+      "04B",
+      "深海古钟"
+    ],
+    "ex50": [
+      "05B",
+      "栗壳堡垒"
+    ]
+  },
+  "sheets": {
+    "A01": {
+      "columns": 2,
+      "rows": 2,
+      "slots": [
+        "ember_0",
+        "ember_1",
+        "tide_0",
+        "tide_1"
+      ],
+      "refs": [
+        "策划/珍稀形态0211/01A.png",
+        "策划/珍稀形态0211/02A.png"
+      ]
+    },
+    "A02": {
+      "columns": 2,
+      "rows": 2,
+      "slots": [
+        "ex26_0",
+        "ex26_1",
+        "ex44_0",
+        "ex44_1"
+      ],
+      "refs": [
+        "策划/珍稀形态0211/03B.png",
+        "策划/珍稀形态0211/04B.png"
+      ]
+    },
+    "A03": {
+      "columns": 3,
+      "rows": 1,
+      "slots": [
+        "ex50_0",
+        "ex34_0",
+        "ex34_1"
+      ],
+      "refs": [
+        "策划/珍稀形态0211/05B.png",
+        "game/art/duel/wave2/ex34.png"
+      ]
+    },
+    "B01": {
+      "columns": 3,
+      "rows": 2,
+      "slots": [
+        "reed_0",
+        "reed_1",
+        "reed_2",
+        "crag_0",
+        "crag_1",
+        "crag_2"
+      ],
+      "refs": [
+        "game/art/evolution/local02.png"
+      ]
+    },
+    "C01": {
+      "columns": 3,
+      "rows": 2,
+      "slots": [
+        "lamp_0",
+        "lamp_1",
+        "lamp_2",
+        "oat_0",
+        "oat_1",
+        "oat_2"
+      ],
+      "refs": [
+        "game/art/evolution/local03.png"
+      ]
+    },
+    "D01": {
+      "columns": 3,
+      "rows": 2,
+      "slots": [
+        "ray_0",
+        "ray_1",
+        "ray_2",
+        "spark_0",
+        "spark_1",
+        "spark_2"
+      ],
+      "refs": [
+        "game/art/evolution/local04.png"
+      ]
+    },
+    "A04": {
+      "columns": 3,
+      "rows": 2,
+      "slots": [
+        "ex01_0",
+        "ex01_1",
+        "ex01_2",
+        "ex02_0",
+        "ex02_1",
+        "ex02_2"
+      ],
+      "refs": [
+        "game/art/duel/wave2/ex01.png",
+        "game/art/duel/wave2/ex02.png"
+      ]
+    },
+    "B02": {
+      "columns": 3,
+      "rows": 2,
+      "slots": [
+        "ex04_0",
+        "ex04_1",
+        "ex04_2",
+        "ex05_0",
+        "ex05_1",
+        "ex05_2"
+      ],
+      "refs": [
+        "game/art/duel/wave2/ex04.png",
+        "game/art/duel/wave2/ex05.png"
+      ]
+    },
+    "C02": {
+      "columns": 3,
+      "rows": 2,
+      "slots": [
+        "ex06_0",
+        "ex06_1",
+        "ex06_2",
+        "ex08_0",
+        "ex08_1",
+        "ex08_2"
+      ],
+      "refs": [
+        "game/art/duel/wave2/ex06.png",
+        "game/art/duel/wave2/ex08.png"
+      ]
+    },
+    "D02": {
+      "columns": 3,
+      "rows": 2,
+      "slots": [
+        "ex09_0",
+        "ex09_1",
+        "ex09_2",
+        "ex10_0",
+        "ex10_1",
+        "ex10_2"
+      ],
+      "refs": [
+        "game/art/duel/wave2/ex09.png",
+        "game/art/duel/wave1/ex10.png"
+      ]
+    },
+    "A05": {
+      "columns": 3,
+      "rows": 2,
+      "slots": [
+        "ex11_0",
+        "ex11_1",
+        "ex11_2",
+        "ex12_0",
+        "ex12_1",
+        "ex12_2"
+      ],
+      "refs": [
+        "game/art/duel/wave1/ex11.png",
+        "game/art/duel/wave2/ex12.png"
+      ]
+    },
+    "B03": {
+      "columns": 3,
+      "rows": 2,
+      "slots": [
+        "ex13_0",
+        "ex13_1",
+        "ex13_2",
+        "ex14_0",
+        "ex14_1",
+        "ex14_2"
+      ],
+      "refs": [
+        "game/art/duel/wave2/ex13.png",
+        "game/art/duel/wave2/ex14.png"
+      ]
+    },
+    "C03": {
+      "columns": 3,
+      "rows": 2,
+      "slots": [
+        "ex16_0",
+        "ex16_1",
+        "ex16_2",
+        "ex18_0",
+        "ex18_1",
+        "ex18_2"
+      ],
+      "refs": [
+        "game/art/duel/wave2/ex16.png",
+        "game/art/duel/wave1/ex18.png"
+      ]
+    },
+    "D03": {
+      "columns": 3,
+      "rows": 2,
+      "slots": [
+        "ex19_0",
+        "ex19_1",
+        "ex19_2",
+        "ex20_0",
+        "ex20_1",
+        "ex20_2"
+      ],
+      "refs": [
+        "game/art/duel/wave2/ex19.png",
+        "game/art/duel/wave2/ex20.png"
+      ]
+    },
+    "A06": {
+      "columns": 3,
+      "rows": 2,
+      "slots": [
+        "ex21_0",
+        "ex21_1",
+        "ex21_2",
+        "ex22_0",
+        "ex22_1",
+        "ex22_2"
+      ],
+      "refs": [
+        "game/art/duel/wave2/ex21.png",
+        "game/art/duel/wave2/ex22.png"
+      ]
+    },
+    "B04": {
+      "columns": 3,
+      "rows": 2,
+      "slots": [
+        "ex23_0",
+        "ex23_1",
+        "ex23_2",
+        "ex24_0",
+        "ex24_1",
+        "ex24_2"
+      ],
+      "refs": [
+        "game/art/duel/wave2/ex23.png",
+        "game/art/duel/wave2/ex24.png"
+      ]
+    },
+    "C04": {
+      "columns": 3,
+      "rows": 2,
+      "slots": [
+        "ex28_0",
+        "ex28_1",
+        "ex28_2",
+        "ex29_0",
+        "ex29_1",
+        "ex29_2"
+      ],
+      "refs": [
+        "game/art/duel/wave2/ex28.png",
+        "game/art/duel/wave2/ex29.png"
+      ]
+    },
+    "D04": {
+      "columns": 3,
+      "rows": 2,
+      "slots": [
+        "ex30_0",
+        "ex30_1",
+        "ex30_2",
+        "ex31_0",
+        "ex31_1",
+        "ex31_2"
+      ],
+      "refs": [
+        "game/art/duel/wave2/ex30.png",
+        "game/art/duel/wave2/ex31.png"
+      ]
+    },
+    "A07": {
+      "columns": 3,
+      "rows": 2,
+      "slots": [
+        "ex32_0",
+        "ex32_1",
+        "ex32_2",
+        "ex33_0",
+        "ex33_1",
+        "ex33_2"
+      ],
+      "refs": [
+        "game/art/duel/wave2/ex32.png",
+        "game/art/duel/wave2/ex33.png"
+      ]
+    },
+    "B05": {
+      "columns": 3,
+      "rows": 2,
+      "slots": [
+        "ex35_0",
+        "ex35_1",
+        "ex35_2",
+        "ex36_0",
+        "ex36_1",
+        "ex36_2"
+      ],
+      "refs": [
+        "game/art/duel/wave2/ex35.png",
+        "game/art/duel/wave2/ex36.png"
+      ]
+    },
+    "C05": {
+      "columns": 3,
+      "rows": 2,
+      "slots": [
+        "ex37_0",
+        "ex37_1",
+        "ex37_2",
+        "ex38_0",
+        "ex38_1",
+        "ex38_2"
+      ],
+      "refs": [
+        "game/art/duel/wave2/ex37.png",
+        "game/art/duel/wave2/ex38.png"
+      ]
+    },
+    "D05": {
+      "columns": 3,
+      "rows": 2,
+      "slots": [
+        "ex40_0",
+        "ex40_1",
+        "ex40_2",
+        "ex42_0",
+        "ex42_1",
+        "ex42_2"
+      ],
+      "refs": [
+        "game/art/duel/wave2/ex40.png",
+        "game/art/duel/wave2/ex42.png"
+      ]
+    },
+    "A08": {
+      "columns": 3,
+      "rows": 2,
+      "slots": [
+        "ex43_0",
+        "ex43_1",
+        "ex43_2",
+        "ex45_0",
+        "ex45_1",
+        "ex45_2"
+      ],
+      "refs": [
+        "game/art/duel/wave2/ex43.png",
+        "game/art/duel/wave1/ex45.png"
+      ]
+    },
+    "B06": {
+      "columns": 3,
+      "rows": 2,
+      "slots": [
+        "ex46_0",
+        "ex46_1",
+        "ex46_2",
+        "ex47_0",
+        "ex47_1",
+        "ex47_2"
+      ],
+      "refs": [
+        "game/art/duel/wave2/ex46.png",
+        "game/art/duel/wave2/ex47.png"
+      ]
+    },
+    "C06": {
+      "columns": 3,
+      "rows": 2,
+      "slots": [
+        "ex48_0",
+        "ex48_1",
+        "ex48_2",
+        "ex49_0",
+        "ex49_1",
+        "ex49_2"
+      ],
+      "refs": [
+        "game/art/duel/wave2/ex48.png",
+        "game/art/duel/wave2/ex49.png"
+      ]
+    },
+    "D06": {
+      "columns": 2,
+      "rows": 2,
+      "slots": [
+        "ex03_0",
+        "ex03_1",
+        "ex07_0",
+        "ex07_1"
+      ],
+      "refs": [
+        "game/art/duel/wave2/ex03.png",
+        "game/art/duel/wave2/ex07.png"
+      ]
+    },
+    "C07": {
+      "columns": 2,
+      "rows": 2,
+      "slots": [
+        "ex15_0",
+        "ex15_1",
+        "ex17_0",
+        "ex17_1"
+      ],
+      "refs": [
+        "game/art/duel/wave2/ex15.png",
+        "game/art/duel/wave2/ex17.png"
+      ]
+    },
+    "B07": {
+      "columns": 2,
+      "rows": 2,
+      "slots": [
+        "ex25_0",
+        "ex25_1",
+        "ex27_0",
+        "ex27_1"
+      ],
+      "refs": [
+        "game/art/duel/wave2/ex25.png",
+        "game/art/duel/wave2/ex27.png"
+      ]
+    },
+    "D07": {
+      "columns": 2,
+      "rows": 2,
+      "slots": [
+        "ex39_0",
+        "ex39_1",
+        "ex41_0",
+        "ex41_1"
+      ],
+      "refs": [
+        "game/art/duel/wave2/ex39.png",
+        "game/art/duel/wave2/ex41.png"
+      ]
+    }
+  }
+}

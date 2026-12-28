@@ -116,9 +116,13 @@ func _play() -> void:
 		await process_frame
 		await process_frame
 		_check(ex.player.position == Vector2(658,338), "reach station")
-		for key in [KEY_E, KEY_SPACE, KEY_ENTER]:
+		_key(KEY_E)
+		_check(ui.mode==ui.Mode.WALK and ex.town==ex.home and ex._active,"no scenery popup")
+		for key in [KEY_SPACE, KEY_ENTER]:
 			_key(key)
-			_check(ui.mode == ui.Mode.WALK and ex._active, "no scenery popup")
+			_check(ui.mode==ui.Mode.WALK and ex._active and ui.life.room=="station","enter station")
+			_key(KEY_ESCAPE)
+			_check(ex.town==ex.home and ex.player.position==Vector2(658,338) and ui.mode==ui.Mode.WALK,"leave at station door")
 		_click(MOUSE_BUTTON_LEFT, Vector2(640,665))
 		_check(ui.mode == ui.Mode.WALK and ex._active, "no scenery click")
 		await _snap("05-station")
@@ -156,7 +160,7 @@ func _play() -> void:
 		_key(KEY_E)
 		_check(ui.mode == ui.Mode.WALK and ex._active, "uninterrupted walking %d" % i)
 	_key(KEY_M)
-	_check(ui.chart_index == 6, "map opens on nearest place")
+	_check(ui.chart_index==ui.places.size()-1 and ui.places[ui.chart_index].pos==ex.player.position, "map opens on nearest place")
 	await _snap("08-beach-map")
 	print("PLAYTEST ", checks, " checks, ", failures, " failed")
 	quit(1 if failures else 0)

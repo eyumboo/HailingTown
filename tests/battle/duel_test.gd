@@ -97,6 +97,7 @@ func _cost_and_ko() -> bool:
 	_check(d.options(0)[1].multiplier == 1.0, "同属性普通倍率")
 	_check(_next(d) == 0 and d.resolve(0, 4).kind == "switch", "换上水系")
 	_check(d.options(0)[1].multiplier == 1.5 and d.options(1)[1].multiplier == 0.75, "水克火与反向抵抗")
+	if _next(d)==0: _check(not d.resolve(0,2).is_empty(),"半条入场可抢先防御")
 	_check(_next(d) == 1 and not d.options(1)[4].enabled, "倒下者无法换回")
 	before = d.snapshot()
 	_check(d.resolve(1, 4).is_empty() and d.snapshot() == before, "非法换人不改变状态")
@@ -110,7 +111,7 @@ func _switch_and_guard() -> bool:
 	var event: Dictionary = d.resolve(0, 4)
 	var after: Dictionary = d.snapshot()
 	_check(event.kind == "switch" and not event.ko and not event.replaced, "普通换人事件")
-	_check(after.active == [1, 0] and after.bars == [0, before.bars[1]], "换人仅重置己方进度")
+	_check(after.active == [1, 0] and after.bars == [50, before.bars[1]], "主动换人仅己方进度变为半条")
 	_check(after.teams == before.teams and after.turns == 1 and after.ready == -1, "各自保留 EP、消耗行动")
 	_check(d.options(0)[3].multiplier == 0.75 and d.options(1)[3].multiplier == 1.5, "木克水与反向抵抗")
 	_check(_next(d) == 1 and d.resolve(1, d.choose_ai()).damage == 63, "换人后重新计算伤害")
@@ -124,10 +125,13 @@ func _switch_and_guard() -> bool:
 
 func _simultaneous_ko() -> bool:
 	var d = _duel.new()
-	# 双方首回合都主动换人，让浪花獭和赤陶犀在第 33 步同时满条。
-	for index in [4, 4, 3, 3, 1]:
-		var side := _next(d)
-		_check(not d.resolve(side, index).is_empty(), "同时满条前的行动")
+	# 用战术推条构造同时满条，隔离双方速度和体力数值调整。
+	for side in 2:
+		d._battle.shift_bar(side,100)
+		_check(not d.resolve(side,4).is_empty(),"双方主动换人")
+	_check(d.snapshot().bars==[50,50],"两方保持半条")
+	d._teams[1][1].hp=1
+	for side in 2: d._battle.shift_bar(side,50)
 	_check(_next(d) == 0 and d.snapshot().bars == [100, 100], "同时满条玩家先选")
 	var event: Dictionary = d.resolve(0, 0)
 	var state: Dictionary = d.snapshot()

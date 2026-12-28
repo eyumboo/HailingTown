@@ -1,0 +1,330 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>珍稀形态 · 五族终形对照 | 海铃镇</title>
+<style>
+:root{--paper:#f6f5ee;--ink:#102f41;--muted:#4c6974;--rule:#c4d5d2;--glass:#007166;--dark:#102e40;--warm:#e4b763;--tint:#e7f3ee;--tile:#fffefa;--image:#fcfbf5;--dot:#385e6e12}
+*{box-sizing:border-box}html{scroll-padding-top:110px}body{margin:0;font:16px/1.5 "Microsoft YaHei UI","PingFang SC","Noto Sans SC",sans-serif;background:var(--paper);color:var(--ink);font-variant-numeric:tabular-nums}
+h1,h2,h3,p{margin:0}button,input,textarea{font:inherit;color:inherit}button,a{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button{cursor:pointer;border:1px solid var(--rule);background:var(--tile);border-radius:8px;padding:8px 15px;font-weight:650}
+a{color:var(--glass);text-underline-offset:4px}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #e0a43b;outline-offset:2px}
+button:hover{border-color:var(--glass);color:var(--glass)}button:active{transform:translateY(1px)}button.primary{color:#fff;background:var(--glass);border-color:var(--glass)}button.primary:hover{background:#005a53}
+.container{width:min(1460px,95%);margin:auto}
+header{background:var(--dark);color:#f9f6ea;border-bottom:4px solid #70d4b8}
+header .container,.row,.bar,.bar nav,.block,.cards,.label,.tab{display:flex;align-items:center}
+header .container{padding:26px 0;gap:22px}
+.sigil{flex:none;display:grid;place-items:center;width:56px;height:56px;margin:0 7px;transform:rotate(45deg);border:2px solid #65d5bf;box-shadow:inset 0 0 0 5px var(--dark),inset 0 0 0 7px #f1c981}
+.sigil:before{content:"";width:30px;height:30px;background:#ffce78;transform:rotate(-45deg);clip-path:polygon(44% 0,56% 0,56% 22%,68% 22%,68% 33%,78% 33%,78% 44%,100% 44%,100% 56%,78% 56%,78% 67%,68% 67%,68% 78%,56% 78%,56% 100%,44% 100%,44% 78%,32% 78%,32% 67%,22% 67%,22% 56%,0 56%,0 44%,22% 44%,22% 33%,32% 33%,32% 22%,44% 22%)}
+h1{font:700 clamp(27px,2.4vw,38px)/1.3 "SimSun","Noto Serif SC",serif;letter-spacing:.05em}
+.kicker{color:#90ddcd;font-size:13px;letter-spacing:.16em;font-weight:650;margin-bottom:5px}
+.key{margin-left:auto;text-align:right;color:#d9ebe9;line-height:1.85;font-size:15px}
+.key b{color:#ffcf81;font-weight:650;letter-spacing:.065em}
+.toolbar{position:sticky;top:0;z-index:2;background:#f6f5eef7;border-bottom:1px solid var(--rule);box-shadow:0 7px 10px #0b273505}
+.bar{min-height:72px;gap:12px;padding:10px 0;justify-content:space-between}
+.bar nav{gap:8px;flex-wrap:wrap}nav a{padding:6px 9px;color:var(--muted);font-size:15px;font-weight:700;text-decoration:none;border-radius:7px}
+nav a:hover{background:#e0ede7}nav a.done{background:#d6eee3;color:#006554}
+.tab{gap:10px;flex-shrink:0}.tab button{font-size:15px}.status{color:var(--glass);font-weight:bold}
+main{padding:20px 0 8px}.family{margin-bottom:22px}
+.cards{display:grid;grid-template-columns:.82fr repeat(3,minmax(0,1fr));align-items:stretch;gap:14px}
+.ref,.candidate{position:relative;overflow:hidden;border-radius:15px;border:1px solid var(--rule);background:var(--tile);display:flex;flex-direction:column}
+.ref{background:var(--tint);border-color:transparent;justify-content:center}
+.ref h2{font:700 clamp(23px,2vw,30px)/1.4 "SimSun","Noto Serif SC",serif;letter-spacing:.06em}
+.label{gap:10px;justify-content:space-between;padding:14px 16px 5px;white-space:nowrap}
+.tag{font-weight:800;letter-spacing:.1em;font-size:13px;color:var(--muted)}
+.ref .badge{background:var(--dark);color:#fff;padding:3px 9px;font-size:14px;border-radius:6px}
+.ref .title{padding:0 15px 3px}
+.family .ref .slot{padding:7% 5%}
+.ref .slot{background:transparent}
+.special{font-size:14px;color:var(--muted);padding:8px 16px 17px}
+.letter{display:inline-grid;place-items:center;flex-shrink:0;border-radius:8px;min-width:31px;height:31px;background:var(--dark);color:#fff;font:bold 19px/1 Georgia,serif}
+.candidate h3{font-weight:bold;font-size:clamp(19px,1.45vw,23px);letter-spacing:.055em;margin-right:auto}
+.picker{display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:14px;padding:5px 10px;gap:6px;border-radius:18px}
+.picker:before{content:"";width:12px;height:12px;border-radius:50%;border:2px solid #94afa9}
+.candidate.chosen{border-color:var(--glass);box-shadow:0 0 0 2px var(--glass)}.chosen .letter{background:var(--glass)}
+.chosen .picker{background:var(--glass);border-color:var(--glass);color:white}
+.chosen .picker:before{border:none;content:"✓";line-height:12px;font-weight:bold}
+.slot{display:flex;align-items:center;justify-content:center;position:relative;flex:1;width:100%;padding:0;min-height:0;border:0;cursor:zoom-in;border-radius:0;background-color:var(--image);background-image:radial-gradient(var(--dot) .8px,transparent 1px);background-size:15px 15px}
+.family .slot{height:clamp(190px,20vw,308px);flex:none}
+.family .candidate .slot{margin-top:8px;overflow:hidden}
+.slot:focus-visible{outline-offset:-4px}.image{width:100%;height:100%;display:grid;place-items:center;position:relative}
+.image>img{display:block;object-fit:contain;width:100%;height:100%;max-width:100%;max-height:100%;position:absolute}
+.crop{width:100%;max-width:100%;position:relative;overflow:hidden}
+.crop img{position:absolute;max-width:none;height:auto}
+.slot .image{max-width:100%;max-height:100%}
+.badger{aspect-ratio:612/529}.badger img{width:204.902%;left:-102.124%;top:-5.293%}
+.otter{aspect-ratio:647/545}.otter img{width:193.818%;left:-91.81%;top:-117.431%}
+.family .ref .image{max-width:min(100%,22vw)}
+.plus{position:absolute;right:10px;bottom:8px;background:#ffffffd9;color:var(--muted);border:1px solid var(--rule);border-radius:8px;text-align:center;width:26px;height:26px;font:20px/24px sans-serif}
+.slot:hover .plus{background:var(--glass);color:white}
+.desc{font-size:15px;line-height:1.6;color:#395360;padding:12px 16px 15px}
+.notes{display:flex;align-items:center;gap:12px;margin:10px 0 0 0;border-bottom:1px solid var(--rule);padding:0 2px 12px}
+.notes label{color:var(--muted);font-weight:600;font-size:14px}
+.notes input{flex:1;min-width:0;border:1px solid var(--rule);border-radius:7px;padding:6px 11px;background:#fffdf9;font-size:14px}
+.unset{padding:5px 12px;color:var(--muted);font-size:14px}
+footer{padding-bottom:34px;display:flex;justify-content:space-between;color:var(--muted);gap:14px;align-items:center;font-size:14px}
+dialog{border:none;box-shadow:0 20px 90px #071f3152;background:var(--tile);color:var(--ink);border-radius:15px;padding:18px 22px;max-height:96vh}
+dialog::backdrop{background:#031924ca}html:has(dialog[open]){overflow:hidden}
+#look{width:min(1230px,96vw)}.row{justify-content:space-between;gap:10px;flex-wrap:wrap}
+#look .row{margin-bottom:12px}.row h2{font-size:22px}.row button{font-size:15px}
+.split{display:grid;grid-template-columns:minmax(0,35fr) minmax(0,65fr);gap:12px;align-items:stretch}
+.split .slot{height:clamp(180px,min(60vh,56vw),750px);border-radius:10px;cursor:default;border:1px solid var(--rule)}
+.split .slot:nth-child(1){background-color:var(--tint);padding:8%}
+.split .slot .labeltag{position:absolute;left:8px;top:8px;z-index:1;font-size:13px;color:white;background:#153b4be0;padding:3px 9px;border-radius:6px;font-weight:bold}
+#look #detail{margin:13px 2px;font-size:17px}#look .foot{margin:0}#look .foot button{min-width:60px}
+#alts{display:flex;gap:8px}#alts button[aria-current=true]{background:var(--dark);border-color:var(--dark);color:white}
+#choices{width:min(94vw,540px)}textarea{width:100%;resize:vertical;font:15px/1.9 "Microsoft YaHei",sans-serif;color:var(--ink);border:1px solid var(--rule);border-radius:8px;padding:12px;margin:15px 0 5px}#feedback{color:var(--muted);font-size:14px;margin-bottom:16px}
+body.dark{--image:#152a40;--dot:#cde8fa13}body.dark .split .slot,body.dark .family .ref .slot{background-color:#152a40}
+body.dark .ref{background:#233e50;color:white}body.dark .ref .badge{background:#426473}body.dark .ref .tag,body.dark .special{color:#c4dad9}
+@media(max-width:1080px){
+.bar{gap:6px}.bar nav{gap:1px}nav a{padding:5px 6px;font-size:14px}.label{padding:11px 11px 3px;gap:7px}.picker{font-size:13px;padding:4px 7px}.picker:before{display:none}
+.cards{gap:8px}.letter{min-width:26px;height:26px;font-size:16px}
+.desc{font-size:14px;padding:12px}.special{padding:9px 11px}.ref .title{padding-left:10px}
+}
+@media(max-width:880px){
+html{scroll-padding-top:82px}.toolbar .bar nav,.key{display:none}
+.bar{min-height:61px;justify-content:center}.bar .tab{width:100%;justify-content:space-between}
+.cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.family .slot{height:clamp(174px,39vw,305px)}.family .ref .image{max-width:min(100%,41vw)}
+.family{margin-bottom:26px}header .container{padding:16px 0;gap:16px}
+.sigil{width:45px;height:45px}.kicker{font-size:12px}.label{gap:8px;padding:11px 10px 4px}
+}
+@media(max-width:580px){
+header .container{gap:12px}h1{font-size:23px}.kicker{font-size:11px;letter-spacing:.02em}
+.sigil{width:35px;height:35px}.sigil:before{width:19px;height:19px}.tab{gap:6px;font-size:14px}.tab button{font-size:14px;padding:7px 9px}
+.cards{gap:8px}.candidate,.ref{border-radius:10px}.label{padding:9px 7px 2px;gap:5px;flex-wrap:wrap}.ref .label{padding:10px}
+.family .candidate .label{display:grid;grid-template-columns:25px auto;justify-content:start;align-items:center}
+.candidate h3{font-size:16px;letter-spacing:0}.ref h2{font-size:20px}.special{font-size:12px}
+.family .slot{height:43vw}.letter{min-width:24px;height:24px;border-radius:6px}.desc{font-size:13px;padding:8px 10px}
+.picker{order:4;position:static;border-radius:6px;margin:0 7px 8px;padding:6px;font-size:14px}
+.notes{gap:5px}.notes label{font-size:13px}.unset{font-size:13px;padding:5px}.notes input{padding:6px}
+dialog{padding:12px}.row h2{font-size:17px}.row button{padding:6px 9px}.split{gap:5px}.split .slot{height:clamp(180px,55vw,310px)}
+.split .slot:nth-child(1){padding:5%}.split .slot .labeltag{font-size:11px;left:3px;top:3px;padding:2px 6px}
+#look #detail{font-size:15px}#look .foot button{min-width:34px}.plus{font-size:16px;line-height:19px;width:21px;height:21px;bottom:5px;right:5px}
+footer{align-items:start;flex-direction:column;gap:5px}
+}
+.sheet .toolbar,.sheet .notes,.sheet .desc,.sheet .picker,.sheet .plus,.sheet footer,.sheet .special,.sheet .live{display:none}
+.sheet .container{max-width:none;width:96%}
+.sheet header .container{height:106px;padding:0 4px;gap:25px}
+.sheet .key{display:block;font-size:18px}.sheet h1{font-size:38px;letter-spacing:.08em}
+.sheet .kicker{font-size:15px;letter-spacing:.16em}.sheet main{padding:20px 0}
+.sheet .cards{gap:14px;height:314px;grid-template-columns:.88fr repeat(3,minmax(0,1fr))}
+.sheet .family{margin:0 0 14px}.sheet .family:last-child{margin:0}
+.sheet .ref,.sheet .candidate{padding:0;display:grid;grid-template-columns:100%;grid-template-rows:256px 56px}
+.sheet .ref .label{display:none}
+.sheet .slot,.sheet .family .candidate .slot{height:256px;grid-row:1;overflow:hidden;margin:0;background-image:none;background-color:transparent}
+.sheet .ref .slot{padding:14px 24px 5px}
+.sheet .candidate .slot{padding-top:8px}
+.sheet #art01A .slot,.sheet #art01B .slot,.sheet #art01C .slot{padding-top:3px}
+.sheet #art03B .slot,.sheet #art03C .slot{padding-top:12px}
+.sheet .candidate .label,.sheet .ref .title{display:flex;gap:12px;align-items:center;justify-content:center;grid-row:2;padding:0 0 6px}
+.sheet .candidate h3,.sheet .ref h2{margin:0;font:bold 25px/1.2 "Microsoft YaHei UI",sans-serif;letter-spacing:.06em}
+.sheet .ref h2{font-size:25px}.sheet .ref{background:#e1ede9;border:1px solid #b7cfca}.sheet .ref .title:before{content:attr(data-id);font:700 21px/1.3 Georgia;color:var(--glass)}
+.sheet .letter{background:#1c4956;color:#fff;font:bold 20px Georgia}.sheet .chosen{box-shadow:none;border-color:var(--rule)}
+</style>
+</head>
+<body>
+<header><div class="container"><span class="sigil"></span><div><div class="kicker">海铃镇　/　0.2.11　 ·　美术选稿　01</div><h1>珍稀形态 · 终形对照</h1></div>
+<div class="key"><b>5 个家族　/　15 张候选</b><br><span id="tip">左列为普通版　·　点击图片放大对照</span></div></div></header>
+<div class="toolbar"><div class="container bar"><nav aria-label="跳到对应家族"></nav><div class="tab"><button class="backdrop">换深底</button><span class="status"></span><button class="primary" id="share">汇总选择</button></div></div></div>
+<main class="container" id="gallery"></main>
+<footer class="container"><span id="privacy">选择和备注只保存在本机浏览器中。打开汇总可以复制给总控。</span><a href="提示词与分工.md" target="_blank">查看原稿说明</a></footer>
+<dialog id="look" aria-labelledby="compareTitle"><div class="row"><h2 id="compareTitle"></h2><div class="tab"><button class="backdrop">换深底</button><button class="close" aria-label="关闭对照">关闭 ×</button></div></div>
+<div class="split"></div><p id="detail"></p><div class="row foot"><div id="alts"></div><a id="source" target="_blank">打开原图 ↗</a><button class="primary" id="pick"></button></div></dialog>
+<dialog id="choices" aria-labelledby="resultTitle"><div class="row"><h2 id="resultTitle">我的选择</h2><button class="close">关闭 ×</button></div><textarea id="text" readonly rows="7" aria-label="可复制的选稿内容"></textarea><p id="feedback" role="status">复制后贴回对话。未选项会标为待定。</p><div class="row"><button id="clear">清空选择</button><button class="primary" id="copy">复制选择</button></div></dialog>
+<script>
+const families=[
+ [
+  "炉脊巨獾",
+  "火",
+  "背炉 · 面纹 · 掘地前爪",
+  "local01",
+  [
+   "黑曜熔核",
+   "远古骨炉",
+   "蒸汽火山"
+  ],
+  [
+   "熔岩在背脊上骤冷，凝成一列向后弯的黑曜石甲。翻动背甲时，能看见深处的火核。",
+   "它在化石层里掘食矿物。肋骨逐渐拱成一座骨炉，背火从肋间涌出。",
+   "温泉水顺着岩甲渗入体内，背上大小不一的火山口便轮流喷出蒸汽。"
+  ]
+ ],
+ [
+  "回澜巨獭",
+  "水",
+  "卷浪长尾 · 贝壳 · 颊须",
+  "local01",
+  [
+   "珊瑚花园",
+   "白瓷青浪",
+   "深渊鳍兽"
+  ],
+  [
+   "珊瑚顺着尾鳍长成一把海扇，肩头的海葵贴着水流后伏，方便它穿过礁隙。",
+   "为了抵御河口细砂的磨损，皮毛间长出瓷白护鳞。尾鳞上的青色弧槽能分开急流。",
+   "巨獭靠扇形背鳍在暗流里稳住身体。尾鳍上的光点依次亮起，给同伴指明方向。"
+  ]
+ ],
+ [
+  "折锋竹螳",
+  "风",
+  "折扇前肢 · 细腰 · 触角",
+  "ex26",
+  [
+   "枯叶猎手",
+   "兰花隐刃",
+   "琥珀镰皇"
+  ],
+  [
+   "竹螳伏在枯叶间。卷起的翅和缺刻状的扇膜，连边缘都像一片残叶。",
+   "粉白的扇膜随风轻摆，蜜色斑点引来访花虫。镰钩藏在花瓣下。",
+   "蜕壳时松脂渗进镰脊和扇骨，凝成琥珀弧刃与五片尖扇。"
+  ]
+ ],
+ [
+  "沉钟水母",
+  "暗",
+  "钟罩 · 斜眼 · 钟舌",
+  "ex44",
+  [
+   "星空天幕",
+   "深海古钟",
+   "透明花冠"
+  ],
+  [
+   "深沟里照不到星光，共生的发光藻沿着横展的伞骨聚集，连成明灭的星图。",
+   "热泉里的铁矿沉积成厚重的钟瓣。海水涌过喷口时，钟瓣撞响了中央的钟舌。",
+   "浅礁的共生藻需要日光。伞膜展开成透光的花瓣，随潮水调整朝向。"
+  ]
+ ],
+ [
+  "满穗仓鼠",
+  "无",
+  "饱满双颊 · 穗形触须 · 门齿",
+  "ex50",
+  [
+   "蒲公英旅人",
+   "栗壳堡垒",
+   "棉花云团"
+  ],
+  [
+   "双穗长出兜风的冠毛，仓鼠借着上升气流把满颊谷粒运到对岸。",
+   "颊囊硬化成栗壳。遇袭时只要一伏身，背上的两瓣刺苞就会合拢。",
+   "颊囊长出棉铃般的卷绒，从高埂跳下时，柔软的绒毛会护住薄壳谷粒。"
+  ]
+ ]
+];
+const letters=["A","B","C"],$=s=>document.querySelector(s),all=s=>[...document.querySelectorAll(s)];
+const sheet=location.hash==="#sheet",key="hl.art.0211.r1",look=$("#look"),choices=$("#choices");
+let picks=Array(5).fill(-1),notes=Array(5).fill(""),iFocus=0,vFocus=0,night=false;
+document.body.classList.toggle("sheet",sheet);
+if(!sheet)try{
+ const memory=JSON.parse(localStorage.getItem(key)||"{}");
+ if(memory.picks?.length===5 && memory.picks.every(n=>[-1,0,1,2].includes(n)))picks=memory.picks;
+ if(memory.notes?.length===5 && memory.notes.every(n=>typeof n==="string"))notes=memory.notes;
+ night=memory.night===true;
+}catch{}
+function save(){
+ try{if(!sheet)localStorage.setItem(key,JSON.stringify({picks,notes,night}))}
+ catch{$("#privacy").textContent="当前浏览器无法记住选择，请在关闭前复制汇总。"}
+}
+function light(){
+ document.body.classList.toggle("dark",night);
+ all(".backdrop").forEach(b=>b.textContent=night?"换浅底":"换深底");
+}
+function number(i){return String(i+1).padStart(2,"0")}
+function path(i,j){return j<0?"普通版/"+families[i][3]+".png":number(i)+letters[j]+".png"}
+function art(i,j){
+ const f=families[i],label=f[0]+(j<0?" · 普通版":" · "+f[4][j]);
+ const src='<img draggable="false" src="'+path(i,j)+'" alt="'+label+'">';
+ return '<div class="image">'+(j<0&&i<2?'<div class="crop '+(i===0?'badger':'otter')+'">'+src+'</div>':src)+'</div>'
+}
+function card(i,j){
+ const f=families[i],code=number(i)+letters[j],title=f[4][j];
+ return '<article class="candidate" id="art'+code+'"><div class="label"><span class="letter">'+letters[j]+'</span><h3>'+title+'</h3></div>'+
+ '<button class="picker" aria-label="选择'+f[0]+title+'" data-pick="'+i+j+'">选择</button>'+
+ '<button class="slot" aria-label="对照'+title+'" data-view="'+i+j+'">'+art(i,j)+'<span class="plus">＋</span></button>'+
+ '<p class="desc">'+f[5][j]+'</p></article>';
+}
+function group(f,i){
+ const id=number(i);
+ return '<section class="family" id="family'+id+'"><div class="cards"><article class="ref"><div class="label"><span class="tag">'+id+'　普通版</span><span class="badge">'+f[1]+'系</span></div>'+
+ '<div class="title" data-id="'+id+'"><h2>'+f[0]+'</h2></div><button class="slot" aria-label="对照'+f[0]+'" data-view="'+i+'r">'+art(i,-1)+'<span class="plus">＋</span></button><p class="special">'+f[2]+'</p></article>'+
+ letters.map((_,j)=>card(i,j)).join("")+'</div><div class="notes"><label for="note'+id+'">修改意见</label><input id="note'+id+'" type="text" placeholder="可选，例如保留 A 的轮廓，改用 C 的花纹" maxlength="200"><button class="unset" data-reset="'+i+'">取消本族选择</button></div></section>'
+}
+function mark(){
+ const n=picks.filter(j=>j>=0).length;
+ $(".status").textContent="已选 "+n+" / 5";
+ all("nav a").forEach((a,i)=>a.classList.toggle("done",picks[i]>=0));
+ all("[data-pick]").forEach(b=>{
+  const [i,j]=b.dataset.pick.split("").map(Number),on=picks[i]===j;
+  b.setAttribute("aria-pressed",String(on));b.textContent=on?"已选 "+letters[j]:"选择 "+letters[j]; b.closest("article").classList.toggle("chosen",on);
+ });
+ if(look.open)$("#pick").textContent=picks[iFocus]===vFocus?"取消选择":"选择 "+letters[vFocus];
+}
+function toggle(i,j){
+ picks[i]=picks[i]===j?-1:j;mark();save()
+}
+function resize(){
+ all(".candidate").forEach(c=>{
+ const b=c.querySelector(".picker");
+ if(matchMedia("(max-width:580px)").matches)c.appendChild(b);
+ else c.querySelector(".label").appendChild(b)
+ })
+}
+function show(i,j){
+ iFocus=i;vFocus=(j+3)%3;
+ const f=families[i],index=vFocus;
+ $("#compareTitle").textContent=number(i)+" "+f[0]+"　·　"+letters[index]+" "+f[4][index];
+ $(".split").innerHTML='<div class="slot"><span class="labeltag">普通版</span>'+art(i,-1)+'</div><div class="slot"><span class="labeltag">'+letters[index]+' 稿</span>'+art(i,index)+'</div>';
+ $("#detail").textContent=f[5][index];$("#source").href=path(i,index);
+ all("#alts button").forEach((b,k)=>b.setAttribute("aria-current",String(k===index)));
+ if(!look.open)look.showModal();mark()
+}
+function summary(){
+ return families.map((f,i)=> String(i+1)+(picks[i]<0?"待定":letters[picks[i]])).join(" ")+"\n\n"+families.map((f,i)=>{
+ const j=picks[i];
+ return number(i)+" "+f[0]+"　"+(j<0?"待定":letters[j]+" · "+f[4][j])+(notes[i].trim()?"　"+notes[i].trim():"");
+ }).join("\n")
+}
+if(sheet)$("#tip").textContent="左列为普通版　·　右侧三列为 A / B / C 候选";
+$("nav").innerHTML=families.map((f,i)=>'<a href="#family'+number(i)+'">'+number(i)+" "+f[0]+'</a>').join("");
+$("#gallery").innerHTML=families.map(group).join("");
+all(".notes input").forEach((inp,i)=>{
+ inp.value=notes[i];inp.oninput=()=>{notes[i]=inp.value;save()}
+});
+$("#alts").innerHTML=letters.map(x=>'<button>'+x+'</button>').join("");
+all("#alts button").forEach((b,j)=>b.onclick=()=>show(iFocus,j));
+all(".backdrop").forEach(b=>b.onclick=()=>{night=!night;light();save()});
+all("[data-pick]").forEach(b=>b.onclick=()=>toggle(...b.dataset.pick.split("").map(Number)));
+all("[data-reset]").forEach(b=>b.onclick=()=>toggle(Number(b.dataset.reset),-1));
+all("[data-view]").forEach(b=>b.onclick=()=>{const [i,j]=b.dataset.view;show(+i,j==="r"?Math.max(picks[+i],0):+j)});
+all(".close").forEach(b=>b.onclick=()=>b.closest("dialog").close());
+all("dialog").forEach(d=>d.addEventListener("click",e=>{
+ if(e.target!==d)return;
+ const r=d.getBoundingClientRect();
+ if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)d.close();
+}));
+$("#pick").onclick=()=>{toggle(iFocus,vFocus);look.close()};
+$("#share").onclick=()=>{$("#text").value=summary();$("#feedback").textContent="复制后贴回对话。未选项会标为待定。";choices.showModal()};
+$("#copy").onclick=async()=>{
+ const area=$("#text");area.focus();area.select();
+ let ok=false;
+ try{await navigator.clipboard.writeText(area.value);ok=true}
+ catch{try{ok=document.execCommand("copy")}catch{}}
+ $("#feedback").textContent=ok?"已复制。请贴回对话。":"已选中文字。按 Ctrl+C 复制，或长按选择复制。";
+};
+$("#clear").onclick=()=>{
+ if(!confirm("要清空五族的选择和修改意见吗？"))return;
+ picks.fill(-1);notes.fill("");all(".notes input").forEach(b=>b.value="");mark();save();choices.close()
+};
+document.addEventListener("keydown",e=>{
+ if(!look.open||e.altKey||e.ctrlKey||e.metaKey)return;
+ if(e.key==="ArrowLeft"||e.key==="ArrowRight"){e.preventDefault();show(iFocus,vFocus+(e.key==="ArrowRight"?1:-1))}
+ if(e.key==="ArrowUp"||e.key==="ArrowDown"){e.preventDefault();show((iFocus+(e.key==="ArrowDown"?1:4))%5,vFocus)}
+ const j=letters.indexOf(e.key.toUpperCase());if(j>=0)show(iFocus,j)
+});
+matchMedia("(max-width:580px)").addEventListener("change",resize);
+resize();light();mark();
+</script></body></html>

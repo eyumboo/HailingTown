@@ -57,13 +57,20 @@ func _draw() -> void:
 		caption(["本体","巨钳","灯塔"][i],Vector2(726,y),17,WHITE)
 		caption(["击倒即获胜，半血以下转入狂潮","击破后，物理攻击威力减半","击破后，打断并封锁蓄力怒潮"][i],Vector2(971,y),19,WHITE,regular)
 	draw_line(Vector2(685,358),Vector2(1166,358),Color("51728a"),2)
+	_team_strip()
+	caption("已获纪念品   ·   引潮灯芯" if journey.boss_won else "首胜奖励   ·   引潮灯芯、潮晶 ×1",Vector2(925,510),21,GOLD)
+	caption("首领无法捕获，败北后全队恢复，可直接重试。",Vector2(925,540),16,PAPER,regular)
+	_buttons("开始挑战")
+
+
+func _team_strip() -> void:
 	var team: Array = journey.party
 	for i in 6:
 		var pos := Vector2(726+i*80,405)
 		plaque(Rect2(pos-Vector2(36,33),Vector2(72,66)),Color("22536a"),7)
 		if i < team.size():
 			var u: Dictionary = team[i]
-			var tex := Roster.texture(u.id)
+			var tex := Roster.texture(u.get("art",u.id))
 			var scale_px := minf(65.0/tex.get_width(),54.0/tex.get_height())
 			var size_px := tex.get_size()*scale_px
 			draw_texture_rect(tex,Rect2(pos-size_px*0.5,size_px),false,WHITE if u.hp else Color("677d89"))
@@ -71,11 +78,12 @@ func _draw() -> void:
 			draw_rect(Rect2(pos+Vector2(-31,64),Vector2(62,6)),INK)
 			draw_rect(Rect2(pos+Vector2(-31,64),Vector2(62.0*u.hp/u.max_hp,6)),TEAL)
 		else: caption("◇",pos,20,Color("658699"))
-	caption("已获纪念品   ·   引潮灯芯" if journey.boss_won else "首胜纪念品   ·   引潮灯芯",Vector2(925,510),21,GOLD)
-	caption("首领无法捕获，败北后全队恢复，可直接重试。",Vector2(925,540),16,PAPER,regular)
+
+
+func _buttons(action: String) -> void:
 	for i in 2:
 		var on := ready_to_fight == (i == 1)
 		var rect := FIGHT if i else PARTY
 		panel(rect,GOLD if on else BLUE,WHITE if on else TEAL)
-		caption("开始挑战" if i else "P   调整阵容",rect.get_center(),23,INK if on else WHITE)
+		caption(action if i else "P   调整阵容",rect.get_center(),23,INK if on else WHITE)
 	caption("← → 选择       Enter 确认",Vector2(928,687),17,WHITE,heavy,3)

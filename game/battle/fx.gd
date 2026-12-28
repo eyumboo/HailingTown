@@ -3,9 +3,10 @@ extends RefCounted
 
 const FIELD := Rect2(0, 142, 1280, 352)
 const HIT := 0.42
-const HEAVY := ["超压沸鸣","熔钟锤","深沟重拍","合极闪","坠峰冲","列阵沙垒","永夜封晶","丰藏压阵","霆云踏","虹线贯穿","终拍","破阵冲","烈焰冲撞", "涌浪回旋", "翠枝突刺", "赤焰奔袭","穿云长鸣","断崖横冲","熔光螺旋","青芒角击","双潮回旋","雷弧连闪",
+const TrialFx = preload("res://battle/trial_fx.gd")
+const HEAVY := ["破阵冲","烈焰冲撞", "涌浪回旋", "翠枝突刺", "赤焰奔袭","穿云长鸣","断崖横冲","熔光螺旋","青芒角击","双潮回旋","雷弧连闪",
 	"灯塔怒潮","裂礁连钳","翻甲冲撞"]
-const RUSH := ["青芒角击","踏沫跃","电蹄快步","沉锋潜袭","霆云踏","雪崩滚撞","越隙星爪","寻隙穿针","折返岚","丰藏压阵","再合裂羽","坠峰冲","轮甲还击","掠岸巡飞","撞击", "烈焰冲撞", "熔火角", "赤焰奔袭","碎石钳","断崖横冲","破阵冲","熔钟锤","循震伏击","剪影袭"]
+const RUSH := ["炭鳞暴冲","陶角裂盾","白礁重压","青芒角击","撞击", "烈焰冲撞", "熔火角", "赤焰奔袭","碎石钳","断崖横冲","破阵冲"]
 # 从外轮廓到亮芯。小图案内每个数字指向同一列色阶，点号留空。
 const PALETTES := {
 	"冰": [Color("424183"),Color("7194ec"),Color("99eaff"),Color("d2fdff"),Color("ffffff")],
@@ -280,9 +281,17 @@ static func ambient(canvas: CanvasItem, time: float) -> void:
 		_leaf(canvas, Vector2(x, y), turn, 2.0, PALETTES["无"], fade * 0.86)
 
 
+static func is_heavy(event: Dictionary) -> bool:
+	return event.get("signature",false) or event.get("trial_number", 0) in TrialFx.HEAVY or event.get("name", "") in HEAVY
+
+
+static func is_rush(event: Dictionary) -> bool:
+	return event.get("trial_number", 0) in TrialFx.RUSH or event.get("name", "") in RUSH
+
+
 ## 在角色背后压暗场地，前冲时让远景的速度线向后掠过。
 static func backdrop(canvas: CanvasItem, event: Dictionary, t: float) -> void:
-	var heavy: bool = event.name in HEAVY
+	var heavy := is_heavy(event)
 	var windup := smoothstep(0,0.16,t) - smoothstep(0.48,0.78,t)
 	var depth := 0.39 if heavy else 0.16
 	canvas.draw_rect(Rect2(0,-36,1280,720),Color(0.03,0.09,0.22,depth*windup))
@@ -305,7 +314,7 @@ static func wake(canvas: CanvasItem, event: Dictionary, t: float, center: Vector
 	if alpha <= 0: return
 	var palette: Array = PALETTES[event.element]
 	var side := 1.0 if event.side == 0 else -1.0
-	var heavy: bool = event.name in HEAVY
+	var heavy := is_heavy(event)
 	for i in (15 if heavy else 9):
 		var u := fposmod(i*0.37+t*3.4,1)
 		var at := center+Vector2(-side*45,-69.0+(i*31)%158)
@@ -328,8 +337,9 @@ static func action(canvas: CanvasItem, event: Dictionary, progress: float, sourc
 		"switch":
 			_switch(canvas, progress, source, PALETTES[element])
 		"attack":
-			var heavy: bool = event.get("name", "") in HEAVY
-			var rush: bool = not boss and event.name in RUSH
+			var heavy := is_heavy(event)
+			var rush := not boss and is_rush(event)
+			var number: int = event.get("trial_number", 0)
 			var aim := (target - source).normalized()
 			var origin := source + aim * 128.0 + Vector2(0, 9)
 			var contact := target - aim * (92.0 if rush else 50.0) + Vector2(0, 25)
@@ -340,7 +350,7 @@ static func action(canvas: CanvasItem, event: Dictionary, progress: float, sourc
 			if progress < HIT:
 				if rush:
 					_rush(canvas,progress,origin,signf(aim.x),element,heavy)
-				else:
+				elif number == 0 or not TrialFx.launch(canvas, number, progress/HIT, origin, contact, PALETTES[element],event.get("trial_hits",1)):
 					_launch(canvas, progress, origin, contact, element, heavy)
 			else:
 				# 击倒时提早让出画面给退场与替补。
@@ -348,6 +358,8 @@ static func action(canvas: CanvasItem, event: Dictionary, progress: float, sourc
 				var age := (progress - HIT) / (finish - HIT)
 				if age < 1.0:
 					_impact(canvas, age, contact, signf(aim.x), element, heavy)
+					if number > 0:
+						TrialFx.finish(canvas, number, age, source, target, PALETTES[element])
 
 
 static func _rush(canvas: CanvasItem, t: float, origin: Vector2, side: float, element: String, heavy: bool) -> void:

@@ -70,6 +70,7 @@ func _start() -> void:
 func _wait() -> void:
 	# A faster opponent may knock out all six 1-HP units before control returns.
 	for i in 200:
+		if ui.duel.runner.phase=="replace": _key(KEY_ENTER)
 		if ui.duel.runner.phase in ["choice","result"]: return
 		ui.duel._process(0.1)
 	_check(false,"player did not regain control")
@@ -128,6 +129,9 @@ func _play() -> void:
 	var first: Dictionary = ex.coast.positions.duplicate()
 	for i in 120: ui._process(1.0/60)
 	for id in first:
+		if preload("res://core/habitats.gd").trace(id):
+			_check(first[id]==ex.coast.positions[id] and not ex.coast.is_present(id),"distant trace "+id)
+			continue
 		_check(first[id] != ex.coast.positions[id] and ex._can_stand(ex.coast.positions[id]),"roams "+id)
 	_key(KEY_M)
 	await _snap("map")
@@ -139,11 +143,12 @@ func _play() -> void:
 	ex._advance(Vector2.LEFT,0.45)
 	ui._process(0.02)
 	_check(not progress.meadow,"walk back to town")
+	_click(ui.MENU_KEY.get_center())
 	_click(ui.ROAD_KEY.get_center())
 	ui._process(2)
 	await _snap("arrival")
 	for step in 130:
-		ex._advance(Vector2.RIGHT,1.0/60)
+		ex._advance(ex.player.position.direction_to(ex.coast.positions.lamp),1.0/60)
 		ui._process(1.0/60)
 		if ui.mode == ui.Mode.DUEL: break
 	_check(ui.mode == ui.Mode.DUEL,"walking into roaming snail")
@@ -186,6 +191,9 @@ func _play() -> void:
 		_check(progress.party.size()+progress.storage.size()==size_before+1 and progress.party.size()<=6,"grant once and respect capacity")
 		if id == "ray": await _snap("sent")
 		_key(KEY_ENTER)
+		if ui.comic != null:
+			_key(KEY_ESCAPE)
+			_check(ui.comic == null and ui.mode == ui.Mode.WALK,"close evolution before walking")
 		if id == "reed":
 			_key(KEY_P)
 			_key(KEY_3)
