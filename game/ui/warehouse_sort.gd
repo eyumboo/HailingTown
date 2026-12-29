@@ -125,7 +125,7 @@ func handle(event: InputEvent) -> void:
 
 func _member(i: int, x: float, y: float) -> void:
 	var member: Dictionary = snapshot[i]
-	var image := Roster.texture(member.get("art",member.id))
+	var image := preload("unit_portrait.gd").texture(member)
 	var extent := image.get_size()
 	extent *= 48.0/maxf(extent.x,extent.y)
 	draw_texture_rect(image,Rect2(Vector2(x,y)-extent/2,extent),false)

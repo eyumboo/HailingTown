@@ -123,7 +123,7 @@ func _verify_footprints() -> void:
 			if step: _check(size.length()>last*.83,id+" shape")
 			last = size.length()
 			tests+=1
-	_check(all_ids.size()==58 and tests==164,"adventure forms")
+	_check(all_ids.size()==120 and tests==344,"adventure forms")
 	for zone: String in ["town","meadow","shore","forest","vault"]:
 		ui._go(zone,Vector2.ZERO)
 		ui.grace = 80

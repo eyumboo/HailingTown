@@ -6,6 +6,15 @@ const Hidden := preload("res://world/hidden_life.gd")
 const Habitats := preload("res://core/habitats.gd")
 const Habits := preload("res://world/habits.gd")
 const Explorer := preload("res://core/explorer.gd")
+const Bay := preload("res://world/bay/ecology.gd")
+const BayMap := preload("res://world/bay/layout.gd")
+const Sand := preload("res://world/amber/layout.gd")
+const SkyMap := preload("res://world/sky/layout.gd")
+const SkyLife := preload("res://world/sky/ecology.gd")
+const BAY_STROLL := {
+	"bud03":Vector2(834,703),"bud05":Vector2(1306,479),"bud07":Vector2(1182,563),
+	"bud08":Vector2(657,646),"bud09":Vector2(822,680),"bud11":Vector2(1050,386),
+}
 
 # 各处取景的主角绕行中心和野外观察点。暗道保留原有水域、蛛丝与泉边落脚点。
 const LOCATIONS := {
@@ -25,6 +34,16 @@ const LOCATIONS := {
 	"迎风桥栏":[Vector2(695,257),Vector2(505,222)],
 	"枕木道床":[Vector2(506,333),Vector2(700,301)],
 	"货运栈台":[Vector2(971,647),Vector2(1166,679)],
+	"灰烬礁":[Vector2(682,490),Vector2(491,460)],
+	"泥泉":[Vector2(436,456),Vector2(629,521)],
+	"苗圃":[Vector2(389,530),Vector2(581,519)],
+	"撞钟索":[Vector2(997,595),Vector2(1190,572)],
+	"盐脊":[Vector2(526,425),Vector2(336,360)],
+	"盐风坡":[Vector2(760,336),Vector2(950,373)],
+	"冷泉":[Vector2(681,442),Vector2(876,356)],
+	"月池":[Vector2(861,366),Vector2(1057,360)],
+	"暗涌":[Vector2(425,527),Vector2(612,496)],
+	"穹顶下":[Vector2(787,466),Vector2(980,391)],
 }
 const SIDE_PATHS := {
 	"ex40":Vector2(563,513), "ex43":Vector2(496,489), "ex44":Vector2(1018,500), "ex45":Vector2(828,614),
@@ -37,7 +56,20 @@ const HALF := STRAIGHT+PI*RADIUS
 
 
 static func _motion(id: String, step: int) -> String:
+	if id in SkyLife.STROLL: return SkyLife.mode(id)
 	match id:
+		"sun03","sun09","sun12","sun16","sun17": return "fly"
+		"sun02","sun11","sun18","sun20": return "crawl"
+		"sun06","sun07","sun15": return "swim"
+		"sun01","sun05","sun08": return "heavy"
+		"sun10","sun14": return "hop"
+		"bud03","bud07","bud08","bud09","bud11": return "swim"
+		"bud05": return "crawl"
+		"bay01": return "fly" if step>0 else "hop"
+		"bay02","bay04","bay07","bay09": return "swim"
+		"bay03": return "hop"
+		"bay05","bay10": return "crawl"
+		"bay08": return "bell"
 		"ex24": return "web"
 		"ex44": return "bell"
 		"ex04","ex30","ex42": return "fly" if step>0 else "crawl"
@@ -56,6 +88,8 @@ static func _sizes(id: String, stage: int, raw: Vector2) -> Array:
 	var h := minf(51,Companion.SIZES.get(id,29)+7*stage)
 	var w := 43.0+9*stage
 	var pet := (raw*minf(w/raw.x,h/raw.y)).round()
+	if id in Bay.PLAN: return [pet,Bay.field_size(raw)]
+	if id in SkyLife.STROLL or id.begins_with("sun"): return [pet,SkyLife.field_size(raw)]
 	var wild_h := float(Hidden.SITES[id][1] if id in Hidden.SITES else Field.SIZES[id])
 	return [pet,(raw*wild_h/raw.y).round()]
 
@@ -134,13 +168,38 @@ static func _wild(id: String, mode: String, t: float, span: float) -> Dictionary
 	return {"offset":at,"lift":lift,"tilt":tilt,"right":dir>0,"rest":rest,"pace":pace,"activity":activity}
 
 
+# 预览动线与巢点分开，绕开廊柱、水岸和台阶。
+const AMBER_STROLL := {
+	"sun03":Vector2(820,384),"sun04":Vector2(565,784),"sun06":Vector2(566,261),
+	"sun07":Vector2(1014,755),"sun08":Vector2(948,802),"sun09":Vector2(1309,706),
+	"sun10":Vector2(200,698),"sun11":Vector2(331,261),"sun12":Vector2(1218,444),
+	"sun13":Vector2(771,684),"sun16":Vector2(621,419),"sun18":Vector2(1198,563),
+	"sun19":Vector2(1259,660)
+}
+
+
 static func sample(form: Dictionary, elapsed: float) -> Dictionary:
 	var id: String = form.id
 	var t := fposmod(elapsed,CYCLE)
 	var phase := TAU*t/CYCLE
 	var habitat := Habitats.spot(id)
-	var base: Vector2 = SIDE_PATHS[id] if id in SIDE_PATHS else LOCATIONS[habitat][0]
-	var spot: Vector2 = Hidden.SITES[id][0] if id in Hidden.SITES else LOCATIONS[habitat][1]
+	var base: Vector2
+	var spot: Vector2
+	if id in Habitats.TALES:
+		spot = {"sun15":Vector2(592,478),"sun16":Vector2(831,483),"sun17":Vector2(681,619),"sun18":Vector2(988,563),"sun19":Sand.SITES.sunken.tale,"sun20":Sand.SITES.mirage.tale}[id]
+		base=AMBER_STROLL.get(id,spot+Vector2(-210,0))
+	elif id.begins_with("sun"):
+		spot=Sand.NESTS[Habitats.zone(id)][id]
+		base=AMBER_STROLL.get(id,spot+Vector2(-190 if spot.x>450 else 210,0))
+	elif id in SkyLife.STROLL:
+		spot = SkyMap.NESTS[Habitats.zone(id)][id]
+		base = SkyLife.STROLL[id]
+	elif id in BAY_STROLL:
+		spot = BayMap.NESTS[Habitats.zone(id)][id]
+		base = BAY_STROLL[id]
+	else:
+		base = SIDE_PATHS[id] if id in SIDE_PATHS else LOCATIONS[habitat][0]
+		spot = Hidden.SITES[id][0] if id in Hidden.SITES else LOCATIONS[habitat][1]
 	var sizes := _sizes(id,form.stage,form.rare.get_size())
 	var pet: Vector2 = sizes[0]
 	var wild: Vector2 = sizes[1]

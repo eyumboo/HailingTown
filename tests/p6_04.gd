@@ -77,7 +77,7 @@ func _old(version: int) -> Dictionary:
 	var reserve := high.duplicate(true)
 	reserve.merge({"id":"reed", "hp":0}, true)
 	var stored := high.duplicate(true)
-	stored.merge({"id":"ray","level":6,"hp":21,"moves":[4,1,2,3]}, true)
+	stored.merge({"id":"ray","level":10,"hp":21,"moves":[4,1,2,3]}, true)
 	data.party = [high, reserve]
 	data.storage = [stored]
 	if version == 2: return data
@@ -185,17 +185,17 @@ func _items() -> bool:
 	j.bag.crystal = 1
 	j.use_item("crystal", 0)
 	_check(j.party[0].stage==0 and j.bag.crystal==1 and j.evolutions.is_empty(), "1 级不能提前进化")
-	Growth.award(j.party[0],108)
+	for lv in range(1, 8): Growth.award(j.party[0], Growth.needed(lv))
 	j.use_item("crystal", 0)
-	_check(j.party[0].level == 4 and j.party[0].stage == 1 and j.bag.crystal == 0, "潮晶提前一段")
+	_check(j.party[0].level == 8 and j.party[0].stage == 1 and j.bag.crystal == 0, "潮晶提前一段")
 	_check(j.evolutions == [{"id":"ember", "from":0, "to":1}], "进化事件格式")
 	j.bag.crystal = 2
 	j.use_item("crystal", 0)
-	_check(j.party[0].stage==1 and j.bag.crystal==2, "4 级无法连进两段")
-	Growth.award(j.party[0],228)
+	_check(j.party[0].stage==1 and j.bag.crystal==2, "8 级无法连进两段")
+	for lv in range(8, 18): Growth.award(j.party[0], Growth.needed(lv))
 	j.use_item("crystal", 0)
 	j.use_item("crystal", 0)
-	_check(j.party[0].stage == 2 and j.bag.crystal == 1 and j.evolutions.size() == 2, "满阶不消耗")
+	_check(j.party[0].level == 18 and j.party[0].stage == 2 and j.bag.crystal == 1 and j.evolutions.size() == 2, "满阶不消耗")
 	for i in 300: j.bag["kind%d" % i] = i + 999999
 	j.bag.chest = 9007199254740993
 	_check(j.save(), "背包不设格数与堆叠上限")
@@ -219,10 +219,16 @@ func _forms() -> bool:
 		j.storage.append(u)
 		j.collect_evolutions()
 		_check(u.stage == 0, "未达等级 " + id)
+		if id in ["sun15","sun16","sun18","sun19"]:
+			u.level = 40
+			Growth.ensure(u)
+			j.collect_evolutions()
+			_check(Forms.count_for(id)==(2 if id in ["sun15","sun19"] else 1) and u.stage==0 and u.hp==0 and j.evolutions.size()==total,"列传觉醒和单形态不随等级进化 "+id)
+			continue
 		var steps := 1 if id in TWO_STAGE else 2
 		_check(Forms.count_for(id) == steps + 1, "形态数量 " + id)
 		for i in steps:
-			var goal := 8 if steps == 1 else (6 if i == 0 else 10)
+			var goal := 10 if i == 0 else 20
 			u.level = goal - 1
 			j.collect_evolutions()
 			_check(u.stage == i, "临界等级前不进化 " + id)
@@ -234,7 +240,7 @@ func _forms() -> bool:
 			_check(j.evolutions.back() == {"id":id,"from":i,"to":i+1}, "逐段排队 " + id)
 		j.collect_evolutions()
 		_check(j.evolutions.size() == total and u.moves == [0,1,2,3], "重复收集不重复演出 " + id)
-	_check(total == 106 and j.storage.size() == 58, "58 族由初形进化到终形共 106 次")
+	_check(total == 222 and j.storage.size() == 120, "120 族按等级进化共 222 次")
 	_check(j.save() and _read().storage == j.storage and _read().evolutions.is_empty(), "全形态队伍存读")
 	return true
 
@@ -243,12 +249,15 @@ func _rewards() -> bool:
 	for kind in ["won", "caught", "escaped", "lost", "trainer", "boss"]:
 		var j := Journey.new()
 		j.travel_to("shore")
-		var level := 4 if kind=="boss" else 5
+		var level := 9
 		j.party[0] = _unit("tide",level)
 		j.party[0].xp = Growth.needed(level) - 1
-		var enemy := _unit("ex31",10)
+		var enemy := _unit("ex31",20)
 		enemy.hp = 17
 		for id in ["reed", "spark", "crag", "oat"]: j.party.append(_unit(id))
+		if kind == "boss":
+			j.party[1] = _unit("tide",4)
+			j.party[1].xp = Growth.needed(4) - 1
 		var start := j.bag.duplicate()
 		var state := {"outcome":"won", "used":[0], "teams":[j.party.duplicate(true), [enemy]]}
 		if kind == "trainer":
@@ -267,8 +276,10 @@ func _rewards() -> bool:
 			continue
 		_check(j.party[0].stage == 1 and j.evolutions[0].id == "tide", "结算自动进化 " + kind)
 		if kind == "boss":
-			_check(j.party[0].level == 6 and j.unlock_report.contains(j.party[0].name+"「贝心回潮」")
-					and j.party[0].moves == [0,1,2,3], "同时跨过进化与解锁等级时提示进化后名称，四槽不变")
+			_check(j.party[0].level == 10 and j.party[1].level == 5 and j.party[1].stage == 0
+					and j.unlock_report.contains(j.party[1].name+"「贝心回潮」")
+					and j.party[0].moves == [0,1,2,3] and j.party[1].moves == [0,1,2,3],
+					"同时触发参战者进化和后备解锁，按个体提示名称且四槽不变")
 		if kind == "caught":
 			_check(j.bag.crystal == 0 and j.bag.chest == start.chest + 1 and j.storage[0].stage == 2 and j.evolutions.size() == 3,
 					"满队捕获高等级精灵，入仓补齐形态并补给")
@@ -414,18 +425,18 @@ func _guide() -> bool:
 		j.travel_to(zone)
 		g.browse(j)
 		await _frame(g)
-		_check(g.seen == {"ember":true,"tide":true} and g.owned.is_empty() and g.labels.has("已见  2 / 58")
-				and g.labels.has("已获  0 / 58") and g.labels.has("借用中"), "跨区初始图鉴 " + zone)
+		_check(g.seen == {"ember":true,"tide":true} and g.owned.is_empty() and g.labels.has("已见  2 / 120")
+				and g.labels.has("已获  0 / 120") and g.labels.has("借用中"), "跨区初始图鉴 " + zone)
 		_key(g, KEY_F)
 	_check(closed_count == Journey.ZONES.size(), "各地图关闭图鉴")
 	var all := Habitats.IDS
-	_check(Species.WILD == all and all.size() == 58 and Guide.STARTS == [0,6,11,16,21,27,33,38,43,48,53], "58 族与分页编号")
+	_check(Species.WILD == all and all.size() == 120 and Guide.STARTS == [0,6,11,16,21,27,33,38,43,48,53,58,63,68,73,78,83,88,94,100,105,110,114], "120 族与分页编号")
 	g._select(0)
 	for id in all:
 		await _frame(g)
 		var loan: bool = id in ["ember","tide"]
 		if loan:
-			_check(g.unit.id == id and g.skills.size() == 9 and g.labels.has("借用中"), "已见的借用伙伴 " + id)
+			_check(g.unit.id == id and g.skills.size() == 10 and g.labels.has("借用中"), "已见的借用伙伴 " + id)
 		else:
 			_check(g.unit.id == id and g.skills.is_empty() and g.labels.has(Guide.HINTS[id]), "未见线索 " + id)
 		_key(g, KEY_R)
@@ -436,9 +447,9 @@ func _guide() -> bool:
 	j.discover("warden")
 	j.storage = [_unit("ex10")]
 	g.browse(j)
-	_check(g.seen.size() == 58 and g.seen.has_all(all) and g.owned == {"ex10":true}, "只展示可捕获族")
+	_check(g.seen.size() == 120 and g.seen.has_all(all) and g.owned == {"ex10":true}, "只展示正式家族")
 	_key(g, KEY_Q)
-	_check(g.page == 10 and g.unit.id == "ex45", "向前翻页环绕")
+	_check(g.page == 22 and g.unit.id == "sun15", "向前翻页环绕")
 	_click(g, Guide.NEXT)
 	_check(g.page == 0 and g.unit.id == "reed", "鼠标翻页环绕")
 	_key(g, KEY_E)
@@ -449,8 +460,8 @@ func _guide() -> bool:
 	seed(600004)
 	var expected := randi()
 	seed(600004)
-	for page in 11:
-		_check(g.page == page and g._page_size() == (6 if page in [0,4,5] else 5), "每页数量")
+	for page in Guide.STARTS.size():
+		_check(g.page == page and g._page_size() == (6 if page in [0,4,5,17,18,22] else 4 if page==21 else 5), "每页数量")
 		for row in g._page_size():
 			_click(g, g._card(row))
 			var id: String = all[Guide.STARTS[page]+row]
@@ -465,7 +476,7 @@ func _guide() -> bool:
 				await _frame(g)
 				_check(g.stage == stage and g.unit.art == Forms.art(id, stage) and g.labels.has(Forms.title(id,stage)),
 						"形态图名 " + id + str(stage))
-				_check(g.labels.has(region) and g.labels.has(g.skills[8].info), "分布和专属 " + id)
+				_check(g.labels.has("列传限定" if id in Habitats.TALES else region) and g.labels.has(g.skills[8].info), "分布和专属 " + id)
 				if stage == 0:
 					for i in places.size():
 						var area: String = places[i]
@@ -480,7 +491,8 @@ func _guide() -> bool:
 				rendered += 1
 			_key(g, KEY_R)
 			_check(g.stage == 0, "R 循环回初形 " + id)
-			for n in 9:
+			_check(g.skills.size() == 10 and g.skills[9].advanced and g.skills[9].level == 25, "十招含高阶 " + id)
+			for n in 10:
 				_click(g, g._chip(n))
 				await _frame(g)
 				_check(g.skill == n, "技能点选 " + id + str(n))
@@ -488,9 +500,9 @@ func _guide() -> bool:
 			_key(g, KEY_TAB)
 			_check(g.chart and Guide.TYPES[g.attack] == g.unit.element, "进入克制表 " + id)
 			_click(g, Guide.BOOK)
-			_check(g.stage == 1 and g.index == all.find(id), "从克制表返回原形态")
+			_check(g.stage == mini(1,Forms.count_for(id)-1) and g.index == all.find(id), "从克制表返回原形态")
 		_key(g, KEY_PAGEDOWN)
-	_check(rendered == 164 and g.page == 0 and j.storage[0].stage == 0 and j.evolutions.is_empty(), "164 种形态预览不改存档")
+	_check(rendered == 344 and g.page == 0 and j.storage[0].stage == 0 and j.evolutions.is_empty(), "344 种形态预览不改存档")
 	_check(randi() == expected, "图鉴预览不重抽个体值")
 	_key(g, KEY_TAB)
 	await _frame(g)

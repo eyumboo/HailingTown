@@ -1,0 +1,42 @@
+海铃镇 0.2.15 · 风带来的故事 · 全篇演出
+2026-12-29    Godot 4.5.1 stable    Windows x64    OpenGL 3.3    1280 × 720
+
+交付
+build/Hailing-v0.2.15-Story/Hailing.exe    603943400 字节
+SHA-256  9B9F99162ECE6FFFA1E28D986E29D7DA572EB5B035E0A8432683760979386B76
+build/Hailing-v0.2.15-Story-Windows.zip    540077676 字节
+SHA-256  6F58EA732FF73DD2DECF98479F26187A42AC9D09646F8CB3FF274A6C79F3B9F6
+压缩包解出独立目录。逐一核对 Hailing.exe、PLAY.md、LICENSE.txt、COPYRIGHT.txt 的 SHA-256。与最终构建一致。
+保留原 0.2.15 样板包。未改变正式用户目录、存档名、槽位和数据版本。
+
+回归范围
+按 tools/demo.ps1 登记的用例，隔离 APPDATA 与 LOCALAPPDATA，逐组检查进程结果、预期输出与引擎日志。
+源码 174 / 174 组，发行程序 170 / 170 组。两组日志均无 ERROR 或 WARNING。导入、导出不计作回归。
+旧版的逐帧按键测试中，原实验室模式或指定脚本使用 --compact-story 以保留原对白时序。新增演出、正式主线、地图、双主角、读档按正常模式单独验收。
+记录目录 .tools/runtime-p23-00/ 下的 check-final.txt、regression/、verifywin-final.txt、release-locked/。
+七份专项交接及独立测试入口见 协作/演出量产0215.md。三个原片继续使用 script.gd，新九片使用 score.gd。
+
+重点验证
+- p23_reels.gd 试映时序 295 项。选角 T、Tab 切换、Q/E 翻页、鼠标选片、暂停、定位、重播和返回均已检查。P 连播十二段，N 只连播九段，两者均不写旅行存档。正式程序图形录制 14011 项、76 张抽帧与 6810 帧录像。
+- p23_route.gd 无界面 109 项，最终程序实机 118 项。女主新档序章、两次到达、五次首胜、回到风羽镇，九次动画进入、跳过或播完、恢复输入、重读进度。灯塔挑战回到挑战页，其余对战回地图。重复首胜标记不会重新发奖。沿用 p12_tour、p21_trip、p22_stage 核对收养、神鸟与祭坛。
+- p23_road.gd 无界面 275 项，窗口 301 项，实机录像 4320 帧。24 张地图首访、原地 F8、自由走动、进图对白与提示、离场清理、重进不重复、道具与奖励核对。调整珊瑚墓园的返程路牌、赤铜矿场土堆落点与贝灯港牌子。地图演出是独立绘制层，不添加战斗或随机事件。
+- p23_02.gd 核对新增 42 句字幕、43 个音效点、四区短演出和双主角。原片 13 句字幕、13 个音效点。p23_01、p23_03、p23_04、p23_crab、p23_mother、p23_epilogue 分别核对剧情演出素材与动作。
+- p22_continue.gd 三进程读写。0.2.14 写入、解压版游玩、再读共 20 项。0.2.15 样板包写入、解压版游玩、再读共 23 项。保留角色、队伍、昵称、首胜、道具、金币和站台位置。回到风羽镇补完尾声，复访后奖励未重复。日志见 upgrade23291402、upgrade23291502。
+- 以上使用隔离存档、高等级测试队、预置通行条件及分段地图跳转。五场首领战以游戏自动选招跑到结算。未进行从新档到结局的全程人工通关。
+
+视频核验
+女主重点演出取自最终 Windows 程序，男主路遇取自工程窗口。使用游戏自带乐曲、环境声和音效，按时间表离线混音。无额外配音。
+三个视频逐一完全解码，H.264 1280 × 720，30 fps，AAC 48 kHz 双声道。核对章节名、起点、帧数与音量峰值。
+Hailing-v0.2.15-Story-new.mp4     09 章  169 秒  5070 帧  -7.7 dB
+Hailing-v0.2.15-Story-full.mp4    12 章  227 秒  6810 帧  -7.7 dB
+Hailing-v0.2.15-Story-road.mp4    24 章  144 秒  4320 帧  -7.9 dB
+Hailing-v0.2.15-Story-scenes.png  从新九段实机画面中按顺序抽取九帧。
+日志见 official.log、route-final.log、mapfinal.log、verify-new.txt、verify-full.txt、verify-road.txt。
+
+复跑
+在项目根目录使用 PowerShell。全套可运行 .\tools\demo.ps1 -TestOnly，去掉 -TestOnly 还会重建发行程序与压缩包。
+单组复测时将 APPDATA、LOCALAPPDATA 指向独立临时目录。测试程序和录屏请使用不同输出目录。
+& .\.tools\godot\Godot_v4.5.1-stable_win64_console.exe --headless --path game --quit-after 4000 --script ../tests/p23_route.gd
+& .\build\Hailing-v0.2.15-Story\Hailing.exe --audio-driver Dummy --disable-vsync --resolution 1280x720 --quit-after 16000 --script "$PWD/tests/p23_reels.gd" -- --shots="$PWD/.tools/film-check" --record
+python -X utf8 tools/story_preview.py .tools/film-check --ffmpeg .tools/preview/imageio_ffmpeg/binaries/ffmpeg-win-x86_64-v7.1.exe --prefix build/film-check
+换用 p23_road.gd 与独立目录可复录 24 处地图演出。

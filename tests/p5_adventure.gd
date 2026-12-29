@@ -183,7 +183,8 @@ func _equip() -> void:
 	_key(KEY_I)
 	_key(KEY_TAB)
 	var detail = ui.team_panel.detail
-	_check(detail.skills.size()==9 and detail.skills[8].signature and detail.skills[8].level==5, "skill book")
+	_check(detail.skills.size()==10 and detail.skills[8].signature and detail.skills[8].level==5
+			and detail.skills[9].advanced and detail.skills[9].level==25, "skill book")
 	_key(KEY_4)
 	for i in 5: _key(KEY_DOWN)
 	_check(detail.pick==8,"select signature")

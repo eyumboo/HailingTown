@@ -1,10 +1,16 @@
 # 海铃镇 · GitHub 发布交接
 
-[公开仓库](https://github.com/eyumboo/HailingTown) · [v0.2.11 预发布](https://github.com/eyumboo/HailingTown/releases/tag/v0.2.11) · [对应源码](https://github.com/eyumboo/HailingTown/tree/4c426944ca9844930d2af6434a51d5925b9c4e38)
+[公开仓库](https://github.com/eyumboo/HailingTown) · [v0.2.18 预发布](https://github.com/eyumboo/HailingTown/releases/tag/v0.2.18) · [逐版更新与影像](../CHANGELOG.md)
 
-## 本次上传
+## 12 月 29 日开发批次 · 0.2.12 至 0.2.18
 
-按用户要求公开仓库，访客无需登录即可查看源码、开发记录和实机截图，并直接下载试玩包。默认分支为 `master`，远端为 `origin/master`。0.2.11 仍待试玩验收。预发布标签 `v0.2.11` 对应提交 `4c42694`，保留此前 6 次提交。
+按用户要求公开本轮成果。最新可玩包为 [Windows x64 0.2.18](https://github.com/eyumboo/HailingTown/releases/download/v0.2.18/Hailing-v0.2.18-Windows.zip)。本地共七个版本、八次打包，0.2.15 的样板与全篇分别记录。中间版本只有各自的成品和记录，源码按最终快照发布，未补造中间标签。
+
+发布附件含最新试玩包、11 部视频、四张剧情或精灵总览、[119 张截图](https://github.com/eyumboo/HailingTown/releases/download/v0.2.18/Hailing-v0.2.12-to-0.2.18-Screenshots.zip)和[校验清单](https://github.com/eyumboo/HailingTown/releases/download/v0.2.18/SHA256SUMS.txt)。网页看图从首页和更新日志进入。联测范围见[原版记录](../docs/p26-verify.txt)。交给 00 留档，0.2.18 的试玩反馈和后续调整由用户决定。
+
+## 历史上传 · [v0.2.11 预发布](https://github.com/eyumboo/HailingTown/releases/tag/v0.2.11)
+
+访客无需登录即可查看源码、开发记录和实机截图，并直接下载试玩包。默认分支为 `master`，远端为 `origin/master`。0.2.11 已通过试玩。预发布标签 `v0.2.11` 对应提交 `4c42694`，保留此前 6 次提交。
 
 | 下载内容 | 打开方式 |
 | --- | --- |
@@ -35,4 +41,4 @@ git ls-remote origin refs/tags/v0.2.11
 
 ## 待同步
 
-无新增玩法决定。珍稀形态的验收及正式投放仍由用户决定。
+无新增玩法决定。珍稀精灵已于 0.2.12 投放野外。

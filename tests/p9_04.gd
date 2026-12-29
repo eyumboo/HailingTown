@@ -82,14 +82,25 @@ func _state(j: Journey, kind: String, outcome := "won", level := 1) -> Dictionar
 
 func _forms() -> bool:
 	var ids := Forms.LOCAL.keys() + Forms.NAMES.keys()
-	_check(ids.size() == 58, "当前家族数量")
+	_check(ids.size() == 120, "当前家族数量")
 	for id in ids:
-		var steps := [8] if Forms.count_for(id) == 2 else [6, 10]
+		if id in ["sun15","sun16","sun18","sun19"]:
+			var story := _read()
+			var unit := _unit(id,40)
+			story.party = [unit]
+			story.bag.crystal = 1
+			story.collect_evolutions()
+			var report := story.use_item("crystal",0)
+			_check(Forms.count_for(id)==(2 if id in ["sun15","sun19"] else 1) and Forms.threshold(id,0)==0 and Forms.crystal_level(id,0)==0,id+" 非等级进化")
+			_check(unit.stage==0 and story.evolutions.is_empty() and story.bag.crystal==1 and report.contains("列传")== (id in ["sun15","sun19"]),id+" 满级不可用潮晶")
+			continue
+		var steps := [10] if Forms.count_for(id) == 2 else [10, 20]
 		for i in steps.size():
 			_check(Forms.threshold(id, i) == steps[i] and Forms.crystal_level(id, i) == steps[i] - 2,
 					"%s 第 %d 阶的自动与提前进化" % [id,i])
 		_check(Forms.threshold(id, steps.size()) == 0 and Forms.crystal_level(id, steps.size()) == 0,
 				"终形无下一阶 " + id)
+		_check(id in Species.DATA, "可生成对应家族 " + id)
 		if id not in Species.DATA: continue
 		var j := _read()
 		var early := _unit(id)
@@ -127,7 +138,7 @@ func _forms() -> bool:
 	for slot in [-1, 0, 1]: j.use_item("crystal", slot)
 	_check(j.bag.crystal == 1 and j.evolutions.is_empty(), "错误目标与无进化路线不扣除")
 	j.bag.crystal = 0
-	j.party = [_unit("tide", 4)]
+	j.party = [_unit("tide", 8)]
 	j.use_item("crystal", 0)
 	_check(j.bag.crystal == 0 and j.party[0].stage == 0, "无晶无法进化")
 	return true
@@ -201,9 +212,9 @@ func _experience() -> bool:
 		j.vault.bell_a = true
 		j.vault.bell_b = true
 		j.vault.elite = kind == "boss"
-		j.party = [_unit("ember", 5), _unit("tide", 2), _unit("crag", 4), _unit("reed", 3), _unit("lamp", 17)]
+		j.party = [_unit("ember", 9), _unit("tide", 2), _unit("crag", 8), _unit("reed", 7), _unit("lamp", 17)]
 		j.storage = [_unit("oat")]
-		j.party[0].xp = Growth.needed(5) - 1
+		j.party[0].xp = Growth.needed(9) - 1
 		j.party[0].points[1] = 2
 		j.collect_evolutions()
 		j.evolutions.clear()
@@ -222,18 +233,18 @@ func _experience() -> bool:
 		var awards := [full, full, full >> 1, (full * 3) >> 2, full >> 1]
 		for i in entrants.size():
 			_check(_xp(entrants[i]) == before[i] + awards[i], "%s 槽 %d 按开战时等级结算" % [kind, i])
-		var after_level := 7 if full == 64 else 6
-		_check(_xp(j.storage[0]) == 0 and entrants[0].stage == 1 and entrants[0].level == after_level
+		_check(_xp(j.storage[0]) == 0 and entrants[0].stage == 1 and entrants[0].level == 10
 				and Growth.free_points(entrants[0]) == idle and entrants[0].points[1] >= 2, kind + " 不动仓库和旧分配")
 		_check(j.last_report.contains("追赶+%d" % awards[3]) and j.last_report.contains("后备+%d" % awards[2])
 				and j.last_report.contains("自动加点"), kind + " 追赶、普通及自动加点提示")
 	var j := _read()
-	j.party = [_unit("ember", 2), _unit("tide", 20), _unit("ray", 18), _unit("lamp", 19)]
+	j.party = [_unit("ember", 2), _unit("tide", 40), _unit("ray", 38), _unit("lamp", 39), _unit("oat", 35)]
 	var won := _state(j, "wild")
 	won.used = [0, 1]
 	j.finish(won)
-	_check(j.party[1].xp == 0 and j.party[2].xp == 24 and j.party[3].xp == 16,
+	_check(j.party[1].level == 40 and j.party[1].xp == 0 and j.party[2].xp == 24 and j.party[3].xp == 16,
 			"最高参战者可为中途换上的满级成员")
+	_check(j.party[4].xp == 32 and j.last_report.contains("带练+32"), "落后满级队员五级的后备获得全部经验")
 	var before := j.party.duplicate(true)
 	for outcome in ["escaped", "lost"]:
 		j.finish(_state(j, "wild", outcome))
@@ -245,17 +256,19 @@ func _experience() -> bool:
 	j.finish_boss(_state(j, "beacon"))
 	var lead: Dictionary = j.party[0]
 	_check(lead.level == 6 and Growth.free_points(lead) == 9 and lead.moves == [0,1,2,3]
-			and j.unlock_report.contains(Forms.title("ember",1) + "「" + Growth.skills(lead)[8].name + "」")
-			and j.evolutions == [{"id":"ember","from":0,"to":1}], "连升两级只分配新增六点，解锁保留四槽并进化")
+			and j.unlock_report.contains(Forms.title("ember",0) + "「" + Growth.skills(lead)[8].name + "」")
+			and lead.stage == 0 and j.evolutions.is_empty(), "连升两级只分配新增六点，解锁保留四槽与初形")
 	j.party = [_unit("ex01",19), _unit("tide",18), _unit("reed",17)]
 	j.party[0].xp = Growth.needed(19) - 1
 	j.collect_evolutions()
+	j.evolutions.clear()
 	j.finish(_state(j, "wild"))
 	var skin := preload("res://ui/station_skin.gd").new()
 	skin._ready()
 	var width := skin.heavy.get_string_size(j.last_report, HORIZONTAL_ALIGNMENT_LEFT, -1, 17).x
 	skin.free()
 	_check(j.last_report.contains("抱烬小熊猫") and width <= 525, "三档经验与长名字升级提示适配野战结算")
+	_check(j.evolutions == [{"id":"ex01","from":1,"to":2}], "升到 20 级只演出一次终形进化")
 	return true
 
 
@@ -267,12 +280,12 @@ func _route() -> bool:
 	_check(_xp(lead) == 168 and lead.level == 5 and lead.stage == 0 and not j.unlock_report.is_empty(),
 			"三胜三捕先学专属技")
 	j.finish_trainer(_state(j, "trainer"))
-	_check(_xp(lead) == 216 and lead.level == 6 and lead.stage == 1 and j.unlock_report.is_empty(),
-			"训练师胜利后自然进一段")
+	_check(_xp(lead) == 216 and lead.level == 6 and lead.stage == 0 and j.unlock_report.is_empty(),
+			"训练师胜利后仍是初形，专属技不重复提示")
 	for i in 3: j.finish(_state(j, "wild"))
 	j.finish(_state(j, "wild", "caught"))
-	_check(_xp(lead) == 336 and lead.level == 8 and lead.stage == 1 and Forms.crystal_level(lead.id,1) == 8,
-			"再三胜一捕可提前终形")
+	_check(_xp(lead) == 336 and lead.level == 8 and lead.stage == 0 and Forms.crystal_level(lead.id,0) == 8,
+			"再三胜一捕达到首次潮晶门槛")
 	j.travel_to("vault")
 	j.vault_action("bell_a")
 	j.vault_action("bell_b")
@@ -280,8 +293,18 @@ func _route() -> bool:
 	j.finish_vault(_state(j, "boss"))
 	j.travel_to("forest")
 	j.finish(_state(j, "wild", "caught"))
-	_check(_xp(lead) == 488 and lead.level == 10 and lead.stage == 2 and Growth.free_points(lead) == 0,
-			"精英与巨龟胜利后再捕一次，未消耗潮晶自然终形")
+	_check(_xp(lead) == 488 and lead.level == 10 and lead.stage == 1 and Growth.free_points(lead) == 0,
+			"精英与巨龟胜利后再捕一次，自然进化到中形")
+	_check(j.evolutions == [{"id":"ember","from":0,"to":1}], "10 级仅进一段")
+	var crystals: int = j.bag.crystal
+	for i in 27: j.finish(_state(j, "wild"))
+	_check(_xp(lead) == 1352 and lead.level == 18 and lead.stage == 1 and Forms.crystal_level(lead.id,1) == 18,
+			"18 级达到第二次用晶门槛，仍可等待自然进化")
+	for i in 8: j.finish(_state(j, "wild"))
+	_check(_xp(lead) == 1608 and lead.level == 20 and lead.stage == 2 and Growth.free_points(lead) == 0
+			and j.bag.crystal == crystals, "20 级自然终形，未消耗潮晶")
+	var lead_events := j.evolutions.filter(func(event): return event.id == lead.id)
+	_check(lead_events == Forms.sequence(lead.id), "分离后备升级事件后，首发进化顺序完整")
 	return true
 
 
@@ -293,7 +316,7 @@ func _captures() -> bool:
 			for id in ["reed","crag","lamp","ray"]: j.party.append(_unit(id))
 		j.storage.clear()
 		j.evolutions.clear()
-		var state := _state(j, "wild", "caught", 10)
+		var state := _state(j, "wild", "caught", 20)
 		var rival: Dictionary = state.teams[1][0]
 		rival.hp = 17
 		rival.moves.assign([2,1,3,8])
@@ -304,7 +327,7 @@ func _captures() -> bool:
 		var note := j.finish(state)
 		var recruit: Dictionary = j.storage.back() if full else j.party.back()
 		_check(note.contains("仓库" if full else "加入队伍") and note.contains("自动加点")
-				and recruit.level == 10 and recruit.xp == 0 and recruit.hp == 17, "新成员不分本次经验")
+				and recruit.level == 20 and recruit.xp == 0 and recruit.hp == 17, "新成员不分本次经验")
 		_check(rival == copy and recruit.points == expected.points and recruit.iv == copy.iv
 				and recruit.moves == copy.moves and Growth.free_points(recruit) == 0, "只分配新成员的空闲点")
 		_check(Growth.free_points(j.party[0]) == 12 and Growth.free_points(j.party[1]) == 3
@@ -438,9 +461,17 @@ func _moves() -> bool:
 	duel.start_wild(copy.party, "crag")
 	_check(duel.snapshot().teams[0][0].moves == [2,1,3,8], "战斗启动不替换合法配招")
 	var safe := FileAccess.get_file_as_string(path)
-	for invalid in [[1,3,5,8], [2,1,2,8], [2,1,3,9], [2,1,3]]:
+	for invalid in [[1,3,5,8], [2,1,2,8], [2,1,3,9], [2,1,3,10], [2,1,3]]:
 		j.party[0].moves.assign(invalid)
 		_check(not j.save() and FileAccess.get_file_as_string(path) == safe, "不覆盖健康存档 " + str(invalid))
+	j.party[0] = _unit("tide", 24)
+	j.collect_evolutions()
+	_check(not Growth.equip(j.party[0], 3, 9), "24 级高阶招尚未解锁")
+	j.party[0].xp = Growth.needed(24) - 1
+	j.finish(_state(j, "wild"))
+	_check(j.party[0].level == 25 and j.unlock_report.contains("高阶技能") and Growth.equip(j.party[0], 3, 9),
+			"升至 25 级后可配第十招")
+	_check(j.save() and _read().party[0].moves == [0,1,2,9], "高阶配招正常存读")
 	return true
 
 

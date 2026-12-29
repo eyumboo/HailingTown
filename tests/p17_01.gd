@@ -119,7 +119,7 @@ func _run() -> void:
 			ids=Array(arg.trim_prefix("--only=").split(","))
 			tag=ids[0]
 	if tag=="all":
-		_check(ids.size()==58 and Book.SCORE.size()==53 and FX.FILMS.size()==5,"总数")
+		_check(ids.size()==120 and Book.SCORE.size()==85 and Book.SCORE.has_all(range(89,121)) and FX.FILMS.size()==5,"总数")
 		_check(not FX.available("warden") and not FX.available("ex99"),"无关物种不播放")
 	if shots:
 		details=Image.create(1800,ceili(ids.size()/5.0)*92,false,Image.FORMAT_RGB8)
@@ -127,7 +127,7 @@ func _run() -> void:
 	var terms: Array[String]=[]
 	for i in ids.size():
 		board.id=ids[i]
-		board.art=board.id if board.id.begins_with("ex") else board.id+"_2"
+		board.art=board.id if board.id.begins_with("ex") or board.id.begins_with("bay") or board.id.begins_with("sky") or board.id.begins_with("bud") or board.id.begins_with("sun") else board.id+"_2"
 		var spec := Ultimate.info(board.id)
 		_check(FX.available(board.id) and FX.available(board.art),board.id+" 接口")
 		if not FX.available(board.id): continue

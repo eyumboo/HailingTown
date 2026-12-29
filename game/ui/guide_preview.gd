@@ -106,7 +106,7 @@ func _actor(tex:Texture2D,side:int,p:float) -> Vector2:
 	if animated:
 		Motion.body(self,art,Transform2D(0,foot),clip,p,elapsed)
 	else:
-		var flip:=side==1 or family.begins_with("ex") or family in Roster.WILD
+		var flip:=side==1 or family.begins_with("ex") or (family.begins_with("bay") or family.begins_with("sky") or (family.length() >= 5 and (family.begins_with("bud") or family.begins_with("sun")))) or family in Roster.WILD
 		draw_set_transform(center,0,Vector2(-1 if flip else 1,1))
 		draw_texture_rect(tex,Rect2(-dims*0.5,dims),false,tint)
 	draw_set_transform_matrix(Transform2D.IDENTITY)

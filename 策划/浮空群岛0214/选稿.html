@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>星界彼端 · 场景与首领选稿</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#091b2c;color:#ecf4f3;font-family:"Microsoft YaHei UI","PingFang SC",sans-serif;line-height:1.55}
+main{max-width:1460px;margin:auto;padding:32px 4vw 110px}
+header,section>div:first-child,footer>div{display:flex;gap:1em;align-items:center;justify-content:space-between}
+header{border-bottom:1px solid #306167;padding-bottom:18px}h1,h2,p{margin:0}h1{font-family:STZhongsong,SimSun,serif;font-size:clamp(28px,3.2vw,46px);letter-spacing:4px}
+small,section b{color:#81e0cf;letter-spacing:2px;font-size:14px}a{color:#88e5d5;text-underline-offset:4px}
+section{margin-top:24px}h2{font-size:20px}p{color:#adc6cf;font-size:14px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:12px 0}
+img{display:block;width:100%;height:auto;border-radius:8px}
+.zoom{display:block;cursor:zoom-in}button{font:inherit;color:inherit;cursor:pointer;background:#14324a;border:2px solid #31596c;border-radius:10px;text-align:left;padding:13px 16px}
+.grid article{display:flex;flex-direction:column;gap:9px}article button{width:100%;flex-grow:1}
+strong{color:#ffce7f;margin-right:8px}button span{display:block;color:#b9d0d8;font-size:13px;margin-top:4px}
+button:hover,a:hover img{outline:2px solid #60dacc}button[aria-pressed=true]{border-color:#ffcc75;background:#154956}
+footer{position:fixed;bottom:0;width:100%;background:#081928fa;border-top:1px solid #356065;box-shadow:0 -8px 24px #0617278c}
+footer>div{max-width:1460px;padding:12px 4vw;margin:auto}footer button{padding:9px 17px;background:#81e0cf;color:#092d3c;border:0;font-weight:bold;white-space:nowrap}
+button:disabled{cursor:default;background:#284158;color:#9fb6c9}#result{font-size:15px}#result span{color:#ffce7f}
+dialog{padding:0;background:transparent;border:none;max-width:98vw;max-height:98vh;cursor:zoom-out}dialog::backdrop{background:#03111ee8}dialog img{width:auto;height:auto;max-width:98vw;max-height:96vh}
+@media(max-width:850px){.grid{grid-template-columns:1fr}header,section>div:first-child{align-items:start;flex-direction:column;gap:3px}footer>div{gap:6px}#result{font-size:13px}button{padding:10px}}
+</style>
+<main>
+<header><div><small>海铃镇　/　0.2.14　/　美术选稿记录</small><h1>星界彼端</h1></div><a href="../浮空新族0214/预览.html">看 20 族精灵图册 ↗</a></header>
+<section>
+<div><h2><b>01　</b>浮空群岛 · 风羽镇</h2><p>八区已选 B · 霞光古树与东方云阁。点图放大。</p></div>
+<div class="grid">
+<article><a class="zoom" href="场景A.png"><img src="场景A.png" alt="晴空风车与白石红瓦"></a><button data-scene="A"><strong>A</strong> 晴空风车与白石红瓦<span>风塔、麦坡和面包铺，顺着钴蓝旗带穿过小镇。</span></button></article>
+<article><a class="zoom" href="场景B.png"><img src="场景B.png" alt="霞光古树与东方云阁"></a><button data-scene="B"><strong>B</strong> 霞光古树与东方云阁<span>朱栏桥穿过古树根系，灯火从云阁下亮起。</span></button></article>
+<article><a class="zoom" href="场景C.png"><img src="场景C.png" alt="星轨黄铜与青晶空港"></a><button data-scene="C"><strong>C</strong> 星轨黄铜与青晶空港<span>黄铜星仪和青晶航标勾出天空航线。</span></button></article>
+</div>
+</section>
+<section>
+<div><h2><b>02　</b>苍穹神殿 · 最终首领</h2><p>已选 C · 吞日神鸟。以下为概念阶段的演出建议。</p></div>
+<a class="zoom" href="../苍穹首领0214/ABC.png" style="margin-top:12px"><img src="../苍穹首领0214/ABC.png" alt="左侧苍穹裂空龙，中间万象天鲸，右侧吞日神鸟"></a>
+<div class="grid">
+<button data-boss="A"><strong>A</strong> 苍穹裂空龙<span>双翼的青色翎刀翻起，尾镰划出风刃的来向。</span></button>
+<button data-boss="B"><strong>B</strong> 万象天鲸<span>长鳍托起瀑布，鲸背的古城与星仪之间蓄起雷光。</span></button>
+<button data-boss="C"><strong>C</strong> 吞日神鸟<span>食日环掠过羽冠，白羽和黑翎随日蚀交替张开。</span></button>
+</div>
+</section>
+</main>
+<footer><div><div><div id="result" aria-live="polite"></div><p>初始为已选组合。本页可试选其他搭配，不影响游戏。</p></div><button id="copy" disabled>复制组合</button></div></footer>
+<dialog id="detail" aria-label="原图，点击关闭"><img alt=""></dialog>
+<script>
+const picks={scene:"B",boss:"C"},result=document.querySelector("#result"),copy=document.querySelector("#copy"),detail=document.querySelector("#detail");
+function refresh(){
+ result.textContent="场景 "+(picks.scene||"待选")+"　/　Boss "+(picks.boss||"待选");
+ copy.disabled=!picks.scene||!picks.boss;copy.textContent="复制组合";
+ for(const b of document.querySelectorAll("[data-scene],[data-boss]"))b.setAttribute("aria-pressed",String(Object.keys(picks).some(k=>b.dataset[k]===picks[k])));
+}
+for(const k of Object.keys(picks))for(const b of document.querySelectorAll("[data-"+k+"]"))b.onclick=()=>{picks[k]=b.dataset[k]===picks[k]?"":b.dataset[k];refresh()};
+for(const a of document.querySelectorAll(".zoom"))a.onclick=e=>{e.preventDefault();detail.firstChild.src=a.href;detail.firstChild.alt=a.firstElementChild.alt;detail.showModal()};
+detail.onclick=()=>detail.close();
+copy.onclick=async()=>{try{await navigator.clipboard.writeText(result.textContent);copy.textContent="已复制"}catch{const s=window.getSelection();s.selectAllChildren(result);copy.textContent="按 Ctrl+C 复制"}};
+refresh();
+</script>
+</html>

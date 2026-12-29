@@ -2,6 +2,8 @@ extends "res://ui/station_skin.gd"
 ## 战斗表现只读规则快照。行动在规则层一次结算，画面在命中时切换血量。
 
 const Motion = preload("motion_set.gd")
+const RareActor = preload("res://art/rare/field_actor.gd")
+const UnitPortrait = preload("unit_portrait.gd")
 const CoastMoves = preload("../battle/coast_moves.gd")
 const Comic = preload("motion_comic.gd")
 const Runner = preload("res://battle/runner.gd")
@@ -9,6 +11,14 @@ const Roster = preload("res://art/duel/roster.gd")
 const Fx = preload("res://battle/fx.gd")
 const Storm = preload("res://ui/reactor_stage.gd")
 const Rail = preload("res://ui/beetle_stage.gd")
+const Lamp = preload("res://ui/medusa_stage.gd")
+const Eclipse = preload("res://art/sky_boss/stage.gd")
+const Orchid = preload("res://art/orchid/stage.gd")
+const Hour = preload("res://art/hourglass/stage.gd")
+const AmberLayout=preload("res://world/amber/layout.gd")
+const SkyLayout=preload("res://world/sky/layout.gd")
+const Bay = preload("res://world/bay/layout.gd")
+const Tidal = preload("res://art/tidal/atlas.gd")
 const LineScenery = preload("res://art/beetle/line_scenery.gd")
 const Abyss = preload("res://ui/abyss_stage.gd")
 const Island = preload("res://ui/isle_duel.gd")
@@ -39,6 +49,7 @@ var rotor_angle := 0.0
 var arena := "town"
 var is_arena := false
 var arena_field: Texture2D
+var bay_field: Texture2D
 const ARENA_ART := "res://art/arena/duel.png"
 const ISLANDS := ["train","depot","magnet","rail","pump","grid","core","cavern"]
 const BACKDROPS := {"meadow":HILLS, "shore":preload("res://ui/shore_duel.png"), "forest":preload("res://ui/forest_duel.png"),
@@ -53,6 +64,7 @@ var contest_title := ""
 var _ultimate_event:Dictionary={}
 var _seen_ultimates:Dictionary={}
 var _repeated_ultimate:=false
+var _rare_caster: RareActor
 
 
 func _load_arena() -> void:
@@ -74,7 +86,7 @@ func _small_ultimate() -> bool:
 
 
 func _in_cutin() -> bool:
-	return _is_ultimate() and not _small_ultimate() and not runner.paused and ultimate_fx!=null and runner.progress>=.08 and runner.progress<.58
+	return _is_ultimate() and not _small_ultimate() and not runner.paused and (ultimate_fx!=null or _rare_caster!=null) and runner.progress>=.08 and runner.progress<.58
 
 
 # 01 的终极动画按真实进度播放。将角色受击、血量、部位和换人姿态映射至同一命中点。
@@ -133,6 +145,9 @@ func _swing(art: String, e: Dictionary, t: float, source: Vector2, target: Vecto
 	var approved := Motion.FAMILY.find(family)
 	if approved>=0:
 		preload("res://battle/show_fx.gd").paint(self,Motion.IDS[approved],t,source,target,e.side,e.damage)
+	elif _tidal_family(family):
+		if e.damage>0 or t<IMPACT: Fx.action(self,e,t,source,target,state.get("boss",false))
+		preload("deep_sea_tidal.gd").paint(self,family,e,t,source,target)
 	elif family in CoastMoves.FAMILIES:
 		CoastMoves.paint(self,family,t,source,target,e.side,e.damage)
 	else:
@@ -182,20 +197,35 @@ func _actor_size(id: String, tex: Texture2D) -> Vector2:
 	return (size_px * minf(fit.x, fit.y)).round().max(Vector2.ONE)
 
 
+func _tidal_family(art: String) -> bool:
+	var id := art.get_slice("_",0)
+	return id.begins_with("bay") or id.begins_with("sky") or (id.length()==5 and (id.begins_with("bud") or id.begins_with("sun")))
+
+
 func _mirror_actor(id: String, side: int) -> bool:
 	if id in ["ember","tide"]: return side==1
+	if _tidal_family(id):
+		var stage := int(id.get_slice("_",1)) if id.contains("_") else 2
+		return Tidal.left(id.left(5),stage)==(side==0)
 	return side == 0 and (id in Roster.WILD or id.begins_with("ex"))
 
 
 func _target_point(event: Dictionary) -> Vector2:
 	# 破坏后状态会自动选回本体。整次攻击的落点仍由出手记录决定。
 	if event.side == 0 and state.get("boss", false):
+		if Orchid.is_boss(state): return Orchid.anchor(event.get("part",0),runner.before.charging)
+		if Hour.is_boss(state): return Hour.anchor(event.get("part",0))
+		if Eclipse.is_boss(state): return Eclipse.anchor(event.get("part",0))
+		if Lamp.is_boss(state): return Lamp.anchor(event.get("part",0))
 		if state.get("whale",false): return Abyss.anchor(event.get("part",0))
 		if Rail.is_boss(state): return Rail.anchor(event.get("part",0))
 		if state.get("reactor",false): return Storm.anchor(event.get("part",0))
 		return Fx.part_point(BEACON_BOX, event.get("part", 0))
 	var side: int = 1 - event.side
 	var actor: Dictionary = runner.before.teams[side][runner.before.active[side]]
+	var form := RareActor.appearance(actor)
+	if not form.is_empty():
+		return FEET[side]-Vector2(0,RareActor.dimensions(form).y*.5)
 	var id: String = actor.get("art",actor.id)
 	var height: float = HEIGHT[id] if id in HEIGHT else _actor_size(id, Roster.texture(id)).y
 	return FEET[side] - Vector2(0, height * 0.5)
@@ -240,7 +270,29 @@ func _draw_field() -> void:
 	var reactor: bool = state.get("reactor",false)
 	var whale: bool = state.get("whale",false)
 	var beetle:=Rail.is_boss(state)
-	if beetle or (arena in Rail.ZONES and not is_arena and (state.wild or state.trainer)):
+	var medusa:=Lamp.is_boss(state)
+	var sky := Eclipse.is_boss(state)
+	var orchid := Orchid.is_boss(state)
+	var hour := Hour.is_boss(state)
+	if hour: Hour.background(self,clock)
+	elif orchid: Orchid.background(self,clock)
+	elif sky: Eclipse.background(self,clock)
+	elif medusa or (arena=="sanctum" and not is_arena and (state.wild or state.trainer)):
+		Lamp.background(self,clock,_field_state().charging)
+	elif arena in AmberLayout.NAMES and not is_arena and (state.wild or state.trainer):
+		bay_field=preload("res://world/amber/backdrop.gd").texture(arena)
+		draw_texture_rect(bay_field,Rect2(0,-100,1280,853),false,Color("b5bace"))
+		_breeze()
+	elif arena in SkyLayout.NAMES and not is_arena and (state.wild or state.trainer):
+		if not bay_field: bay_field=preload("guide_route.gd").sheet(arena)
+		draw_texture_rect(bay_field,Rect2(0,-100,1280,853),false,Color("a0bace"))
+		_breeze()
+	elif arena in Bay.NAMES and not is_arena and (state.wild or state.trainer):
+		var path := "res://art/bay/%s.png"%arena
+		if not bay_field or bay_field.resource_path!=path: bay_field=load(path)
+		draw_texture_rect(bay_field,Rect2(0,-82,1280,853),false,Color("a5c4db"))
+		_breeze()
+	elif beetle or (arena in Rail.ZONES and not is_arena and (state.wild or state.trainer)):
 		var frame:=_field_state()
 		LineScenery.draw(self,arena,clock,beetle and (frame.charging or frame.beetle.overload))
 	elif state.get("dive",false):
@@ -263,9 +315,14 @@ func _draw_field() -> void:
 	if attack and not ultimate and not _short_cast(): Fx.backdrop(self,runner.event,t)
 	if state.get("vault","") == "boss" and _field_state().get("charging",false):
 		_ripples(FEET[1],fposmod(clock,1.0),181)
+	_rare_caster = null
 	var left := _actor(0,t)
 	var right: Vector2
-	if beetle: right=Rail.draw(self,t,clock)
+	if hour: right=Hour.draw(self,t,clock)
+	elif orchid: right=Orchid.draw(self,t,clock)
+	elif sky: right=Eclipse.draw(self,t,clock)
+	elif medusa: right=Lamp.draw(self,t,clock)
+	elif beetle: right=Rail.draw(self,t,clock)
 	elif whale: right=Abyss.draw(self,t,clock)
 	elif reactor: right=Storm.draw(self,t,clock)
 	else: right=_beacon(t) if boss else _actor(1,t)
@@ -275,7 +332,12 @@ func _draw_field() -> void:
 		if attack:
 			# 落点留在命中处，避免爆点跟随被击飞的目标移动。
 			target = _target_point(e)
-		if ultimate:
+		if _rare_caster:
+			# 特写尚未结束，真实弹道由随后开始的行动帧绘制。
+			if art.is_empty() or _intro_progress()>=1.: _rare_caster.cast(self,camera,target)
+			if not ultimate and t>=IMPACT and (e.get("heal",0)>0 or e.get("shield",false)):
+				_signature_effect(e,t,left if e.side==0 else right,target)
+		elif ultimate:
 			# 资源按首次出招加载，场上实际坐标同时支持镜像与首领部位。
 			if not ultimate_fx and ResourceLoader.exists(ULTIMATE_FX): ultimate_fx=load(ULTIMATE_FX)
 			if ultimate_fx:
@@ -292,7 +354,13 @@ func _draw_field() -> void:
 			if e.get("heal",0)>0 or e.get("shield",false):
 				_signature_effect(e,t,left if e.side==0 else right,target)
 		else:
-			if whale and attack and e.side==1 and not tools.prefs.simple and (e.has("ep_drain") or e.get("vortex",false)):
+			if hour and attack and e.side==1 and not tools.prefs.simple:
+				Hour.strike(self,right,target,t,clock)
+			elif orchid and attack and e.side==1 and not tools.prefs.simple:
+				Orchid.strike(self,right,target,t,clock)
+			elif sky and attack and e.side==1 and not tools.prefs.simple:
+				Eclipse.strike(self,right,target,t,clock)
+			elif whale and attack and e.side==1 and not tools.prefs.simple and (e.has("ep_drain") or e.get("vortex",false)):
 				Abyss.strike(self,right,target,t)
 			elif _short_cast() and e.has("trial_number"):
 				var plain:=e.duplicate()
@@ -301,11 +369,13 @@ func _draw_field() -> void:
 			else: Fx.action(self,e,t,left if e.side == 0 else right,target,boss)
 		if beetle and attack and e.side==1 and not tools.prefs.simple:
 			Rail.strike(self,right,target,t,clock)
+		if medusa and attack and e.side==1 and not tools.prefs.simple:
+			Lamp.strike(self,right,target,t,clock)
 		if reactor and attack and e.side==1 and not tools.prefs.simple:
 			Storm.strike(self,right,target,t,clock)
 		if attack and e.name == "沉钟地裂":
 			_sunder(t,target)
-		if not ultimate and art.is_empty() and e.get("signature",false) and (t<IMPACT or e.damage>0) and not _short_cast():
+		if not _rare_caster and not ultimate and art.is_empty() and e.get("signature",false) and (t<IMPACT or e.damage>0) and not _short_cast():
 			_signature_effect(e,t,left if e.side == 0 else right,target)
 		if attack and not ultimate and e.damage>0 and t>=IMPACT and not tools.prefs.simple:
 			_contact(e,target,t)
@@ -315,7 +385,10 @@ func _draw_field() -> void:
 	if attack or ultimate:
 		if not art.is_empty() and _intro_progress()<1:
 			var caster: Dictionary = runner.before.teams[runner.event.side][runner.before.active[runner.event.side]]
-			Comic.paint(self,art,runner.event.side,_intro_progress(),clock,caster)
+			var form := RareActor.appearance(caster)
+			if not form.is_empty(): RareActor.new().reveal(self,form,_intro_progress(),runner.event.name,runner.event.side)
+			elif _tidal_family(art): preload("family_comic.gd").paint(self,art,runner.event.side,_intro_progress(),caster.name,caster.element,runner.event.name)
+			else: Comic.paint(self,art,runner.event.side,_intro_progress(),clock,caster)
 		else: _technique(runner.event)
 		if _pose_time()>=IMPACT:
 			if ultimate: _ultimate_feedback(runner.event)
@@ -324,6 +397,10 @@ func _draw_field() -> void:
 			if reactor: Storm.announcement(self,runner.event)
 			if whale: Abyss.announcement(self,runner.event)
 			if beetle: Rail.announcement(self,runner.event)
+			if medusa: Lamp.announcement(self,runner.event)
+			if sky: Eclipse.announcement(self,runner.event)
+			if orchid: Orchid.announcement(self,runner.event)
+			if hour: Hour.announcement(self,runner.event)
 
 
 func _ultimate_feedback(e: Dictionary) -> void:
@@ -371,6 +448,10 @@ func _contact(e: Dictionary, point: Vector2, t: float) -> void:
 	var side: int=1-e.side
 	var base: Vector2=BEACON_BOX.get_center()+Vector2.DOWN*133 if side==1 and state.boss else FEET[side]
 	if side==1 and Rail.is_boss(state): base=Rail.FOOT
+	if side==1 and Lamp.is_boss(state): base=Lamp.FOOT
+	if side==1 and Eclipse.is_boss(state): base=Eclipse.FOOT
+	if side==1 and Orchid.is_boss(state): base=Orchid.FOOT
+	if side==1 and Hour.is_boss(state): base=Hour.FOOT
 	if side==1 and state.get("reactor",false): base=Storm.FOOT
 	if side==1 and state.get("whale",false): base=Abyss.FOOT
 	if t<REPLACE:
@@ -450,15 +531,14 @@ func _support_feedback(e: Dictionary) -> void:
 			if e.heals[i]>0: affected.append(i)
 		for i in affected.size():
 			var member: Dictionary=state.teams[e.side][affected[i]]
-			var pic:=Roster.texture(member.get("art",member.id))
+			var pic:=UnitPortrait.texture(member)
 			var shape:=pic.get_size()*minf(41.0/pic.get_width(),39.0/pic.get_height())
 			var x:=640.0+(i-(affected.size()-1)*.5)*46
 			draw_texture_rect(pic,Rect2(Vector2(x,253)-shape*.5,shape),false)
 			if ready: caption("+%d"%e.heals[affected[i]],Vector2(x,283),15,TEAL)
 		caption("全队共恢复 %d HP"%e.total_heal if ready else "治疗存活伙伴",Vector2(640,308),17,accent)
 		return
-	var art: String=target.get("art",target.id)
-	var tex:=Roster.texture(art)
+	var tex:=UnitPortrait.texture(target)
 	var dim:=tex.get_size()*minf(90.0/tex.get_width(),73.0/tex.get_height())
 	draw_texture_rect(tex,Rect2((Vector2(550,276)-dim*.5).round(),dim.round()),false)
 	if not relay:
@@ -740,16 +820,23 @@ func _body_draw(art: String, side: int, foot: Vector2, action: String, t: float,
 func _actor(side: int, p: float) -> Vector2:
 	var unit := _visible_unit(side)
 	var art: String = unit.get("art",unit.id)
-	var tex := Roster.texture(art)
-	var size_px := _actor_size(art,tex)
+	var form := RareActor.appearance(unit)
+	var rig: RareActor
+	var tex: Texture2D = Roster.texture(art) if form.is_empty() else form.rare
+	var size_px := _actor_size(art,tex) if form.is_empty() else RareActor.dimensions(form)
 	var at: Vector2 = FEET[side]
 	var facing := 1 if side == 0 else -1
-	var mirror := _mirror_actor(unit.id,side)
-	var animated := art in Motion.IDS
+	var mirror := _mirror_actor(art if _tidal_family(art) else unit.id,side) if form.is_empty() else RareActor.facing(form,side)
+	var animated := art in Motion.IDS and form.is_empty()
 	var action := _body_pose(unit,side,p) if animated else ""
 	var local_p := _body_progress(action,p)
 	var rise := 0.0
 	var tint := Color.WHITE
+	if not form.is_empty():
+		rig = RareActor.new()
+		var detailed: bool = not _small_ultimate() if _is_ultimate() else (not tools.prefs.simple and not _short_cast())
+		rig.prepare(form,side,runner.event if runner.phase=="action" else {},p,runner.progress,clock,detailed)
+		if rig.skill: _rare_caster = rig
 	if entry_left>0 and side==0 and runner.phase!="action":
 		var arrival := 1.0-entry_left/ENTRY_SECONDS
 		at.x -= 77.0*(1.0-smoothstep(0,1,arrival))
@@ -817,15 +904,21 @@ func _actor(side: int, p: float) -> Vector2:
 					rise = 10*sin(PI*tint.a)
 	elif unit.hp == 0 or (side == 1 and state.outcome == "caught"):
 		tint.a = 0
+	if rig and _rare_caster==rig and not _feature().is_empty():
+		var intro := _intro_progress()
+		tint.a *= 1.-smoothstep(0.,.22,intro)+smoothstep(.79,1.,intro)
 	if animated:
 		var lift := Motion.lift(art,action,local_p,clock+side*.71)
 		if action in ["physical","special","signature"]: rise = lift
 		else: rise += lift
+	elif rig: rise += rig.bob()
 	at = at.round()
 	var box := Rect2(at-Vector2(roundf(size_px.x/2),size_px.y+roundf(rise)),size_px)
 	var depth := 1.0-clampf(rise/180,0,.45) if animated else 1.0
 	_shadow(at+Vector2(0,-8),size_px.x*.51*depth,tint.a*depth)
-	if animated:
+	if rig:
+		rig.paint_body(self,_field_camera(),box,tint)
+	elif animated:
 		_body_draw(art,side,at-Vector2(0,rise),action,local_p,tint)
 	else:
 		_figure(tex,box,tint,mirror)
@@ -850,7 +943,7 @@ func _damage_number(event: Dictionary) -> void:
 		var point := _target_point(event)
 		pos = Vector2(point.x + (80 if event.get("part", 0) == 2 else 6), point.y - 49)
 		pos.y = maxf(183, pos.y - 72 * sqrt(p))
-		if state.get("reactor",false) or state.get("whale",false) or Rail.is_boss(state): pos.x=clampf(point.x,865,1198)
+		if state.get("reactor",false) or state.get("whale",false) or Rail.is_boss(state) or Lamp.is_boss(state) or Eclipse.is_boss(state) or Orchid.is_boss(state) or Hour.is_boss(state): pos.x=clampf(point.x,865,1198)
 	var alpha := 1-smoothstep(0.74,1.0,p)
 	if state.wild or state.boss or state.trainer:
 		var affected:=_visible_unit(1-event.side)

@@ -3,6 +3,7 @@ extends SceneTree
 const Explorer := preload("res://core/explorer.gd")
 const Map := preload("res://world/ridge.gd")
 const Layout := Map.Layout
+const Bay := preload("res://world/bay/land.gd")
 const PORTS := {
 	"yard":"back next box chief cargo nurse skill",
 	"rust":"back next extra box lever cart scout skill",
@@ -73,8 +74,8 @@ func _clear(p: Vector2) -> bool:
 	return true
 
 
-func _walk(land: Map, parents: Dictionary, target: Vector2, name: String) -> void:
-	var spawn := land.spawn_position()
+func _walk(land: Node2D, parents: Dictionary, target: Vector2, name: String) -> void:
+	var spawn: Vector2 = land.spawn_position()
 	var snapped := spawn+(target-spawn).snapped(Vector2.ONE*STEP)
 	var label := "%s.%s %s"%[land.zone,name,"after" if active else "before"]
 	_check(ex._can_stand(target),label+" blocked at "+str(target))
@@ -93,6 +94,10 @@ func _walk(land: Map, parents: Dictionary, target: Vector2, name: String) -> voi
 	path.reverse()
 	ex.player.position = spawn
 	ex._stand()
+	if land is Bay:
+		var id: String = land.positions.keys()[0] if name not in land.positions and not land.positions.is_empty() else name
+		if id not in Bay.Ecology.PLAN: id="bay03"
+		ex.set_companion({"id":id,"stage":2 if active else 0,"rare":active},true,true)
 	for goal in path:
 		var motion := goal-ex.player.position
 		if motion.length() < .002: continue
@@ -101,6 +106,9 @@ func _walk(land: Map, parents: Dictionary, target: Vector2, name: String) -> voi
 			_check(false,label+" interrupted "+str(ex.player.position)+" -> "+str(goal))
 			return
 	_check(ex.player.position.distance_to(target)<1.0,label+" missed")
+	if land is Bay:
+		_check(ex._can_stand(ex.companion.position),label+" companion")
+		_check(ex.companion.position.distance_to(ex.player.position)<=54,label+" trail")
 	routes += 1
 
 
@@ -137,6 +145,42 @@ func _verify(land: Map) -> void:
 	ex.camera.force_update_scroll()
 
 
+func _coast(hero: String) -> int:
+	var planned := 0
+	active = hero=="c2"
+	ex.start(hero)
+	ex.set_active(false)
+	for z: String in Bay.Layout.NAMES:
+		ex.visit_zone(z,Bay.Layout.SPAWN[z],{},true)
+		var land: Bay = ex.town
+		var spawn := land.spawn_position()
+		land.set_tide(Bay.Layout.BOX_TIDE[z],spawn)
+		var tree := _tree(spawn)
+		var aims := land.sites.duplicate()
+		aims.merge(land._nests)
+		for gate in Bay.Layout.gates(z):
+			aims["gate_"+gate.to]=gate.pos
+			for reverse in Bay.Layout.gates(gate.to):
+				if reverse.to==z: aims["arrival_"+gate.to]=reverse.arrival
+		for name: String in aims:
+			var p: Vector2 = aims[name]
+			_walk(land,tree,p,name)
+			planned+=1
+		# 整座潮桥都能走到宝箱；其余潮位只能走到临时平台。
+		for level in 3:
+			land.set_tide(level,spawn)
+			var dest := Bay.Layout.landing(z,level)
+			ex.player.position=land.anchor
+			ex.set_companion({"id":"bay01","stage":1,"rare":active},true,true)
+			ex._advance(Vector2.DOWN,land.anchor.distance_to(dest)/Explorer.MOVE_SPEED)
+			_check(dest.distance_to(ex.player.position)<1,z+" crossing "+str(level))
+			_check(ex._can_stand(ex.companion.position),z+" crossing companion "+str(level))
+			ex._advance(Vector2.UP,land.anchor.distance_to(dest)/Explorer.MOVE_SPEED)
+			_check(land.anchor.distance_to(ex.player.position)<1,z+" return "+str(level))
+		await process_frame
+	return planned
+
+
 func _run() -> void:
 	root.add_child(ex)
 	for id in Map.CAST:
@@ -166,6 +210,9 @@ func _run() -> void:
 				_check(root.get_texture().get_image().save_png(file)==OK,file)
 			_check(land.flags==copy,z+" changed progress")
 	_check(routes==129,"route count "+str(routes))
+	var bay_routes := 0
+	for hero in ["a1","c2"]: bay_routes+=await _coast(hero)
+	_check(routes==129+bay_routes,"all routes "+str(routes))
 	print("P17_MAP checks=%d errors=%d routes=%d"%[checks,errors,routes])
 	ex.free()
 	quit(1 if errors else 0)

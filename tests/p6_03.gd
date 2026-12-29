@@ -56,8 +56,8 @@ func _next(d: Duel) -> int:
 
 
 func _forms() -> bool:
-	_check(Species.WILD.size() == 58 and Species.WILD.slice(6,21) == ROUTES.keys() and Forms.IN_FIELD.slice(0,15) == ROUTES.keys(), "三地首批投放顺序")
-	_check(Species.DATA.size() == 60 and "warden" not in Species.DATA and "warden" not in Growth.PROFILES, "巨龟只属于副本")
+	_check(Species.WILD.size() == 120 and Species.WILD.slice(6,21) == ROUTES.keys() and Forms.IN_FIELD.slice(0,15) == ROUTES.keys(), "三地首批投放顺序")
+	_check(Species.DATA.size() == 122 and "warden" not in Species.DATA and "warden" not in Growth.PROFILES, "巨龟只属于副本")
 	for id in Forms.NAMES:
 		_check(id in Forms.IN_FIELD and id in Species.DATA and id in Growth.PROFILES, id + " 投放范围")
 	var j := Journey.new()
@@ -93,10 +93,15 @@ func _forms() -> bool:
 		j.storage = [saved]
 		j.evolutions.clear()
 		j.collect_evolutions()
-		_check(saved.stage + 1 == Forms.count_for(id) and saved.hp == 0 and j.evolutions.size() == saved.stage, id + " 自动进化不复活")
+		var fixed_form:bool=id in ["sun15","sun16","sun18","sun19"]
+		var first:int=0 if fixed_form else 1
+		_check(saved.stage == first and saved.hp == 0 and j.evolutions.size() == first, id + " 10 级自动进化不复活")
+		for level in range(10,20): Growth.award(saved,Growth.needed(level))
+		j.collect_evolutions()
+		_check(saved.level == 20 and saved.stage == (0 if fixed_form else Forms.count_for(id)-1) and saved.hp == 0 and j.evolutions.size() == saved.stage, id + " 20 级终形不复活")
 		j.collect_evolutions()
 		_check(j.evolutions.size() == saved.stage, id + " 演出不重入")
-	_check(titles.size() == 164 and art.size() == 164, "全部 58 族 164 个冒险形态")
+	_check(titles.size() == 344 and art.size() == 344, "全部 120 族 344 个冒险形态")
 	return true
 
 

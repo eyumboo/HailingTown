@@ -97,6 +97,8 @@ func _choose_tab(stats: bool) -> void:
 func _page(selected: Page) -> void:
 	page = selected
 	confirming = false
+	# 手动加点、洗点和按定位分配都会改变高阶本系招的物理 / 特殊类别。
+	if page != Page.STATS: skills = Growth.skills(unit)
 	if page==Page.SUGGEST: advice=Advice.plan(unit)
 	if page == Page.RELAY: relay_pick = relays.find(Relay.selected(unit))
 	tip = ""
@@ -124,7 +126,7 @@ func _apply() -> void:
 		if Growth.spend(unit,row):
 			tip = "%s已分配 1 点，实际值 +%d。" % [Growth.STAT_NAMES[row],3 if row == 0 else 1]
 		else:
-			tip = _empty_tip()
+			tip = "速度已达上限，请选择其他属性。" if row == 5 and unit.speed >= Growth.Battle.BAR_SIZE else _empty_tip()
 			queue_redraw()
 			return
 	else:
@@ -208,7 +210,7 @@ func _slot_box(i:int) -> Rect2:
 
 
 func _skill_box(i:int) -> Rect2:
-	return Rect2(519,230+39*i,674,36)
+	return Rect2(519,229+36*i,674,33)
 
 
 func _relay_box(i: int) -> Rect2:
@@ -375,7 +377,7 @@ func _draw() -> void:
 	var title: String = unit.nickname if unit.get("nickname","") else unit.name
 	caption(title,Vector2(208,88),fit_px(title,252,31),TEXT)
 	badge(Rect2(346,70,64,37),unit.element+"系",tone,18)
-	var art := Roster.texture(unit.get("art",unit.id))
+	var art := preload("unit_portrait.gd").texture(unit)
 	var featured:=not ultimate.is_empty()
 	var center:=Vector2(256,198 if featured else 223)
 	var size_px := art.get_size()*minf(318.0/art.get_width(),(158.0 if featured else 208.0)/art.get_height())
@@ -386,6 +388,8 @@ func _draw() -> void:
 		command(ULTIMATE,"U","终极技  %s  ·  %s"%[ultimate.name,status],true,ULTIMATE.has_point(pointer),16)
 	if unit.get("loan",false):
 		badge(Rect2(88,336,338,30),"借用伙伴 · 到精灵研究所查看收养委托",SUN,16,RUST)
+	elif unit.get("rare",false):
+		badge(Rect2(88,336,338,30),"珍稀伙伴  ·  "+preload("unit_portrait.gd").Catalog.Source.STORY[unit.id][0],SUN,16,RUST)
 	else:
 		badge(Rect2(198,336,116,30),"正式伙伴",MINT,16,TIDE)
 	var need := Growth.needed(unit.level)
@@ -393,17 +397,19 @@ func _draw() -> void:
 	caption("HP   %d / %d" % [unit.hp,unit.max_hp],Vector2(321,387),20,TIDE)
 	var ratio: float = float(unit.xp)/need if need else 1.0
 	bar(Rect2(88,410,338,11),ratio,OCEAN)
-	caption("经验    %d / %d" % [unit.xp,need] if need else "已达试玩等级上限",Vector2(256,443),17,SUB)
+	caption("经验    %d / %d" % [unit.xp,need] if need else "已达等级上限  Lv.%d" % Growth.MAX_LEVEL,Vector2(256,443),17,SUB)
 	for i in 2:
 		var perk: Dictionary = unit.talent if i == 0 else unit["trait"]
 		var y := 492 + i*74
 		divider(87,y-25,338)
-		badge(Rect2(97,y-8,65,35),"天赋" if i == 0 else "词条",MINT if i==0 else GLASS,17)
-		caption(perk.name,Vector2(287,y-1),20,TEXT)
+		var enhanced: bool = i == 0 and perk.enhanced
+		badge(Rect2(92,y-8,76,35),"天赋" if i == 0 else "词条",SUN if enhanced else (MINT if i==0 else GLASS),17,RUST if enhanced else TEXT)
+		caption(perk.name + ("  ·  已强化" if enhanced else ""),Vector2(287,y-1),20,TEXT)
 		caption(perk.desc,Vector2(287,y+28),fit_px(perk.desc,257,16,regular),SUB,regular)
 	var stage: int = unit.get("stage",0)
 	var next := Forms.threshold(unit.id,stage)
 	var label := "最终形态"
+	if unit.id in Forms.AWAKEN and stage==0: label="列传觉醒 → "+Forms.title(unit.id,1)
 	if next:
 		label = "%d 级 → %s  ·  %d 级起可用潮晶" % [next,Forms.title(unit.id,stage+1),Forms.crystal_level(unit.id,stage)]
 	badge(Rect2(73,621,367,37),label,GLASS,17,TIDE)
@@ -419,7 +425,8 @@ func _setup_line(data: Dictionary, y: float) -> void:
 	for i in 4:
 		var move: Dictionary = skills[data.moves[i]]
 		var x := 654+113*i
-		caption(move.name,Vector2(x,y-14),fit_px(move.name,106,17),TEXT)
+		var label := Growth.skill_label(move)
+		caption(label,Vector2(x,y-14),fit_px(label,106,17),TEXT)
 		badge(Rect2(x-30,y+3,60,26),"%d EP" % move.cost,MINT if move.cost==0 else WASH,15,TIDE if move.cost==0 else SUB)
 	var relay := Relay.info(data.relay)
 	caption(relay.name,Vector2(1119,y-14),fit_px(relay.name,129,17),TIDE)
@@ -474,7 +481,7 @@ func _stats() -> void:
 		if on: diamond(Vector2(537,y),5,DEEP)
 		caption(Growth.STAT_NAMES[i],Vector2(584,y),20,TEXT)
 		caption(str(unit.stats[i]),Vector2(698,y),22,TEXT)
-		var ratio := clampf(float(unit.stats[i])/[290,90,90,90,90,36][i],0.0,1.0)
+		var ratio := clampf(float(unit.stats[i])/[480,180,180,180,180,55][i],0.0,1.0)
 		bar(Rect2(742,y-5,116,10),ratio,SPRING if i < 3 else OCEAN)
 		caption(str(unit.iv[i]),Vector2(922,y),18,SUB)
 		var allocated: int = unit.points[i]
@@ -483,9 +490,16 @@ func _stats() -> void:
 		else:
 			caption("0 点",Vector2(1053,y),17,SUB)
 		var add := Rect2(1120,y-20,66,40)
-		if points > 0: cap(add,"＋",on,22)
+		if i == 5 and unit.speed >= Growth.Battle.BAR_SIZE: badge(add,"已满",WASH,16,SUB)
+		elif points > 0: cap(add,"＋",on,22)
 		else: badge(add,"＋",WASH,22,SUB)
-	caption(tip if tip else "生命每点 +3，其他属性每点 +1。洗点不补充 HP。",Vector2(855,600),17,RUST if tip else SUB)
+	var levels := [Growth.ADVANCED_LEVEL,Growth.TALENT_LEVEL,Growth.SIGNATURE_UPGRADE_LEVEL]
+	var milestones := ["高阶本系招","天赋强化","专属威力 +20%"]
+	for i in levels.size():
+		var reached: bool = unit.level >= levels[i]
+		var text := "Lv.%d  %s" % [levels[i],milestones[i]]
+		badge(Rect2(519+227*i,572,220,27),text,MINT if reached else WASH,16,TIDE if reached else SUB)
+	caption(tip if tip else "生命每点 +3，其他属性每点 +1。洗点不补充 HP。",Vector2(855,614),16,RUST if tip else SUB)
 	hint("↑ ↓","选择属性",Vector2(640,640))
 	hint("Enter","加点",Vector2(856,640),points>0)
 	hint("Tab","配置招式",Vector2(1076,640))
@@ -494,7 +508,7 @@ func _stats() -> void:
 func _moves() -> void:
 	for i in 4:
 		var box := _slot_box(i)
-		var name_text: String = skills[unit.moves[i]].name
+		var name_text := Growth.skill_label(skills[unit.moves[i]])
 		tab_key(box,"%d   %s" % [i+1,name_text],i==slot,18)
 	caption("← → 选择要替换的槽位       ↑ ↓ 选择招式       Enter 装备或调换",Vector2(856,212),16,SUB)
 	for i in skills.size():
@@ -504,10 +518,13 @@ func _moves() -> void:
 		var y := box.get_center().y
 		tile(box,pick==i,box.has_point(pointer),FOAM if can_use else WASH)
 		var tint := TEXT if can_use else SUB
-		var unique: bool = skill.get("signature",false)
-		if unique: badge(Rect2(533,y-12,44,24),"专属",SUN,14,RUST)
-		var w := 106 if unique else 148
-		caption(skill.name,Vector2(636 if unique else 612,y),fit_px(skill.name,w,18),tint)
+		var advanced: bool = skill.get("advanced",false)
+		var marked: bool = advanced or skill.get("signature",false)
+		if marked:
+			var kind_tag := "高阶" if advanced else ("专属+" if skill.get("upgraded",false) else "专属")
+			badge(Rect2(529,y-12,53,24),kind_tag,MINT if advanced else SUN,14,TIDE if advanced else RUST)
+		var w := 103 if marked else 148
+		caption(skill.name,Vector2(638 if marked else 612,y),fit_px(skill.name,w,18),tint)
 		var kind := "物理" if skill.physical else "特殊"
 		caption(skill.element+" · "+kind if skill.power else "防御",Vector2(754,y),16,tint)
 		caption("威力 %d" % skill.power if skill.power else "减伤 50%",Vector2(884,y),16,tint)
@@ -524,7 +541,8 @@ func _moves() -> void:
 		caption(FREE_RULE,Vector2(745,641),16,SUB)
 	else:
 		caption(FREE_RULE,Vector2(745,626),17,RUST if tip else TEXT)
-	command(EQUIP,"Enter","装备",true,EQUIP.has_point(pointer),19)
+	var unlocked: bool = unit.level >= move.level
+	command(EQUIP,"Enter","装备" if unlocked else "未解锁",unlocked,EQUIP.has_point(pointer),19)
 
 
 func _draw_relay() -> void:
@@ -563,7 +581,8 @@ func _draw_advice() -> void:
 		var y := box.get_center().y
 		tile(box,false,false,PALE)
 		cap(Rect2(532,y-14,28,28),str(i+1))
-		caption(move.name,Vector2(628,y),fit_px(move.name,120,18),TEXT)
+		var label := Growth.skill_label(move)
+		caption(label,Vector2(628,y),fit_px(label,120,18),TEXT)
 		badge(Rect2(700,y-15,61,30),"%d EP" % move.cost,GLASS,16,TIDE)
 		caption(advice.reasons[i],Vector2(973,y),fit_px(advice.reasons[i],402,16,regular),TEXT,regular)
 	divider(519,440,674)

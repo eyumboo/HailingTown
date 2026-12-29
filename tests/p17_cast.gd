@@ -74,9 +74,10 @@ func _series()->void:
 	_key(KEY_U)
 	var room=ui.theater
 	room.set_process(false)
-	_check(room.catalog.size()==58 and room.pool.size()==58,"全图鉴")
+	_check(room.catalog.size()==120 and room.pool.size()==120,"全图鉴")
 	if not movie:
 		var count:=0
+		var partial:=0
 		for i in 10:
 			_key(KEY_DOWN)
 			_check(not room.pool.is_empty(),"有对应属性")
@@ -84,14 +85,20 @@ func _series()->void:
 				_check(Trip.Species.DATA[id][1]==room.ELEMENTS[i+1],"筛选 "+id)
 				count+=1
 			if i==7: await _hold(2,"filter")
+			if room.pool.size()%5:
+				_key(KEY_Q)
+				_key(KEY_5)
+				_check(room.screen==null and room.selected==room.pool.size()-room.pool.size()%5,"属性筛选的未满末页不可选择空位")
+				partial+=1
 		_key(KEY_DOWN)
-		_check(room.pool.size()==58 and count==58,"回到全族")
+		_check(partial>0,"至少一个属性筛选覆盖未满末页")
+		_check(room.pool.size()==120 and count==120,"回到全族")
 		_key(KEY_Q)
-		_check(room.selected==55,"反向翻页")
-		_key(KEY_5)
+		_check(room.selected==115,"反向翻页")
+		_key(KEY_6)
 		_check(room.screen==null,"最后一页不越界")
-		_key(KEY_3)
-		_check(room.screen!=null and room.selected==57,"最后一族")
+		_key(KEY_5)
+		_check(room.screen!=null and room.selected==119,"最后一族")
 		_key(KEY_ESCAPE)
 		_key(KEY_E)
 		_key(KEY_E)
@@ -112,7 +119,7 @@ func _series()->void:
 	var hit:={}
 	var cut:={}
 	var names:={}
-	for i in 14900:
+	for i in (room.catalog.size()+5)*240:
 		ui._process(DT)
 		room._process(DT)
 		if not room.screen: break
@@ -138,7 +145,7 @@ func _series()->void:
 				label="hit-"+id
 				_check(arena.runner.snapshot().charge[0]==0,"扣能 "+id)
 		await _frame(label)
-	_check(room.screen==null and room.error=="" and started.size()==58 and cut.size()==58 and hit.size()==58 and names.size()==58,"全员实机连播 "+room.error)
+	_check(room.screen==null and room.error=="" and started.size()==120 and cut.size()==120 and hit.size()==120 and names.size()==120,"全员实机连播 "+room.error)
 	_check(not FileAccess.file_exists(path),"试播不留旅行档")
 	await _hold(56,"last")
 

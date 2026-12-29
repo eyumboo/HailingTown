@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>海铃镇 · 潮汐遗湾物种手册</title>
+<style>
+:root{--ink:#123f50;--accent:#167c70;--rule:#b4d7cc;--gold:#a24e22;--paper:#fcf9ef;background:#e3f1eb;color:var(--ink);font-family:"Microsoft YaHei UI",system-ui,sans-serif}
+*{box-sizing:border-box}body,h1,h2,p{margin:0}body{min-height:100vh;background:linear-gradient(150deg,#e5f3ed,#c8e6dc)}
+main{max-width:1240px;margin:auto;padding:1.4rem clamp(12px,3vw,36px) 3rem}
+header{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:0 .25rem 1rem}
+header p{font:bold 13px/1.8 Georgia,"Microsoft YaHei UI",serif;letter-spacing:.18em;color:var(--accent)}
+h1{font-size:clamp(23px,3vw,34px);letter-spacing:.04em}button,a{font:inherit;color:inherit}button{cursor:pointer;border:1px solid var(--rule);background:#ffffffaf;border-radius:8px;font-weight:bold;padding:.6rem .8rem}
+button:hover,a:hover{color:#0e6969;background:#c5e8df}button:focus-visible,a:focus-visible{outline:3px solid #bf752f}
+nav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px;margin-bottom:1.2rem}
+nav button{font-size:clamp(13px,1.3vw,16px);display:flex;align-items:center;gap:.72em;padding:.42em .6em;border-color:#98c6ba}
+nav b{display:inline-grid;place-items:center;background:#e1f1eb;color:#17655f;border-radius:5px;width:1.8em;height:1.8em}nav [aria-current=true]{background:#0d5857;color:#fff;border-color:#0d5857}
+nav [aria-current=true] b{color:#6e3e19;background:#ffd99b}
+article{border-radius:14px;background:var(--paper);box-shadow:0 2px 0 #6fa597,0 20px 45px #153e3f0b;overflow:hidden;border:1px solid #90c0b1}
+.title{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:17px 24px;flex-wrap:wrap;background:#143f4b;color:white}
+.title span,.title a{font-size:14px;font-weight:500;color:#bce6d9}.title a{background:none;text-underline-offset:4px}
+h2{font-size:clamp(19px,2.1vw,26px)} h2 span{margin-right:.9em;letter-spacing:.08em}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));text-align:center}
+.grid>div{position:relative;padding:10px 3px 4px;border-right:1px solid #dce8df}.grid>div:nth-child(3n){border:0}
+.grid>div:nth-child(n+4){background:#eaf5f5;border-top:1px solid #c9e5dd}
+h3{font-size:clamp(14px,1.6vw,19px);margin:2px auto 4px}h3 small{display:inline-block;font-size:12px;letter-spacing:.1em;color:var(--accent);margin-right:.6em}
+.field{container-type:size;height:clamp(115px,19vw,223px);display:grid;place-items:center;background:radial-gradient(ellipse closest-side at 50% 55%,#d4ebe184,transparent)}
+.cut{position:relative;overflow:hidden}.cut img{position:absolute;image-rendering:auto}
+.tag{position:absolute;top:.9em;left:1em;background:#daf0e7;color:#13665e;font-size:12px;font-weight:bold;letter-spacing:.07em;padding:.26em .65em;border-radius:5px}.rare{color:var(--gold);background:#ffe4ca}
+.notes{display:grid;grid-template-columns:repeat(2,1fr);gap:2em;padding:1.1em 1.6em 1.45em;font-size:clamp(14px,1.3vw,16px);line-height:1.8;border-top:1px solid #d0e4db}
+.notes strong{display:block;color:var(--accent);margin-bottom:.1em}.notes p+p strong{color:var(--gold)}
+footer{padding:1.2em 0;font-size:13px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:.6rem}
+@media(max-width:760px){nav{grid-template-columns:repeat(2,1fr)}header p{letter-spacing:.06em}.notes{grid-template-columns:1fr;gap:.7em}.title{padding:12px}.tag{position:static;display:inline-block;margin-bottom:4px}.grid>div:nth-child(3n+2),.grid>div:nth-child(3n){padding-top:39px}h3 small{display:block;margin:0}}
+</style></head><body>
+<main>
+<header><div><p>海铃镇　/　物种手册　.　0.2.13</p><h1>潮汐遗湾</h1></div><div><button id="prev" aria-label="上一族">←</button> <button id="next" aria-label="下一族">→</button></div></header>
+<nav aria-label="选择家族"></nav>
+<article aria-live="polite"></article>
+<footer><span>10 族　·　30 个阶段　·　60 个造型　　按左右方向键或数字键 1 至 0 切换</span><a href="提示词与说明.md">美术记录</a></footer>
+</main><script>
+const book=[{"id":"bay01","names":["炭喙雏","烘果鹦","焙阳海鹦"],"el":"火","bio":"退潮后拾取滚烫的炭果，用弹性极好的喙尖把果实弹进岩洞。","rare":"琉璃窑火","story":"含盐的果汁在喙上凝为一层彩釉。热果被弹出时，釉层会折射出三道火光。","site":"珊瑚墓园／灰烬礁　海底回廊／炉孔","cuts":[[101,177,256,287],[520,109,351,376],[909,12,611,486],[101,687,254,288],[512,555,349,442],[901,510,621,503]]},{"id":"bay02","names":["泡腮仔","蓄泉鲀","吞湾弹涂鱼"],"el":"水","bio":"涨潮时吞水，退潮才喷开干泥，给困在浅滩的小鱼冲出一条水路。","rare":"珊瑚泉眼","story":"囊腮里生长着会滤去盐分的珊瑚。潮水退尽，它仍能在泥滩留下一眼清泉。","site":"镜盐滩／泥泉　红树林沼泽／水根间","cuts":[[106,218,251,198],[461,149,436,286],[917,8,606,457],[98,686,255,249],[445,634,430,322],[909,498,611,518]]},{"id":"bay03","names":["芽耳兔","棘蕊兔","荆花海兔"],"el":"木","bio":"它把背上花朵结出的种子埋进浅泥，借下次涨潮把幼苗送到远处。","rare":"睡莲温床","story":"背鳃间的水珠抚育着一丛小睡莲。遇到天敌，它会合起莲叶护住柔软的鳃。","site":"红树林沼泽／苗圃　潮汐神殿／苔池","cuts":[[89,183,268,233],[496,99,398,325],[954,13,560,436],[79,693,281,243],[480,583,415,355],[943,484,577,480]]},{"id":"bay04","names":["电豆乌","聚闪乌","雷塔乌贼"],"el":"雷","bio":"成群潜入高处的钟窗，头冠接力亮起，最后一只会向天际射出闪电。","rare":"紫晶电极","story":"电冠上的结晶源自古钟碎屑。两枚晶体间的电弧像细线一样缝合水面。","site":"沉没钟楼／撞钟索　海底回廊／导电柱","cuts":[[108,224,245,217],[485,112,417,353],[965,5,550,498],[105,717,238,230],[484,602,400,370],[933,523,590,494]]},{"id":"bay05","names":["泥盔鲎","岩盾鲎","断壁巨鲎"],"el":"土","bio":"群鲎在低潮时钻入礁缝，合拢层岩背甲，托住即将塌落的石壁。","rare":"石英洞天","story":"旧甲的空腔里长满石英簇。它翻开背甲时，阳光能照亮整片礁穴。","site":"镜盐滩／盐脊　珊瑚墓园／石阵","cuts":[[74,206,297,200],[461,110,423,317],[926,7,593,458],[66,696,300,205],[426,575,434,357],[872,478,637,518]]},{"id":"bay06","names":["帆芽蜥","兜风蜥","逐飓帆蜥"],"el":"风","bio":"颈褶迎风鼓成一张帆。它能侧着身滑过浅滩，推走搁浅的同伴。","rare":"彩鸢长缨","story":"沼泽花粉染出斑斓的尾缨，颈帆迎风展开，像一只掠水而过的纸鸢。","site":"镜盐滩／盐风坡　沉没钟楼／栈桥","cuts":[[75,252,261,183],[470,175,396,262],[947,7,581,466],[75,765,259,176],[462,687,436,254],[947,484,556,505]]},{"id":"bay07","names":["雪点鲸","霜钻鲸","裂冰独角鲸"],"el":"冰","bio":"幼鲸追着冰晶练习转身，长大后用螺旋长牙钻开冰盖，为鲸群开路。","rare":"极光晶簇","story":"洋流把发光浮游生物封进角上的冰晶。鲸群穿过暗水时，如同一条移动的极光。","site":"珊瑚墓园／冷泉　海底回廊／冰脊","cuts":[[99,209,290,196],[484,141,427,278],[921,6,601,447],[78,735,292,195],[421,636,454,298],[891,501,639,492]]},{"id":"bay08","names":["叮贝","和弦贝","颂潮扇贝"],"el":"光","bio":"贝壳里藏着长短不一的音管。水流漫过壳孔，整座礁石都会响起来。","rare":"月华水晶","story":"月白晶体在壳瓣间排成音阶。轻合双壳，就能把远处的回音再唱一遍。","site":"潮汐神殿／月池　珊瑚墓园／珠丘","cuts":[[119,202,259,229],[556,67,350,391],[1021,13,486,471],[119,702,258,233],[544,563,368,403],[1002,504,506,498]]},{"id":"bay09","names":["墨点鲉","伏影鲉","夜幕蓑鲉"],"el":"暗","bio":"鳍条像海藻一样摆动，涨潮后它便隐入根须之间，等待伤口愈合。","rare":"白夜鬼兰","story":"共生的鬼兰沿着鳍幕伸展。月白色花朵吸引小鱼，鱼群却看不见花下的猎手。","site":"红树林沼泽／暗涌　沉没钟楼／暗钟","cuts":[[107,195,229,196],[460,78,380,380],[912,5,581,491],[95,698,244,211],[455,562,394,401],[895,498,621,523]]},{"id":"bay10","names":["针团胆","旋棘胆","万向笔胆"],"el":"无","bio":"滚入潮池时先收起钝刺，再一口气伸开，把冲来的贝壳弹到身后。","rare":"珠母雕花","story":"海水磨平刺尖，露出一层层珠母花纹。它能把沙粒从一根刺传到另一根刺上。","site":"海底回廊／穹顶下　镜盐滩／潮池","cuts":[[83,172,278,259],[468,104,389,338],[932,11,588,439],[82,690,258,248],[463,574,390,377],[926,476,594,494]]}]
+const nav=document.querySelector('nav')
+const article=document.querySelector('article')
+let current=0
+function go(n){location.hash=book[(n+book.length)%book.length].id}
+function show(){
+  current=Math.max(0,book.findIndex(x=>x.id===location.hash.substring(1)))
+  const item=book[current]
+  Array.from(nav.children).forEach((button,i)=>button.setAttribute('aria-current',i===current))
+  const thumb=(rect,i)=>{
+    const [x,y,w,h]=rect,step=i%3,rare=i>=3,scale=[.62,.78,.96][step]
+    const size='width:min('+(scale*96)+'cqw,'+(scale*96*w/h)+'cqh)'
+    const label=(rare?'珍稀':'普通')+' · '+item.names[step]
+    return '<div>'+(step===0?'<span class="tag '+(rare?'rare':'')+'">'+(rare?'珍稀':'普通')+'</span>':'')+
+      '<h3><small>'+['初形','中形','终形'][step]+'</small>'+item.names[step]+'</h3>'+
+      '<div class="field"><div class="cut" style="aspect-ratio:'+w+'/'+h+';'+size+';max-width:98%;max-height:98%">'+
+      '<img alt="'+label+'" src="../../game/art/tidal/'+item.id+'.png" style="left:'+(-100*x/w)+'%;top:'+(-100*y/h)+'%;width:'+(153600/w)+'%"></div></div></div>'
+  }
+  article.innerHTML='<div class="title"><h2><span>NO. '+(current+59)+'　'+item.el+'</span>'+item.names[2]+'</h2><span>'+item.site+'</span><a href="原图/'+item.id+'.png">打开透明原图 ↗</a></div>'+
+    '<section class="grid">'+item.cuts.map(thumb).join('')+'</section><section class="notes"><p><strong>潮间观察</strong>'+item.bio+'</p><p><strong>珍稀　·　'+item.rare+'</strong>'+item.story+'</p></section>'
+}
+book.forEach((item,i)=>{const b=document.createElement('button');b.innerHTML='<b>'+item.el+'</b>'+item.names[2];b.onclick=()=>go(i);nav.append(b)})
+document.getElementById('prev').onclick=()=>go(current-1)
+document.getElementById('next').onclick=()=>go(current+1)
+addEventListener('hashchange',show)
+addEventListener('keydown',event=>{if(event.altKey||event.ctrlKey||event.metaKey)return
+  if(event.key==='ArrowLeft'||event.key==='ArrowRight'){event.preventDefault();go(current+(event.key==='ArrowLeft'?-1:1))}
+  if(/^[0-9]$/.test(event.key))go((Number(event.key)+9)%10)
+})
+show()
+</script></body></html>

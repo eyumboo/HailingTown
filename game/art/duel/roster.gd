@@ -28,6 +28,8 @@ static var _textures: Dictionary[String, AtlasTexture] = {}
 
 
 static func texture(id: String) -> Texture2D:
+	if (id.begins_with("bay") or id.begins_with("sky") or (id.length() >= 5 and (id.begins_with("bud") or id.begins_with("sun")))):
+		return preload("res://art/tidal/atlas.gd").texture(id.left(5),int(id.get_slice("_",1)) if id.contains("_") else 2)
 	if id.contains("_") or id == "warden":
 		if not _textures.has(id):
 			var piece := preload("../evolution/atlas.gd").piece(id)

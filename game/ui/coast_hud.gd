@@ -69,10 +69,11 @@ static func bag(c, at: Vector2) -> void:
 
 
 static func icon(c, unit: Dictionary, at: Vector2, span: Vector2) -> void:
-	var tex: Texture2D = c.Roster.texture(unit.get("art",unit.id))
+	var tex: Texture2D = preload("unit_portrait.gd").texture(unit)
 	var size := tex.get_size()
 	size *= minf(span.x/size.x,span.y/size.y)
 	c.draw_texture_rect(tex,Rect2((at-size*.5).round(),size.round()),false)
+	if unit.get("rare",false): preload("unit_portrait.gd").mark(c,at+span*Vector2(-0.32,-0.31))
 
 
 func map_key(c) -> String:
@@ -80,6 +81,7 @@ func map_key(c) -> String:
 	var zone: String = j.zone
 	if zone=="vault": zone += str(int(j.vault.elite))+str(int(j.vault.bell_a))+str(int(j.vault.bell_b))
 	if zone=="forest": zone += str(j.trainer_won)
+	if zone in j.BAY_ZONES: zone+=str(c.bay.level(j))
 	if zone in ["mine","dock","cold"]:
 		zone+=str(int(j.marks.has({"mine":"rt_mine_lift","dock":"rt_dock_winch","cold":"rt_cold_lens"}[zone])))
 	return zone
@@ -114,6 +116,14 @@ func minimap(c) -> void:
 		var g: Vector2 = at.position+gate.pos/Vector2(1536,1024)*at.size
 		c.diamond(g,4,INK)
 		c.diamond(g,2.5,MINT)
+	var h=c.journey.hunt
+	var goal:String=h.event.id if h.event.get("zone","")==c.journey.zone else h.target
+	if goal!="" and c.journey.meadow and c.explorer.town.positions.has(goal):
+		var target:Vector2=at.position+c.explorer.town.positions[goal]/Vector2(1536,1024)*at.size
+		var tint:=Color("ffcf66") if h.is_event(c.journey.zone,goal) else Color("dd6250")
+		c.draw_circle(target,7.0+sin(c.clock*4),INK)
+		c.star(target,6,tint)
+		if h.is_event(c.journey.zone,goal): c.draw_arc(target,11+sin(c.clock*5),0,TAU,28,tint,2)
 	var feet: Vector2 = c.explorer.player.position
 	var dot := (at.position+feet/Vector2(1536,1024)*at.size).round()
 	var angle: float = [PI,-PI*.5,PI*.5,0.0][c.explorer._sprite.frame_coords.y]

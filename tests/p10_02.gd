@@ -77,8 +77,8 @@ func _lineup(id: String) -> bool:
 		_check(key in Species.WILD and unit.name not in names, key+" 野外物种不重复")
 		names.append(unit.name)
 		var stage := 0
-		if Forms.count_for(key) == 2: stage = int(unit.level >= 8)
-		else: stage = int(unit.level >= 6) + int(unit.level >= 10)
+		if Forms.count_for(key) == 2: stage = int(unit.level >= 10)
+		else: stage = int(unit.level >= 10) + int(unit.level >= 20)
 		_check(unit.stage == stage and unit.art == Forms.art(key,stage) and unit.name == Forms.title(key,stage), key+" 进化")
 		_check(unit.talent.name == Growth.PROFILES[key][4] and unit["trait"].name in Growth.TRAITS, key+" 天赋")
 		_check(unit.hp == unit.max_hp and Growth.free_points(unit) == 0,key+" 满血已加点")

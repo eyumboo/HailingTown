@@ -23,7 +23,7 @@ func _draw() -> void:
 		var tint: Color = ELEMENTS[unit.element]
 		var center := Vector2(x,222)
 		plaque(Rect2(center-Vector2(75,46),Vector2(150,92)),Color("204c63"),8)
-		var tex := Roster.texture(unit.get("art",unit.id))
+		var tex := preload("unit_portrait.gd").texture(unit)
 		var dims := tex.get_size()*minf(124.0/tex.get_width(),81.0/tex.get_height())
 		draw_texture_rect(tex,Rect2(center-dims*0.5,dims),false)
 		diamond(Vector2(x-49,287),16,tint)

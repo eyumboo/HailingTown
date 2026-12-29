@@ -2,6 +2,7 @@ extends Node2D
 
 ## 野外和遗窟共用脚底碰撞，角色选择只影响贴图。
 const MAP_SIZE := Vector2i(1536, 1024)
+const SkyMap := preload("res://world/sky/layout.gd")
 const ISLE_AREAS := ["train","depot","pump","grid","core","yard","rust","loft","mine","dock","cold","works","hangar"]
 const WILD_MAPS := {
 	"yard":"res://world/ridge.gd", "rust":"res://world/ridge.gd",
@@ -33,11 +34,15 @@ var town: Node2D
 var home: Node2D
 var coast: Node2D
 var current_zone := "town"
+const FieldDetail:=preload("res://world/field_detail.gd")
+var bridge_path:=PackedVector2Array()
 var _zones: Dictionary[String, Node2D] = {}
 var player: Node2D
 var companion
 var camera: Camera2D
 var _sprite: Sprite2D
+var _mantle: Node2D
+var _glider: Node2D
 var _active := false
 var _distance := 0.0
 var _contact_input := Vector2.ZERO
@@ -77,11 +82,22 @@ func visit(meadow: bool, at: Vector2, timers: Dictionary) -> void:
 
 
 func visit_zone(zone: String, at: Vector2, timers: Dictionary, won: bool, vault_state: Dictionary = {}, flags: Dictionary = {}) -> void:
-	if zone != "town" and not WILD_MAPS.has(zone):
+	var in_bay:=zone in preload("res://world/bay/layout.gd").NAMES
+	var in_sky := zone in SkyMap.NAMES
+	var in_amber := zone in preload("res://world/amber/layout.gd").NAMES
+	if zone != "town" and not WILD_MAPS.has(zone) and not in_bay and not in_sky and not in_amber:
 		push_error("无法识别区域 %s" % zone)
 		return
 	if not _zones.has(zone):
-		var world: Node2D = load(WILD_MAPS[zone]).new()
+		var world: Node2D
+		if in_amber:
+			world=load("res://world/amber/land.gd").new(zone)
+			world.flags=flags
+		elif in_sky or in_bay:
+			world=load("res://world/sky/land.gd" if in_sky else "res://world/bay/land.gd").new(zone)
+			world.flags=flags
+		else:
+			world=load(WILD_MAPS[zone]).new()
 		if zone in ISLE_AREAS:
 			world.zone=zone
 			world.flags=flags
@@ -93,10 +109,11 @@ func visit_zone(zone: String, at: Vector2, timers: Dictionary, won: bool, vault_
 			coast = world
 	town.hide()
 	current_zone = zone
+	bridge_path=FieldDetail.bridge(zone,flags)
 	town = _zones[zone]
 	if zone != "town":
 		town.hidden_for = timers
-		if zone in ISLE_AREAS: town.flags=flags
+		if zone in ISLE_AREAS or in_bay or in_sky or in_amber: town.flags=flags
 		if zone == "forest":
 			town.set_garden_open(won)
 		elif zone == "vault":
@@ -114,6 +131,7 @@ func enter_room(world:Node2D, id:String) -> void:
 	town.hide()
 	town=world
 	current_zone=id
+	bridge_path=PackedVector2Array()
 	add_child(town)
 	move_child(town,0)
 	player.position=town.spawn_position()
@@ -145,6 +163,19 @@ func set_companion(lead: Dictionary, enabled: bool, restart := false) -> void:
 	companion.sync(self,lead,enabled,restart)
 
 
+func set_hunt(hunt) -> void:
+	if not town or not player: return
+	_mantle.visible = hunt != null and hunt.caught.size() >= 20
+	if town.has_method("set_hunt"):
+		town.set_hunt(hunt,player.position)
+	elif current_zone in ["grove","grotto"]:
+		var props := town.get_node_or_null("RoomLife")
+		if props: props.set_hunt(hunt,player.position)
+	elif current_zone in ISLE_AREAS:
+		var survey := town.get_node_or_null("RustSurvey")
+		if survey: survey.set_hunt(hunt)
+
+
 func _create_player() -> void:
 	player = Node2D.new()
 	player.name = "Player"
@@ -160,6 +191,10 @@ func _create_player() -> void:
 	])
 	shadow.color = Color(0.07, 0.10, 0.19, 0.32)
 	player.add_child(shadow)
+	_glider = preload("res://world/sky/glider.gd").new()
+	_glider.name = "Glider"
+	_glider.hide()
+	player.add_child(_glider)
 	_sprite = Sprite2D.new()
 	_sprite.name = "Body"
 	_sprite.centered = false
@@ -168,6 +203,11 @@ func _create_player() -> void:
 	_sprite.vframes = 4
 	_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	player.add_child(_sprite)
+	_mantle = preload("res://world/star_mantle.gd").new()
+	_mantle.name = "StarMantle"
+	_sprite.add_child(_mantle)
+	_mantle.hide()
+	_sprite.frame_changed.connect(_mantle.queue_redraw)
 
 
 func _create_camera() -> void:
@@ -206,6 +246,8 @@ func _advance(direction: Vector2, delta: float) -> void:
 	if heading != _contact_input:
 		_release_contact()
 	var motion := heading * MOVE_SPEED * delta
+	if current_zone in SkyMap.NAMES:
+		motion *= town.wind_speed(player.position,heading)
 	var old_position := player.position
 	# 碰撞前后都使用同一份步长，每小步至多一像素，探测点不参与实际位移。
 	var steps := maxi(1, ceili(motion.length()))
@@ -244,7 +286,19 @@ func _advance(direction: Vector2, delta: float) -> void:
 		return
 	_distance = fmod(_distance + moved.length(), FRAME_DISTANCE * 4.0)
 	_sprite.frame_coords.x = (1 + int(_distance / FRAME_DISTANCE)) % 4
+	_update_sail(heading)
 	_follow_player()
+
+
+func _update_sail(heading: Vector2) -> void:
+	if not _glider: return
+	var lift := 0.0
+	var phase := 0.0
+	if current_zone in SkyMap.NAMES:
+		lift = town.lift_at(player.position)
+		phase = town._clock
+	elif not _glider.visible: return
+	_glider.update_sail(_sprite,player.get_node("Shadow"),heading,lift,phase)
 
 
 func _slide_axis(step: Vector2, room: float) -> bool:
@@ -342,6 +396,7 @@ func _opening(heading: Vector2, side: Vector2, limit: int, depth_needed: int) ->
 
 
 func _can_stand(feet: Vector2) -> bool:
+	if not bridge_path.is_empty() and FieldDetail.on_bridge(bridge_path,feet): return true
 	var bounds := Rect2(Vector2.ZERO, Vector2(MAP_SIZE))
 	for offset: Vector2 in FOOTPRINT:
 		var point := feet + offset
@@ -363,3 +418,4 @@ func _stand(release := true) -> void:
 		_release_contact()
 	_distance = 0.0
 	_sprite.frame_coords.x = 0
+	_update_sail(Vector2.ZERO)

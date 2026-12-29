@@ -2,6 +2,7 @@ extends Node2D
 ## 只回放主角已通过的脚印。跟随者没有碰撞、门点或遇敌判定。
 const Roster = preload("../art/duel/roster.gd")
 const Forms = preload("../core/forms.gd")
+const Presence := preload("res://world/rare_presence.gd")
 const SIZES := {"ember":32,"tide":30,"reed":34,"crag":29,"lamp":26,"oat":37,
 	"ray":29,"spark":22,"ex01":29,"ex14":27,"ex16":24,"ex29":29,"ex50":22,
 	"ex06":28,"ex07":25,"ex10":31,"ex25":27,"ex31":24,"ex11":25,"ex18":31,
@@ -28,6 +29,7 @@ var reveal := .0
 var settling := false
 var rest_checked := false
 var tex: Texture2D
+var variant := {}
 
 
 func _ready() -> void:
@@ -37,7 +39,10 @@ func _ready() -> void:
 
 static func footprint(id: String, step: int) -> Vector2:
 	var sprite := Roster.texture(Forms.art(id,step))
-	var original := sprite.get_size()
+	return _fit(id,step,sprite.get_size())
+
+
+static func _fit(id: String, step: int, original: Vector2) -> Vector2:
 	var max_h := minf(51, float(SIZES.get(id,29)) + step * 7.0)
 	var max_w := 43.0+float(step)*9
 	return (original * minf(max_w/original.x, max_h/original.y)).round()
@@ -50,13 +55,17 @@ func sync(world, lead: Dictionary, enabled: bool, restart := false) -> void:
 		return
 	var level: int = lead.get("stage",0)
 	var key := Forms.art(lead.id,level)
-	if restart or not visible or key!=art or trail.is_empty():
+	var rare: bool = lead.get("rare",false)
+	var was_rare := not variant.is_empty()
+	if restart or not visible or key!=art or rare!=was_rare or trail.is_empty():
 		family = lead.id
 		stage = level
 		art = key
-		tex = Roster.texture(key)
-		body_size = footprint(family,stage)
+		variant = Presence.sprite(family,stage) if rare else {}
+		tex = Roster.texture(key) if variant.is_empty() else variant.tex
+		body_size = _fit(family,stage,tex.get_size())
 		spacing = clampf(25+maxf(body_size.x,body_size.y)*.45,36,53)
+		if not variant.is_empty(): spacing = ceilf(spacing)
 		_spawn(world)
 		show()
 
@@ -183,12 +192,13 @@ func _draw() -> void:
 	for row in range(-3,4):
 		var extent := w*sqrt(1-pow(row/3.4,2))
 		draw_rect(Rect2(-extent,row,extent*2,1),color)
-	var flip := right != (family in ["ember","tide"])
+	var flip: bool = right != (family in ["ember","tide"]) if variant.is_empty() else right==variant.left
 	var dir := 1.0 if right else -1.0
 	var origin := Vector2(0,-roundf(lift))
 	draw_set_transform(origin,dir*(.018*bob+.065*pace*sin(stride)),Vector2(-1 if flip else 1,1+.015*bob))
 	draw_texture_rect(tex,Rect2(Vector2(-body_size.x*.5,-body_size.y),body_size),false,Color(Color.WHITE,reveal))
 	draw_set_transform_matrix(Transform2D.IDENTITY)
+	if not variant.is_empty() and reveal>.75: Presence.glimmer(self,variant,origin,body_size,time,true)
 	if pace>.2 and not air:
 		var at := Vector2(-dir*(w+3+beat*4),-1-beat*4)
 		draw_rect(Rect2(at,Vector2(2+beat,2)),Color("fff2ce",reveal*pace*.82))

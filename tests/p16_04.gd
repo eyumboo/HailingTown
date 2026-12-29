@@ -100,7 +100,7 @@ func _write(data: Variant, suffix := "") -> void:
 
 func _ledger() -> bool:
 	var j := _read()
-	_check(Journey.VERSION==13 and j.coins==120 and j.gear_bag.is_empty() and not j.loaded,"V13 新档")
+	_check(Journey.VERSION==17 and j.coins==120 and j.gear_bag.is_empty() and not j.loaded,"V17 新档")
 	var u: Dictionary = j.party[0]
 	var twin := u.duplicate(true)
 	twin.loan = false
@@ -234,6 +234,9 @@ func _backup() -> bool:
 	_check(Run.start(j,2147483646) and j.save(),"准备迁移备用档")
 	var old: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(path))
 	old.version = 11
+	for zone in Journey.RIDGE_ZONES+Journey.BAY_ZONES+Journey.SKY_ZONES+Journey.AMBER_ZONES: old.cooldowns.erase(zone)
+	_check(old.cooldowns.size()==12,"V11 样本仅保留当时的十二区")
+	for key in ["hunt","tide_phase","tide_left","rare_intro","fast_wild"]: old.erase(key)
 	old.dive.erase("difficulty")
 	old.dive.erase("chart")
 	var text := JSON.stringify(old)
@@ -246,6 +249,10 @@ func _backup() -> bool:
 	_check(FileAccess.get_file_as_string(path+".p15.bak")==text,"健康备用档原件归档")
 	var good := FileAccess.get_file_as_string(path)
 	var raw: Dictionary = JSON.parse_string(good)
+	_check(raw.version==17 and raw.cooldowns.size()==43,"V11 备用迁移到完整 V17")
+	for zone in Journey.SKY_ZONES+Journey.AMBER_ZONES:
+		_check(raw.cooldowns.get(zone)=={} and not raw.positions.has(zone) and not raw.marks.has("visit_"+zone),
+				"未到访浮空区不添加进度 "+zone)
 	_write(good,".bak")
 	for key in ["version","gear","count"]:
 		var changed := raw.duplicate(true)

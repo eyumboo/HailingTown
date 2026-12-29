@@ -78,7 +78,7 @@ func _resume(j: Journey, message: String) -> Journey:
 
 func _voyage() -> bool:
 	var j := _read()
-	_check(Journey.VERSION==13 and j.dive.is_empty() and j.dive_stats.is_empty() and j.bag.size()==4,"新档无远征")
+	_check(Journey.VERSION==17 and j.dive.is_empty() and j.dive_stats.is_empty() and j.bag.size()==4,"新档无远征")
 	j.marks = {"isle_boss":true,"isle_cave":true}
 	j.travel_to("magnet")
 	j.feet = Vector2(455.5,672)
@@ -206,7 +206,8 @@ func _backup() -> bool:
 	_check(j.save_preset(2) and j.save(),"准备 V10 备用档")
 	var old: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(path))
 	old.version = 10
-	for zone in Journey.RIDGE_ZONES: old.cooldowns.erase(zone)
+	for zone in Journey.RIDGE_ZONES+Journey.BAY_ZONES+Journey.SKY_ZONES+Journey.AMBER_ZONES: old.cooldowns.erase(zone)
+	for key in ["hunt","tide_phase","tide_left","rare_intro","fast_wild"]: old.erase(key)
 	old.erase("dive")
 	old.erase("dive_stats")
 	var original := JSON.stringify(old)
@@ -228,7 +229,7 @@ func _sets() -> bool:
 	var j := _read()
 	for id in Species.WILD: j.storage.append(_unit(id))
 	j.collect_evolutions()
-	_check(j.storage.size()==58,"全族")
+	_check(j.storage.size()==120,"全族")
 	for unit in j.storage:
 		var pool := Relay.pool(unit.id)
 		for i in 3:
@@ -238,7 +239,7 @@ func _sets() -> bool:
 					"独立保存 "+unit.id+str(i))
 	_check(j.save(),"保存全族三套配招")
 	j = _read()
-	_check(j.storage.size()==58 and not j.party[0].has("loadouts"),"不增加空字段")
+	_check(j.storage.size()==120 and not j.party[0].has("loadouts"),"不增加空字段")
 	for unit in j.storage:
 		var pool := Relay.pool(unit.id)
 		for i in 3:
@@ -249,7 +250,7 @@ func _sets() -> bool:
 	first.moves.assign([2,3,1,0])
 	_check(j.save_loadout(first,0) and first.loadouts[0].relay==Relay.selected(first),"未显式选择接力时保存实际默认招式")
 	var previous: Array = first.loadouts.duplicate(true)
-	Growth.award(first,1000)
+	Growth.award(first,1596) # 从 1 级成长到 20 级，完成两次进化。
 	j.collect_evolutions()
 	j.grant(0,"coil")
 	j.wear(first,"coil")
@@ -529,7 +530,7 @@ func _layout() -> bool:
 		_key(sort,KEY_1+i)
 		await _labels(sort,"整理规则 "+str(i))
 	_key(sort,KEY_PAGEUP)
-	_check(sort.page==11,"整理预览环绕至末页")
+	_check(sort.page==23 and sort.slots.size()==120,"整理预览环绕至末页")
 	await _labels(sort,"整理最后一页")
 	sort.free()
 	j.dive = _sample()

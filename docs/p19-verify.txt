@@ -1,0 +1,37 @@
+海铃镇 0.2.12 · 珍稀精灵与野外寻踪
+Godot 4.5.1 · Windows x64
+
+源码 133 组通过
+  awake-01.log awake-02.log awake-03.log awake-04.log awake-bui.log awake-chart.log awake-guide.log awake-inspect.log awake-run.log awake-sky.log awake-tour.log battle-speed.log battle.log care-01.log care-03.log care-04.log care-balance.log care-tour.log coast-combat.log coast-save.log coast-trip.log coast-world.log cup-02.log cup-03.log cup-04.log cup-cup.log cup-filter.log cup-lab.log cup-ladder.log cup-paths.log cup-tour.log cup-ui.log dive-01.log dive-02.log dive-03.log dive-04.log dive-audio.log dive-bui.log dive-chart.log dive-run.log dive-tour.log duel-art.log duel-motion.log duel-playtest.log duel-rules.log glass-coast_moves.log glass-crest.log glass-families.log glass-panels.log glass-travel.log habitat-01.log habitat-02.log habitat-03.log habitat-04.log habitat-collection.log habitat-guide.log habitat-hidden.log habitat-tour.log hunt-all.log hunt-battle.log hunt-field.log hunt-guide.log hunt-natural.log hunt-rules.log hunt-trip.log isle-02.log isle-03_balance.log isle-03.log isle-04.log isle-atlas.log isle-bui.log isle-console.log isle-isle.log isle-tour.log lamps.log life-01.log life-02.log life-03.log life-04.log life-guide.log life-hud.log life-jobs.log life-rooms.log life-tour.log motion-room.log movement.log p4-art.log p4-gallery.log p4-growth.log p4-integration.log p4-rules.log playtest.log prairie.log rare-integration.log rare-performance.log rare-room.log rare-trails.log rare-trip.log runner.log rust-01.log rust-02.log rust-03.log rust-04.log rust-bui-art.log rust-bui.log rust-cast.log rust-field.log rust-guide.log rust-map.log rust-route.log skill-ink.log sliding.log tactics-01.log tactics-02.log tactics-03.log tactics-04.log tactics-difficulty.log tactics-field.log tactics-tour.log trial-feedback.log vault-combat.log vault-menus.log vault-save.log vault-trip.log vault-world.log wave-art.log wave-gallery.log wave-reviews.log wave-rules.log wave-trip.log wave2-rules.log wild-turns.log world.log
+
+Windows 成品 129 组通过
+  release-awake-01.log release-awake-02.log release-awake-03.log release-awake-04.log release-awake-bui.log release-awake-chart.log release-awake-guide.log release-awake-inspect.log release-awake-run.log release-awake-sky.log release-awake-tour.log release-battle-speed.log release-care-01.log release-care-03.log release-care-04.log release-care-balance.log release-care-tour.log release-coast-combat.log release-coast-read.log release-coast-save.log release-coast-world.log release-coast-write.log release-cup-02.log release-cup-03.log release-cup-04.log release-cup-cup.log release-cup-filter.log release-cup-lab.log release-cup-ladder.log release-cup-paths.log release-cup-tour.log release-cup-ui.log release-dive-01.log release-dive-02.log release-dive-03.log release-dive-04.log release-dive-audio.log release-dive-bui.log release-dive-chart.log release-dive-run.log release-dive-tour.log release-duel.log release-glass-coast_moves.log release-glass-crest.log release-glass-families.log release-glass-panels.log release-glass-travel.log release-habitat-01.log release-habitat-02.log release-habitat-03.log release-habitat-04.log release-habitat-collection.log release-habitat-guide.log release-habitat-hidden.log release-habitat-tour.log release-hunt-all.log release-hunt-battle.log release-hunt-field.log release-hunt-guide.log release-hunt-natural.log release-hunt-rules.log release-hunt-trip.log release-isle-02.log release-isle-03_balance.log release-isle-03.log release-isle-04.log release-isle-atlas.log release-isle-bui.log release-isle-console.log release-isle-isle.log release-isle-tour.log release-life-01.log release-life-02.log release-life-03.log release-life-04.log release-life-guide.log release-life-hud.log release-life-jobs.log release-life-rooms.log release-life-tour.log release-motion-room.log release-motion.log release-p4-read.log release-p4.log release-prairie.log release-rare-integration.log release-rare-performance.log release-rare-read.log release-rare-room.log release-rare-trails.log release-rare-write.log release-resume.log release-reviews-read.log release-reviews-write.log release-rust-01.log release-rust-02.log release-rust-03.log release-rust-04.log release-rust-bui-art.log release-rust-bui.log release-rust-cast.log release-rust-field.log release-rust-guide.log release-rust-map.log release-rust-route.log release-skill-ink.log release-sliding.log release-tactics-01.log release-tactics-02.log release-tactics-03.log release-tactics-04.log release-tactics-difficulty.log release-tactics-field.log release-tactics-tour.log release-test.log release-trial-feedback.log release-vault-combat.log release-vault-menus-read.log release-vault-menus-write.log release-vault-save.log release-vault-trip-read.log release-vault-trip-write.log release-vault-world.log release-wave-art.log release-wave-gallery.log release-wave-rules.log release-wave.log release-wave2-rules.log release-wild-turns.log
+
+按照 tools/demo.ps1 的用例和成功标志复核，含单独补跑的全家族与自然遭遇实战。
+从交付 ZIP 解压后核对程序、两份许可与 PLAY.md，逐字节一致。以下为解压程序复测。
+P19_CHANCES 583 / 58000   P19_00 checks=58381 errors=0
+P19_02 checks=2183 errors=0 stages=164 themes=10 sites=75 traces=21 secrets=2 peaks=8 screens=0
+P19_03 checks=4846 failures=0 forms=164 frames=311 screenshots=0
+P19_04 checks=1113 errors=0
+P19_TRIP checks=27 errors=0 frames=0
+P19_ALL checks=662 errors=0
+P19_NATURAL checks=14 errors=0 seed=184
+
+自然概率与流程分开验证。固定种子抽取 58,000 次，珍稀 583 次。自然开局种子 184 用于验证读档、逃跑与击败。
+全族验收采用控制台指定的生态异动、高等级首发、测试接触点和投铃种子。58 族全部捕获，前四只入队，其余 54 只入仓。
+七个常规地区共 75 个投放点，其中 21 处静观。另有隐藏区域与群山的 10 处一次性奇遇。
+旧版分别建立隔离测试档。V1 至 V12 由 0.1.4、0.1.7、0.1.8 和 0.2.1 至 0.2.9 生成，直升 V14 的 181 项检查通过。
+V13 由 0.2.11 建档，0.2.12 解压成品完成升级与再次启动。
+legacy-13   P17_04_LEGACY --read checks=181 errors=0
+migration--write   P19_MIGRATE --write checks=2 errors=0
+migration--upgrade   P19_MIGRATE --upgrade checks=35 errors=0
+migration--read   P19_MIGRATE --read checks=7 errors=0
+trip-render   P19_TRIP checks=39 errors=0 frames=0
+boot-menu   P15_BOOT checks=7 errors=0
+boot-close   P15_BOOT checks=7 errors=0
+图形模式短片共 528 帧，30 帧每秒，17.6 秒，无声。用指定异动与固定投铃种子录制，进化为队伍预览。
+
+SHA-256
+Hailing.exe    398981408 bytes    275955EC790D739538C61E2CBBAB813852690008695008EA5751CCD74EBEB955
+Hailing-v0.2.12-Windows.zip    336439548 bytes    77C37F4C045107332B730F3EE98A62640E52B2900809E92C8AF67D87C4351AE4
+Hailing-v0.2.12-preview.mp4    5499405 bytes    A92C8509B58ED4C3951A684A38F563E6ADA881570CB1EE2E3B2769DF90A16CC4

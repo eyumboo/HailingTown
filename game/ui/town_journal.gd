@@ -219,7 +219,7 @@ func _assessment() -> void:
 	caption("精灵研究所  ·  个体鉴定",Vector2(640,164),30,TEXT,title_face)
 	divider(251,199,774)
 	medallion(Vector2(450,341),112,MINT)
-	_image(Roster.texture(Forms.art(u.id,u.stage)),Vector2(450,342),Vector2(242,196))
+	_image(preload("unit_portrait.gd").texture(u),Vector2(450,342),Vector2(242,196))
 	var name_text:String=u.get("nickname","")
 	if name_text=="": name_text=Forms.title(u.id,u.stage)
 	caption("%s  Lv.%d"%[name_text,u.level],Vector2(450,483),23,TEXT)

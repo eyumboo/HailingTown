@@ -106,7 +106,7 @@ func _carry() -> bool:
 			and j.storage[0].gear=="fang","出入仓库装备随个体")
 	j.party[0].nickname = "海铃"
 	j.party[0].favorite = true
-	Growth.award(j.party[0],220)
+	Growth.award(j.party[0],486)
 	j.collect_evolutions()
 	_check(j.party[0].stage==1 and j.party[0].gear=="plate" and j.party[0].nickname=="海铃","升级进化装备保留")
 	j.marks = {"任务/浮标-2":true,"field_box":true,"gift_crab":true}
@@ -175,7 +175,7 @@ func _recover() -> bool:
 	legacy.version = 6
 	for unit in legacy.party: unit.erase("loan")
 	for key in ["coins","gear_bag","marks","tracked","positions","presets"]: legacy.erase(key)
-	for zone in Journey.ISLAND_ZONES+Journey.RIDGE_ZONES: legacy.cooldowns.erase(zone)
+	for zone in Journey.ISLAND_ZONES+Journey.RIDGE_ZONES+Journey.BAY_ZONES+Journey.SKY_ZONES+Journey.AMBER_ZONES: legacy.cooldowns.erase(zone)
 	legacy.party[1].erase("gear")
 	_check(legacy.cooldowns.size()==5 and not legacy.party[1].has("gear"),"V6 样本保持五区和无装备格式")
 	var original := JSON.stringify(legacy)

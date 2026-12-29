@@ -57,7 +57,7 @@ func _show_family(index: int, stage := 0) -> void:
 	family_index = posmod(index,families.size())
 	var id: String = families[family_index]
 	form_index = posmod(stage,Motion.Forms.count_for(id))
-	if id in Motion.Forms.LOCAL:
+	if id in Motion.Growth.SIGNATURES:
 		var unit := Motion.Species.make(id)
 		unit.level = 8
 		unit.stage = form_index

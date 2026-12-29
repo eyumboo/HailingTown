@@ -100,6 +100,7 @@ func _draw_card() -> void:
 	var loaded:=Journey.new()
 	loaded.restore(path)
 	_check(loaded.dive==d and d.boons.size()==d.step and d.difficulty==1,"困难远征续档")
+	_check(loaded.loaded and loaded.party==journey.party and loaded.party[0].moves.has(9),"续档保留满级队和高阶招")
 	_check(ui.dive.page=="route" and ui.dive.chart.difficulty==1,"返回航线")
 
 
@@ -110,6 +111,10 @@ func _trip() -> void:
 	journey=ui.journey
 	journey.storage.append_array(journey.party)
 	journey.party=Trip.cast_team(2)
+	for unit in journey.party:
+		_check(unit.level==40 and unit.stage==Trip.Growth.Forms.count_for(unit.id)-1 and unit.talent.enhanced,"满级终形 "+unit.id)
+		_check(Trip.Growth.skills(unit).size()==10 and Trip.Growth.skills(unit)[8].get("upgraded",false),"十招与专属强化 "+unit.id)
+	_check(Trip.Growth.equip(journey.party[0],1,9),"出航前装备第十招")
 	journey.marks.isle_cave=true
 	journey.marks.isle_boss=true
 	journey.trainer_won=true
@@ -129,6 +134,7 @@ func _trip() -> void:
 	var funds:int=journey.coins
 	_key(KEY_ENTER)
 	_check(await _fight(),"前哨战")
+	_check(ui.dive.page=="draft","前哨战后可选强化")
 	if ui.dive.page!="draft": return
 	_draw_card()
 	_key(KEY_ENTER)
@@ -187,6 +193,8 @@ func _trip() -> void:
 	_key(KEY_ENTER)
 	var restored:=Journey.new()
 	restored.restore(path)
+	var saved:Dictionary=JSON.parse_string(FileAccess.get_file_as_string(path))
+	_check(saved.version==17 and Journey.VERSION==17 and restored.loaded and restored.party==before,"V17 归航后满级原队与十招读回")
 	_check(restored.dive_stats.get("hard_wins",0)==1 and restored.marks.has("dive_whale") and restored.coins==journey.coins,"重启奖励")
 	_check(ui.mode==ui.Mode.WALK and before==journey.party,"原队归岸不改个体")
 

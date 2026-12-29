@@ -9,7 +9,7 @@ const Habitats=preload("habitats.gd")
 const REGIONS := ["town","meadow","shore","forest","vault","train","depot","magnet","rail","pump","grid","core","arena","station","lab","smith","grotto","grove"]
 const LABELS := ["海铃镇","滨海草原","退潮石滩","海岸森林","潮钟遗窟","跨海列车","雾礁岛车站","磁砂海岸","高架铁路","发电所泵房","配电层","深海机组","海铃竞技场","潮汐站","研究所","装备工坊","潮池洞穴","林中秘境"]
 const TOOLS := ["恢复全队","补给与金币","满级六人队","解锁列车","重置发电所","解锁困难首领","回到正式档","深海远征"]
-const DESCRIPTIONS := ["恢复队伍与仓库的 HP。","补足药品、捕获铃、金币和装备。","快速组建六只 20 级终形队伍。原队员转入测试仓库。","模拟青岚与潮钟巨龟首胜，可测试购票和完整岛上流程。","清除测试中的岛屿机关与首胜记录，回到车站。","解锁发电所和困难挑战，前往机组。","舍弃全部测试变化，恢复原来的冒险进度。","解锁巨鹿与潜艇，直达远征准备页。可先生成满级队。"]
+const DESCRIPTIONS := ["恢复队伍与仓库的 HP。","补足药品、捕获铃、金币和装备。","快速组建六只 40 级终形队伍。原队员转入测试仓库。","模拟青岚与潮钟巨龟首胜，可测试购票和完整岛上流程。","清除测试中的岛屿机关与首胜记录，回到车站。","解锁发电所和困难挑战，前往机组。","舍弃全部测试变化，恢复原来的冒险进度。","解锁巨鹿与潜艇，直达远征准备页。可先生成满级队。"]
 # 药店等事务在成功保存后才确认扣费。测试副本无需持久化，也绝不触碰正式档。
 class TempJourney extends Journey:
 	func save() -> bool:
@@ -39,11 +39,12 @@ var family_page:=0
 func _copy(t):
 	var shadow:=TempJourney.new()
 	shadow.file_path=""
-	for key in ["zone","hero","coins","tracked","following","wide","feet","loaded","boss_won","trainer_won"]:
+	for key in ["tide_phase","tide_left","rare_intro","fast_wild","zone","hero","coins","tracked","following","wide","feet","loaded","boss_won","trainer_won"]:
 		shadow.set(key,t.get(key))
 	for key in ["party","storage","bag","gear_bag","marks","records","seen","positions","_by_zone","vault","dive_stats"]:
 		shadow.set(key,t.get(key).duplicate(true))
 	shadow.presets=shadow._unpack_presets(t._pack_presets(),shadow.party+shadow.storage)
+	shadow.hunt.unpack(t.hunt.pack())
 	return shadow
 
 
@@ -224,7 +225,7 @@ func mountain(c,index:int)->void:
 			var element:=RangeMap.Power.element(z,id)
 			for member in Habitats.IDS:
 				if Species.DATA[member][1]==element:
-					summon(c,member,20)
+					summon(c,member,Growth.MAX_LEVEL)
 					break
 		c._enter_map()
 		c._notice("测试旅行   ·   已加入本图需要的属性伙伴")
@@ -246,15 +247,62 @@ func mountain(c,index:int)->void:
 	else: c._notice("测试旅行   ·   "+RangeMap.named(z)+"    F2  切换地点或还原")
 
 
+func rare_encounter(c,id:String) -> void:
+	if not id in Habitats.DATA: return
+	if id in Habitats.TALES:
+		c.legend.sandbox(c,id)
+		return
+	var region:=Habitats.zone(id)
+	if region in Journey.AMBER_ZONES:
+		begin(c)
+		if c.life.room!="": c.life.exit_room(c)
+		for key in ["rt_hangar_boss","bay_door","bay_boss","bay_portal","sky_door","sky_boss","sky_altar","amber_portal"]:
+			c.journey.marks[key]=true
+		for step in c.amber.STEPS:
+			if step[0]==region: break
+			c.journey.marks[c.amber.flag(step[0],step[1])]=true
+		c._go(region,c.amber.Layout.SPAWN[region])
+	elif region in Journey.SKY_ZONES:
+		begin(c)
+		if c.life.room!="": c.life.exit_room(c)
+		c.journey.marks.bay_portal=true
+		if region=="skytemple": c.journey.marks.sky_door=true
+		c._go(region,c.sky.Layout.SPAWN[region])
+	elif region in Journey.BAY_ZONES:
+		begin(c)
+		if c.life.room!="": c.life.exit_room(c)
+		c.journey.marks.rt_hangar_boss=true
+		if region=="sanctum": c.journey.marks.bay_door=true
+		c._go(region,c.bay.Layout.SPAWN[region])
+	else: jump(c,region)
+	var t=c.journey
+	t.cooldowns.erase(id)
+	t.hunt.event.clear()
+	t.hunt.start_event(id)
+	t.hunt.bulletin=""
+	t.hunt.select(id)
+	t.discover(id)
+	c.grace=2.0
+	c._notice("测试异动  ·  %s  %s  ·  %s" % [Habitats.spot(id),Forms.title(id,0),
+		"在痕迹前静观" if Habitats.trace(id) else ("靠近按 Enter" if region in Habitats.PARENT else "接触开战")])
+
+
+# 临时首发和模拟战使用自然进化阶段，列传觉醒由对应章节触发。
+static func sample_stage(id:String,level:int) -> int:
+	var stage:=0
+	for step in Forms.sequence(id):
+		var gate:=Forms.threshold(id,step.from)
+		if gate>0 and level>=gate: stage=step.to
+	return stage
+
+
 func summon(c,id:String,level:int) -> void:
 	if id not in Habitats.IDS: return
 	begin(c)
 	var t=c.journey
 	var u:=Species.make(id)
 	u.level=clampi(level,1,Growth.MAX_LEVEL)
-	u.stage=0
-	for step in Forms.sequence(id):
-		if u.level>=Forms.threshold(id,step.from): u.stage=step.to
+	u.stage=sample_stage(id,u.level)
 	Growth.ensure(u)
 	Growth.auto_spend(u)
 	if u.level>=Growth.SIGNATURE_LEVEL: Growth.equip(u,3,Growth.SIGNATURE_INDEX)

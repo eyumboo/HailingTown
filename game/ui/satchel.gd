@@ -82,6 +82,7 @@ func _first_target() -> int:
 
 func _crystal_block(unit: Dictionary) -> String:
 	var required := Forms.crystal_level(unit.id,unit.get("stage",0))
+	if unit.id in Forms.AWAKEN and unit.get("stage",0)==0: return "%s要完成列传才能觉醒，无需潮晶。" % unit.name
 	if not required: return "%s已达终形，无需使用潮晶。" % unit.name
 	return "%s至少要到 %d 级才能使用潮晶，还差 %d 级。" % [unit.name,required,required-unit.level]
 
@@ -90,7 +91,7 @@ func _prompt() -> String:
 	if item == 2:
 		if journey.bag.crystal <= 0: return "暂无潮晶。"
 		for unit in journey.party:
-			if Forms.crystal_level(unit.id,unit.get("stage",0)) > unit.level:
+			if (unit.id in Forms.AWAKEN and unit.get("stage",0)==0) or Forms.crystal_level(unit.id,unit.get("stage",0)) > unit.level:
 				return _crystal_block(unit)
 		return "队里的伙伴都已达到终形。"
 	if _count(item) <= 0: return "库存不足，可到药店补充。" if item != 3 else "暂无宝箱。"
@@ -316,7 +317,7 @@ func _unit(i:int) -> void:
 	var usable := _can(i)
 	tile(r,focus,r.has_point(pointer) and _single())
 	var u: Dictionary = journey.party[i]
-	var tex := Roster.texture(u.get("art",u.id))
+	var tex := preload("unit_portrait.gd").texture(u)
 	if tex:
 		var extent := tex.get_size() * (55.0 / maxf(tex.get_width(),tex.get_height()))
 		draw_texture_rect(tex,Rect2(at+Vector2(46,34)-extent/2,extent),false)
@@ -342,7 +343,7 @@ func _crystal_row(u: Dictionary, at: Vector2, usable: bool) -> void:
 	var required := Forms.crystal_level(u.id,stage)
 	var box := Rect2(at+Vector2(414,18),Vector2(145,34))
 	if not required:
-		caption("已达终形",at+Vector2(309,35),17,SUB)
+		caption("列传觉醒" if stage==0 and u.id in Forms.AWAKEN else "已达终形",at+Vector2(309,35),17,SUB)
 		badge(box,"无需潮晶",WASH,16,SUB)
 		return
 	var next := Forms.title(u.id,stage+1)

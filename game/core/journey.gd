@@ -5,6 +5,7 @@ const Species = preload("../battle/species.gd")
 const Growth = preload("../battle/growth.gd")
 const Relay = preload("../battle/relay.gd")
 const Forms = preload("forms.gd")
+const Hunt = preload("rare_hunt.gd")
 const Gear = preload("gear.gd")
 const Supplies = preload("supplies.gd")
 const DiveSave = preload("dive_save.gd")
@@ -13,7 +14,15 @@ const Route = preload("../world/route.gd")
 const LIMIT := 6
 # 保留 P3 的文件路径。V4 增加背包，V5 将旧箱内的潮晶预先结入背包。
 const DEFAULT_FILE := "user://prairie-v1.json"
-const VERSION := 13
+const VERSION := 17
+const AMBER_ZONES := ["sands","moonwell","bonefield","jadepool","sandrift","mirage","sunken","hourtemple"]
+const SKY_ZONES := ["skydock","plumetown","cloudfield","invertwood","windgorge","boltisle","skycity","skytemple"]
+const BAY_ZONES := ["port","flats","mangrove","coral","belfry","arcade","sanctum"]
+const TIDE_SECONDS := 90.0
+var tide_phase:=0
+var tide_left:=TIDE_SECONDS
+var rare_intro:=true
+var fast_wild:=false
 const PRESET_COUNT := 3
 const LOAN_IDS := ["ember", "tide"]
 const START_COINS := 120
@@ -23,7 +32,10 @@ const JSON_SAFE_INT := 9007199254740991
 const ISLAND_ZONES := ["train","depot","magnet","rail","pump","grid","core"]
 const RIDGE_ZONES := ["yard","rust","loft","mine","dock","cold","works","hangar"]
 const ZONES := ["town","meadow","shore","forest","vault","train","depot","magnet","rail","pump","grid","core",
-	"yard","rust","loft","mine","dock","cold","works","hangar"]
+	"yard","rust","loft","mine","dock","cold","works","hangar",
+	"port","flats","mangrove","coral","belfry","arcade","sanctum",
+	"skydock","plumetown","cloudfield","invertwood","windgorge","boltisle","skycity","skytemple",
+	"sands","moonwell","bonefield","jadepool","sandrift","mirage","sunken","hourtemple"]
 const START_BAG := {"potion":3, "revive":1, "crystal":0, "chest":1}
 const INITIAL_VAULT := {"bell_a":false, "bell_b":false, "hidden":false, "elite":false, "boss":false}
 const WIN_XP := 32
@@ -64,6 +76,7 @@ var cooldowns: Dictionary:
 	set(value):
 		if not is_same(value, _by_zone[zone]): _by_zone[zone].assign(value)
 var seen := {}
+var hunt := Hunt.new()
 var bag := START_BAG.duplicate()
 var coins: int = START_COINS
 var gear_bag: Dictionary = {}
@@ -381,7 +394,11 @@ func _evolve(unit: Dictionary) -> void:
 	var previous: int = unit.get("stage", 0)
 	unit.stage = previous + 1
 	Growth.ensure(unit)
-	evolutions.append({"id":unit.id, "from":previous, "to":unit.stage})
+	var change := {"id":unit.id, "from":previous, "to":unit.stage}
+	if unit.get("rare",false):
+		change.rare = true
+		hunt.record(unit)
+	evolutions.append(change)
 
 
 func _catch_up(unit: Dictionary) -> void:
@@ -443,6 +460,7 @@ func use_item(key: String, slot: int = -1) -> String:
 			unit.hp = ceili(unit.max_hp * 0.5)
 			note = "%s重新站了起来，恢复 %d HP。" % [unit.name, unit.hp]
 		"crystal":
+			if unit.id in Forms.AWAKEN and unit.stage==0: return "随精灵列传觉醒，无需潮晶。"
 			var earliest := Forms.crystal_level(unit.id, unit.get("stage", 0))
 			if earliest == 0: return "已达最终形态，无需使用潮晶。"
 			if unit.level < earliest: return "达到 Lv.%d 才能使用潮晶进化。" % earliest
@@ -501,11 +519,16 @@ func _grant(state: Dictionary, amount: int) -> void:
 	var active := false
 	var half := amount >> 1
 	var catch_up_xp := (amount * 3) >> 2
+	# 高等级队伍带新人时，未上场且落后五级以上的伙伴获得完整经验。
+	var mentored := false
 	for i in party.size():
 		if levels[i] >= Growth.MAX_LEVEL: continue
 		if i in used:
 			Growth.award(party[i], amount)
 			active = true
+		elif highest >= 20 and highest - levels[i] >= 5:
+			Growth.award(party[i], amount)
+			mentored = true
 		elif highest - levels[i] >= 2:
 			Growth.award(party[i], catch_up_xp)
 			catching = true
@@ -514,7 +537,7 @@ func _grant(state: Dictionary, amount: int) -> void:
 			reserve = true
 	# 同一场战斗可能同时跨过进化与专属解锁等级，提示采用入队后的名字。
 	collect_evolutions()
-	if not active and not reserve and not catching:
+	if not active and not reserve and not catching and not mentored:
 		last_report = "全队已达等级上限"
 		return
 	var upgraded := 0
@@ -528,18 +551,23 @@ func _grant(state: Dictionary, amount: int) -> void:
 		for move in Growth.skills(unit):
 			if move.get("signature", false) and levels[i] < move.level and move.level <= unit.level:
 				unlocked.append("%s「%s」" % [unit.name, move.name])
+		if levels[i] < 25 and unit.level >= 25: unlocked.append(unit.name+" · 高阶技能")
+		if levels[i] < 30 and unit.level >= 30: unlocked.append(unit.name+" · 天赋强化")
+		if levels[i] < 35 and unit.level >= 35: unlocked.append(unit.name+" · 专属强化")
 	if not unlocked.is_empty():
-		unlock_report = "解锁专属技能 · " + "、".join(unlocked)
+		var prefix := "成长突破 · " if upgraded and levels.max()>=20 else "解锁专属技能 · "
+		unlock_report = prefix + "、".join(unlocked)
 	var shares := PackedStringArray()
 	if active: shares.append("参战+%d" % amount)
 	if reserve: shares.append("后备+%d" % half)
 	if catching: shares.append("追赶+%d" % catch_up_xp)
+	if mentored: shares.append("带练+%d" % amount)
 	last_report = "经验 " + " ".join(shares)
 	if upgraded > 1: detail = "%d 只升级" % upgraded
 	if upgraded > 0: last_report += " · " + detail + "，自动加点"
 
 
-func finish(state: Dictionary) -> String:
+func finish(state: Dictionary, habitat := "") -> String:
 	if state.has("contest_id") or state.get("hard", false): return ""
 	unlock_report = ""
 	if state.get("trainer", false) or state.get("vault", "") != "": return ""
@@ -553,33 +581,58 @@ func finish(state: Dictionary) -> String:
 	_copy_hp(state)
 	last_report = ""
 	discover(rival.id)
-	if state.outcome == "lost" or not party.any(func(u): return u.hp > 0):
+	var origin := zone if habitat.is_empty() else habitat
+	var rare:bool = rival.get("rare",false)
+	var defeated := not party.any(func(u): return u.hp > 0)
+	hunt.resolve(origin,rival.id,"lost" if defeated else state.outcome,rare,marks,positions)
+	if state.outcome == "lost" or defeated:
 		travel_to("town")
 		feet = Vector2(764,444)
 		return "全队已在海铃镇恢复，伙伴都在。"
-	if state.outcome == "won": _grant(state, WIN_XP)
-	if state.outcome == "caught": _grant(state, CATCH_XP)
+	var bonus:int = 4 * int(rival.get("level",1)) if origin in SKY_ZONES or origin in AMBER_ZONES else 0
+	if state.outcome == "won": _grant(state, WIN_XP+bonus)
+	if state.outcome == "caught": _grant(state, CATCH_XP+bonus)
 	_fit_leader()
-	cooldowns[rival.id] = 7.0 if state.outcome == "escaped" else Species.respawn_seconds(zone,rival.id)
+	# 一次性隐室奇遇以独立标记结算，不应隐藏父地图同族的另一个个体。
+	if Hunt.Jobs.RARE.get(origin)!=rival.id:
+		cooldowns[rival.id] = 7.0 if state.outcome == "escaped" else Species.respawn_seconds(zone,rival.id)
 	if state.outcome == "caught":
 		var recruit := rival.duplicate(true)
 		for key in ["ep", "status_labels", "seal", "bell_bound", "gear", "relay"]:
 			recruit.erase(key)
 		recruit.loan = false
+		recruit.captured={"zone":origin,"level":recruit.get("level",1),"date":Time.get_date_string_from_system()}
+		if rare:
+			recruit.favorite=true
+			recruit.locked=true
 		recruit.guard = false
 		Growth.ensure(recruit)
 		var assigned := Growth.auto_spend(recruit) if recruit.level > 1 else 0
+		hunt.record(recruit)
 		_catch_up(recruit)
+		_hunt_rewards()
+		var captured_name:String = ("珍稀 · " if rare else "") + rival.name
 		var note := "，已自动加点" if assigned > 0 else ""
 		note += "，获得宝箱 ×1。" if _receive({"chest":1}) else "，宝箱数量超限。"
 		if party.size() < LIMIT:
 			party.append(recruit)
-			return "%s加入队伍%s" % [rival.name, note]
+			return "%s加入队伍%s" % [captured_name, note]
 		storage.append(recruit)
-		return "%s已送入仓库%s" % [rival.name, note]
+		return "%s已送入仓库%s" % [captured_name, note]
 	if state.outcome == "escaped": return "已脱离战斗，保留当前 HP。"
 	if not _receive({"potion":1}): return "击退了%s，回血药数量超限。" % rival.name
 	return "击退了%s，获得回血药 ×1。" % rival.name
+
+
+func _hunt_rewards() -> void:
+	if hunt.caught.size()>=5 and not marks.has("rare_bells") and _receive({"net":5,"lure":5}):
+		marks.rare_bells = true
+		hunt.reward = Hunt.AWARDS[5]
+	for count in [68,88,100,120]:
+		var key:="rare_gift_%d"%count
+		if hunt.caught.size()>=count and not marks.has(key) and grant(count*20):
+			marks[key]=true
+			hunt.reward=Hunt.AWARDS[count]
 
 
 func finish_boss(state: Dictionary) -> String:
@@ -708,7 +761,7 @@ func _pack(team: Array) -> Array:
 		if not u.has("loan"): u.loan = false
 		var row := {"id": u.id, "loan": u.loan, "stage": u.get("stage", 0), "hp": u.hp, "level": u.level, "xp": u.xp,
 			"iv": u.iv, "points": u.points, "trait": u["trait"].name, "moves": u.moves}
-		for key in ["favorite","nickname","gear","relay","loadouts"]:
+		for key in ["favorite","nickname","gear","relay","loadouts","rare","captured","locked"]:
 			if u.has(key): row[key] = u[key]
 		rows.append(row)
 	return rows
@@ -742,6 +795,17 @@ func _unpack_unit(row: Dictionary, version: int) -> Dictionary:
 	if version >= 8:
 		if not row.get("loan") is bool: return {}
 		unit.loan = row.loan
+	if version >= 14 and row.has("rare"):
+		if not row.rare is bool or (row.rare and unit.loan): return {}
+		if row.rare: unit.rare = true
+	if version>=15 and row.has("captured"):
+		var origin:Variant=row.captured
+		if not origin is Dictionary or not (origin.get("zone") in ZONES or origin.get("zone") in ["grove","grotto"]): return {}
+		if not _whole(origin.get("level"),1,Growth.MAX_LEVEL) or not origin.get("date") is String or origin.date.length()!=10: return {}
+		unit.captured={"zone":origin.zone,"level":int(origin.level),"date":origin.date}
+	if version>=15 and row.has("locked"):
+		if not row.locked is bool: return {}
+		unit.locked=row.locked
 	if version >= 7 and row.has("gear"):
 		if not row.gear is String or (row.gear != "" and row.gear not in Gear.DATA): return {}
 		unit.gear = row.gear
@@ -749,6 +813,9 @@ func _unpack_unit(row: Dictionary, version: int) -> Dictionary:
 		if row.has("favorite"):
 			if not row.favorite is bool: return {}
 			unit.favorite = row.favorite
+		if version<15 and unit.get("rare",false):
+			unit.favorite=true
+			unit.locked=true
 		if row.has("nickname"):
 			if not row.nickname is String or not valid_nickname(row.nickname): return {}
 			unit.nickname = row.nickname
@@ -857,6 +924,9 @@ func _load_file(path: String) -> bool:
 		for id in data.positions:
 			var point: Variant = data.positions[id]
 			if id not in ZONES or not point is Array or point.size() != 2: return false
+			if version < 17 and id in AMBER_ZONES: return false
+			if version < 16 and id in SKY_ZONES: return false
+			if version < 15 and id in BAY_ZONES: return false
 			if version < 13 and id in RIDGE_ZONES: return false
 			if not _numeric(point[0]) or not _numeric(point[1]): return false
 			places[id] = Vector2(point[0],point[1])
@@ -909,6 +979,9 @@ func _load_file(path: String) -> bool:
 		if dungeon.boss and not (dungeon.bell_a and dungeon.bell_b and dungeon.elite): return false
 	if version >= 3:
 		if data.get("zone") not in ZONES or data.meadow != (data.zone != "town"): return false
+		if version < 17 and data.zone in AMBER_ZONES: return false
+		if version < 16 and data.zone in SKY_ZONES: return false
+		if version < 15 and data.zone in BAY_ZONES: return false
 		if version < 13 and data.zone in RIDGE_ZONES: return false
 		if version < 10 and data.zone in ISLAND_ZONES: return false
 		if version < 4 and data.zone == "vault": return false
@@ -919,7 +992,7 @@ func _load_file(path: String) -> bool:
 	for key in ZONES:
 		var source: Variant = {}
 		# 迁移时只为旧版本没有的分区补空冷却，不伪造到访标记和落脚点。
-		if (version < 13 and key in RIDGE_ZONES) or (version < 10 and key in ISLAND_ZONES):
+		if (version < 17 and key in AMBER_ZONES) or (version < 16 and key in SKY_ZONES) or (version < 15 and key in BAY_ZONES) or (version < 13 and key in RIDGE_ZONES) or (version < 10 and key in ISLAND_ZONES):
 			timers[key] = {}
 			continue
 		if version >= 4 or (version == 3 and key != "vault"):
@@ -937,6 +1010,23 @@ func _load_file(path: String) -> bool:
 	if not _restore_loans(group, box, version, flags.has("adopted")): return false
 	var lineups := _unpack_presets(data.get("presets"), group + box) if version >= 9 else [[], [], []]
 	if lineups.is_empty(): return false
+	var tracker := Hunt.new()
+	if version>=14:
+		if not tracker.unpack(data.get("hunt")): return false
+		if tracker.target!="" and tracker.target not in sightings: return false
+		for unit in group+box:
+			if unit.get("rare",false):
+				if tracker.caught.get(unit.id,-1)<unit.get("stage",0): return false
+		sightings.merge(tracker.seen)
+	if version>=15:
+		if not _whole(data.get("tide_phase"),0,3): return false
+		if not _numeric(data.get("tide_left")) or data.tide_left<=0 or data.tide_left>TIDE_SECONDS: return false
+		if not data.get("rare_intro") is bool or not data.get("fast_wild") is bool: return false
+	tide_phase=int(data.tide_phase) if version>=15 else 0
+	tide_left=float(data.tide_left) if version>=15 else TIDE_SECONDS
+	rare_intro=bool(data.rare_intro) if version>=15 else true
+	fast_wild=bool(data.fast_wild) if version>=15 else false
+	hunt = tracker
 	party = group
 	storage = box
 	presets = lineups
@@ -991,7 +1081,10 @@ func save() -> bool:
 		error = "队伍预设中有无效成员，存档已保留"
 		return false
 	collect_evolutions()
+	for unit in party+storage: hunt.record(unit)
+	_hunt_rewards()
 	seen.merge(_roster_ids(true), true)
+	seen.merge(hunt.seen)
 	positions[zone] = feet
 	var places := {}
 	for id in positions:
@@ -1003,7 +1096,8 @@ func save() -> bool:
 		"x":feet.x,"y":feet.y,"positions":places,"party":_pack(party),"storage":_pack(storage),"cooldowns":_by_zone,
 		"zone":zone,"trainer_won":trainer_won,"seen":seen,"bag":_pack_bag(bag),"vault":vault,"records":records,
 		"coins":_pack_count(coins),"gear_bag":_pack_bag(gear_bag),"marks":marks,"tracked":tracked,"presets":lineups,
-		"dive":DiveSave.progress(dive,party),"dive_stats":DiveSave.stats(dive_stats)})
+		"tide_phase":tide_phase,"tide_left":tide_left,"rare_intro":rare_intro,"fast_wild":fast_wild,
+		"dive":DiveSave.progress(dive,party),"dive_stats":DiveSave.stats(dive_stats),"hunt":hunt.pack()})
 	if _last == text and FileAccess.file_exists(file_path):
 		error = ""
 		return true
@@ -1023,8 +1117,8 @@ func save() -> bool:
 		# 从主档或备用档迁移时，各保留一份只写一次的旧版本原件。
 		var previous: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(source))
 		if previous.version < VERSION:
-			# 阶段号与存档版本并非一一递增。V12 迁移前原件保留为 .p16.bak。
-			var origin: int = [0,3,4,5,6,9,10,11,12,13,14,15,16][int(previous.version)]
+			# V13 在 0.2.10 和 0.2.11 共用，迁移前存一份 .p18.bak。
+			var origin: int = [0,3,4,5,6,9,10,11,12,13,14,15,16,18,19,20,25][int(previous.version)]
 			var archive := file_path + ".p%d.bak" % origin
 			if not FileAccess.file_exists(archive) and DirAccess.copy_absolute(source,archive) != OK: return false
 	if healthy:

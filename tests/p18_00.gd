@@ -55,7 +55,7 @@ func _assets() -> void:
 	var grades := {"A":0,"S":0,"EX":0}
 	var sheets := {}
 	var names := {}
-	_check(Catalog.ids().size()==58 and Catalog.ids().slice(0,5)==Locks.keys(),"顺序")
+	_check(Catalog.ids().size()==120 and Catalog.ids().slice(0,5)==Locks.keys(),"顺序")
 	for id in Catalog.ids():
 		_check(id in Habitats.IDS and not seen.has(id),id)
 		seen[id] = true
@@ -64,11 +64,11 @@ func _assets() -> void:
 			var k := "%s_%d" % [id,at]
 			_check(row.ready and row.stage==at and row.name==Forms.title(id,at),k+" 标题")
 			_check(row.element==Species.DATA[id][1] and not row.title.is_empty() and not row.story.is_empty(),k+" 属性与成因")
-			_check(row.normal is AtlasTexture and row.rare is AtlasTexture and row.normal.atlas!=row.rare.atlas,k+" 分离")
+			_check(row.normal is AtlasTexture and row.rare is AtlasTexture and (row.normal.atlas!=row.rare.atlas or not row.normal.region.intersects(row.rare.region)),k+" 分离")
 			var tex: AtlasTexture = row.rare
 			var file := tex.atlas.resource_path
 			var region := tex.region
-			_check(file.begins_with("res://art/rare/sheets/") and tex.filter_clip and Rect2(Vector2.ZERO,tex.atlas.get_size()).encloses(region),k+" 取图")
+			_check(((id.begins_with("sun") and file.begins_with("res://art/amberkin/")) or file.begins_with("res://art/rare/sheets/") or file.begins_with("res://art/tidal/") or file.begins_with("res://art/stratus/") or (id.begins_with("bud") and file.begins_with("res://art/bloom/"))) and tex.filter_clip and Rect2(Vector2.ZERO,tex.atlas.get_size()).encloses(region),k+" 取图")
 			_check(region.size.x>=115 and region.size.y>=115 and Rect2(0,0,1,1).has_point(row.eye),k+" 大小与焦点")
 			if not sheets.has(file): sheets[file]=[]
 			for box in sheets[file]: _check(not box.intersects(region),k+" 图集互斥")
@@ -81,8 +81,8 @@ func _assets() -> void:
 				names[row.title]=true
 				if id in Locks: _check(file.get_file()==Locks[id]+".png",id+" 五稿")
 				_check(Catalog.get_form(id,-1).rare==tex,id+" 终形")
-	_check(stages==164 and middle==48 and sheets.size()==34,"58+48+58")
-	_check(grades=={"A":30,"S":20,"EX":8},"适配档")
+	_check(stages==344 and middle==106 and sheets.size()==96,"106 三段、12 两段、2 单形态")
+	_check(grades=={"A":92,"S":20,"EX":8},"适配档")
 	_check(Catalog.get_form("missing",0).is_empty(),"不存在的物种")
 	print("rare sheets=",sheets.size()," forms=",stages," grades=",grades)
 

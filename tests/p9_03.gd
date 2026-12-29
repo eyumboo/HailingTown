@@ -40,7 +40,7 @@ func _unit(id: String, level := 1) -> Dictionary:
 
 
 func _roles() -> bool:
-	_check(Species.WILD.size() == 58 and Growth.PROFILES.size() == 60,"可捕获及练习物种")
+	_check(Species.WILD.size() == 120 and Growth.PROFILES.size() == 122,"可捕获及练习物种")
 	for id in Species.WILD + ["bud","kiln"]:
 		var raw := {"id":id}
 		var role := Growth.role_name(raw)
@@ -48,8 +48,9 @@ func _roles() -> bool:
 		var u := _unit(id)
 		u.hp = 11
 		var sig: Dictionary = Growth.skills(u)[Growth.SIGNATURE_INDEX]
-		var primary := 2 if id == "crag" else (1 if sig.physical else 3)
-		for level in range(2,21):
+		var primary := 2 if id in ["crag","bay05"] else (1 if sig.physical else 3)
+		if id in ["sky09","sky13","sky16"]: primary = 0 # 岩甲、汲取和支援优先补生命
+		for level in range(2,41):
 			var previous: Array = u.points.duplicate()
 			Growth.award(u,Growth.needed(level-1))
 			var gain := 0
@@ -67,17 +68,19 @@ func _roles() -> bool:
 			_check(Growth.free_points(caught) == points and Growth.auto_spend(caught) == points,id+" 新捕获分点")
 			_check(caught == u and Growth.auto_spend(caught) == 0,id+" 主动分配等价且幂等")
 			_check(u.max_hp == base[0]+3*u.points[0] and u.speed == base[5]+u.points[5],id+" 生命与速度倍率")
-		_check(u.points == Growth.ROLES[id].slice(1) and u.points[primary] == u.points.max(),id+" 满级主轴匹配专属")
-		_check(u.points[5] <= 6 and u.points[0] >= 10 and u.points[2] > 0 and u.points[4] > 0,id+" 体力、双防和速度")
+			if level == 20:
+				_check(u.points == Growth.ROLES[id].slice(1) and u.points[primary] == u.points.max(),id+" 20级权重")
+				_check(u.points[5] <= 6 and u.points[0] >= 10 and u.points[2] > 0 and u.points[4] > 0,id+" 20级体力、双防和速度")
+		_check(u.points[primary] == u.points.max() and u.points[5] <= 13 and u.points[0] >= 20 and u.points[2] > 0 and u.points[4] > 0,id+" 满级主轴与速度")
 		var jump := _unit(id)
 		jump.hp = 0
 		Growth.award(jump,999999)
-		_check(jump.level == 20 and jump.xp == 0 and jump.points == u.points and jump.hp == 0,id+" 跨级封顶不复活")
+		_check(jump.level == 40 and jump.xp == 0 and jump.points == u.points and jump.hp == 0,id+" 跨级封顶不复活")
 		var capped := jump.duplicate(true)
 		Growth.award(jump,999)
 		_check(capped == jump and not Growth.spend(jump,1),id+" 满级不重复发放")
 		Growth.refund(jump)
-		_check(jump.hp == 0 and Growth.free_points(jump) == 57 and Growth.auto_spend(jump) == 57,id+" 满级洗点与一键恢复")
+		_check(jump.hp == 0 and Growth.free_points(jump) == 117 and Growth.auto_spend(jump) == 117,id+" 满级洗点与一键恢复")
 		_check(jump == capped,id+" 洗点重建原分布且不复活")
 	_check(Growth.ROLES.spark[6] > Growth.ROLES.crag[6],"速度差增伤与物防转攻有不同速度投入")
 	return true
@@ -131,7 +134,7 @@ func _samples() -> bool:
 			u.stage = stage
 			Growth.ensure(u)
 			var old := u.duplicate(true)
-			_check(Growth.skills(u).size() == 9 and Growth.role_name(u) == role,id+" 图鉴翻页")
+			_check(Growth.skills(u).size() == 10 and Growth.role_name(u) == role,id+" 图鉴翻页")
 			_check(old == u and Growth.free_points(u) == 27,id+" 图鉴无加点副作用")
 	for u in [{},{"id":"warden"},Showcase.sample(17)]:
 		var before: Dictionary = u.duplicate(true)
@@ -144,14 +147,14 @@ func _samples() -> bool:
 	_check(Growth.auto_spend(fresh) == 21 and fresh.hp == 6 and fresh.points[2] > fresh.points[1],"未初始化的高等级捕获")
 	var journey := Journey.new()
 	journey.file_path = ""
-	var recruit := _unit("ex07",8)
+	var recruit := _unit("ex07",10)
 	recruit.hp = 7
 	var state := {"wild":true,"outcome":"caught","teams":[journey.party.duplicate(true),[recruit]],"used":[0]}
 	_check(not journey.finish(state).is_empty() and journey.party.size() == 3,"高等级捕获实际入队")
 	var joined: Dictionary = journey.party[2]
 	_check(joined.id == "ex07" and joined.stage == 1 and joined.hp == 7,"入队补进化不回血")
-	_check(Growth.free_points(joined) == 0 and Growth.free_points(recruit) == 21,"只分配新队员，不改战斗快照")
-	_check(Growth.auto_spend(recruit) == 21 and joined.points == recruit.points,"捕获与主动分配结果一致")
+	_check(Growth.free_points(joined) == 0 and Growth.free_points(recruit) == 27,"只分配新队员，不改战斗快照")
+	_check(Growth.auto_spend(recruit) == 27 and joined.points == recruit.points,"捕获与主动分配结果一致")
 	return true
 
 

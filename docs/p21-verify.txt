@@ -1,0 +1,49 @@
+海铃镇 0.2.14　星界彼端
+Godot 4.5.1.stable.official.f62fdbde1　Windows x64　内嵌 PCK
+
+验证范围
+八区正式场景采用 B 霞光古树与东方云阁，首领采用 C 吞日神鸟。已核对两翼、日蚀蓄力与普通、天穹两档。程序和压缩包已替换早期试跑地形与双环机关。
+按 tools/demo.ps1 列出的脚本、参数及成功标志分进程复测。每个组单独隔离 APPDATA 和 LOCALAPPDATA，跨进程读档组共用该组临时目录。未使用玩家存档。
+源码回归 152 组通过。最后一次微调地图站点标签位置后，重跑涉及地图、冒险、珍稀及本版新系统的 18 组，全部通过。最终 Windows 程序 148 组全部通过。解压后逐文件核对 Hailing.exe、PLAY.md 及两份 Godot 许可文件，哈希一致。
+本地日志在 .tools/runtime-p21-00/ 的 run-official.txt、run-art-final.txt、run-accepted-win.txt 及 candidate-qa/。
+可使用 PowerShell 下的 .\tools\demo.ps1 -TestOnly 复跑源码测试。安装同版 Windows 导出模板后，去掉 -TestOnly 可重新构建与复测。
+
+Windows 摘录
+P21_TRIP checks=385 errors=0 frames=0
+P21_03 checks=5381 errors=0
+P21-02 11430 checks  0 failed  22 sites  14 gates  375 paths  20963 steps  0 screens
+P21-02-TRIP 146 checks 0 failed 4568 movement frames
+P21_01 checks=1738 errors=0 sky=20 bay=10
+P21-02-VIEWS 487 checks 0 failed  60 real forms
+P21_BOSS checks=248 errors=0
+P21_BOSS_UI checks=80 errors=0 frames=16 shots=false
+P21_04 checks=153 errors=0
+P21_04_TRIP checks=14 errors=0
+P21_SYNC checks=257 errors=0
+P21_00 checks=636 errors=0
+P21_03_UI checks=1766 errors=0
+P19_ALL checks=992 errors=0
+
+移档实测
+用 0.2.13 的 Hailing.exe 和 tests/p21_04_migrate.gd 在独立目录创建 68 族已收藏、已定位星界门、带有早期低等级进化个体的 V15 档。再分别两次启动本次解压的 Hailing.exe，升级至 V16 并重读。检查整档原件、伙伴、进化、装备、手工加点、预设、寻踪、物品和调查。
+P21_04_MIGRATE --write checks=9 errors=0
+P21_04_MIGRATE --upgrade checks=140 errors=0
+P21_04_MIGRATE --read checks=106 errors=0
+
+解压版追加验证
+p21_trip.gd -- --shots    431 项，无错误。临时进度从星界门开始，校准风标、开箱、打巡风使和空行赛、开门、普通、祭坛、天穹、普通再战、交委托、回海铃镇、读档。
+p21_00.gd -- --shots      642 项，无错误。检查航标、两世界筛选、首遇保护、普通自动与手动接管、珍稀禁止自动、备份入口和 20 族技能。
+p17_03.gd -- --mirrors    483 场含 296 场镜像，最长 298 动，0 场超限。此前同一组镜像有 77 场超过 360 动。
+p17_03.gd -- --audit      2827 场，最长 172 动，无错误。两种命令均包含标准对照组，不相加计算不同对局。
+p21_preview.gd -- --film --shots    1051 帧，1280×720，30 fps，35.03 秒。临时档分区切镜，无声，使用游戏内实际移动和战斗绘制。
+
+边界
+主线联测用固定种子和预置伙伴，切换站位后通过游戏输入推进，战斗由自动选招完成。通路、碰撞和双主角滑翔另由 p21_02 和 p21_02_trip 逐步检查。未从全新档手工通关全部前作，不代表所有队伍的难度体验。战斗与养成数值待玩家试玩反馈。
+
+SHA-256
+build/Hailing-v0.2.14/Hailing.exe    512472888 字节
+6068A7C6848634DB0BF3AD836519E11002F7F6E401330ED3610CACE0CBF89468
+build/Hailing-v0.2.14-Windows.zip    449105339 字节
+22BC76A1EDDF89A56496624B28B1809D69FDBB14593BFF1048984C9781CE6BC6
+build/Hailing-v0.2.14-preview.mp4    24874584 字节
+591A5359786BBA41A934FBF2E02170BBC5C4F4D25B2CDAC26490C3175E50E2D4

@@ -84,7 +84,7 @@ func _draw() -> void:
 	shell(Rect2(474,116,771,573))
 	caption(unit.name,Vector2(192,160),fit_px(unit.name,222,30),TEXT,title_face)
 	badge(Rect2(313,141,105,38),unit.element+"系",GLASS,19,TIDE)
-	var image:=Roster.texture(unit.art)
+	var image:=preload("unit_portrait.gd").texture(unit)
 	var size_px:=image.get_size()*minf(237.0/image.get_width(),138.0/image.get_height())
 	medallion(Vector2(246,255),69,Color("78dacf"))
 	draw_texture_rect(image,Rect2(Vector2(246,255)-size_px*0.5,size_px),false)
@@ -101,16 +101,16 @@ func _draw() -> void:
 
 func _ordinary() -> void:
 	var special:Dictionary=skills[Growth.SIGNATURE_INDEX]
-	badge(Rect2(78,408,93,33),"专属技",SUN,17,RUST)
+	badge(Rect2(78,408,93,33),"专属技+" if special.get("upgraded",false) else "专属技",SUN,17,RUST)
 	caption(special.name,Vector2(294,424),fit_px(special.name,213,26),TEXT)
 	var style:="物理" if special.physical else "特殊"
 	var specs:="%s系 · %s · 基础威力 %d · %d EP"%[special.element,style,special.power,special.cost]
 	if special.power==0: specs="%s系 · 辅助 · %d EP"%[special.element,special.cost]
 	caption(specs,Vector2(246,469),fit_px(specs,358,18,regular),SUB,regular)
 	tile(Rect2(70,505,352,142),false,false,PALE)
-	caption("天赋  ·  "+unit.talent.name,Vector2(246,535),20,TIDE)
+	caption(("强化天赋  ·  " if unit.talent.enhanced else "天赋  ·  ")+unit.talent.name,Vector2(246,535),20,TIDE)
 	caption(unit.talent.desc,Vector2(246,575),19,TEXT)
-	caption("Lv.%d 解锁专属技，占一个主动槽。"%special.level,Vector2(246,617),17,SUB,regular)
+	caption("Lv.%d 解锁专属技，Lv.%d 强化威力" % [special.level,Growth.SIGNATURE_UPGRADE_LEVEL],Vector2(246,617),17,SUB,regular)
 
 
 func _ultimate() -> void:
@@ -154,7 +154,8 @@ func _recommendations() -> void:
 		var y:=212+56*i
 		tile(Rect2(504,y-25,711,50),false,false,PALE if i<3 else GLASS)
 		cap(Rect2(517,y-14,29,29),str(i+1))
-		caption(skill.name,Vector2(606,y),fit_px(skill.name,113,19),TEXT)
+		var label := Growth.skill_label(skill)
+		caption(label,Vector2(606,y),fit_px(label,113,19),TEXT)
 		badge(Rect2(669,y-14,70,29),"%d EP"%skill.cost,MINT if skill.cost==0 else WASH,16,TIDE)
 		caption("Lv.%d"%skill.level,Vector2(778,y),16,SUB)
 		caption(plan.reasons[i],Vector2(1012,y),fit_px(plan.reasons[i],382,17,regular),TEXT,regular)

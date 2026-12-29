@@ -109,7 +109,7 @@ func _zones() -> bool:
 func _legacy_v2() -> Dictionary:
 	var old := Journey.new()
 	var u: Dictionary = old.party[0]
-	Growth.award(u, 99999)
+	for lv in range(1, 20): Growth.award(u, Growth.needed(lv))
 	Growth.refund(u)
 	Growth.spend(u, 0)
 	Growth.equip(u, 0, 4)
@@ -161,7 +161,7 @@ func _upgrade() -> bool:
 	coast.merge({"version":3,"meadow":true,"zone":"forest","trainer_won":true,"seen":{"crag":true},
 			"cooldowns":{"town":{},"meadow":{"reed":23.0},"shore":{"spark":58.0},"forest":{"lamp":45.0}}}, true)
 	coast.party[0].moves = [4,8,5,6]
-	coast.storage[0].level = 6
+	coast.storage[0].level = 10
 	var v3 := JSON.stringify(coast)
 	_write(v3)
 	j = _read()
@@ -309,16 +309,13 @@ func _unlocks() -> bool:
 			j.finish(state)
 			_check(j.seen.has("reed") and j.collection().has("reed") == (mode == "caught"), "野生已见或已获 " + mode)
 		_check(j.unlock_report.begins_with("解锁专属技能 · ") and j.unlock_report.split("、").size() == 6, "六只同时解锁 " + mode)
-		_check(j.evolutions.size() == (3 if mode=="boss" else 0), "只有跨 6 级的参战者进化 " + mode)
+		_check(j.evolutions.is_empty(), "5 级解锁和 6 级升级尚未触发进化 " + mode)
 		for i in j.party.size():
 			var u: Dictionary = j.party[i]
 			var name: String = Growth.skills(u)[8].name
 			# 差 1 经验到 5 级时，只有首领战参战者会直升 6 级。
 			var expected_level := 6 if mode == "boss" and i in state.used else 5
-			var stage := int(expected_level==6)
-			_check(u.stage==stage and u.name==Forms.title(u.id,stage), "解锁时沿用当前形态 " + mode + u.id)
-			if stage:
-				_check(j.evolutions[state.used.find(i)]=={"id":u.id,"from":0,"to":1}, "进化队列顺序 "+u.id)
+			_check(u.stage==0 and u.name==Forms.title(u.id,0), "解锁时沿用初形 " + mode + u.id)
 			_check(u.level == expected_level and u.moves == [0,1,2,3] and j.unlock_report.contains(u.name+"「"+name+"」"),
 					"跨级仍解锁并保留四槽 " + mode + name)
 		state = {"teams":[j.party.duplicate(true), [Species.make("lamp", 1)]], "outcome":"escaped", "wild":true}
@@ -327,6 +324,22 @@ func _unlocks() -> bool:
 		state.outcome = "won"
 		j.finish(state)
 		_check(j.unlock_report.is_empty(), "过五级后不再提示 " + mode)
+	# 距 10 级还差 50 点。首领战中参战者得 64，后备得 32。
+	var team := Journey.new()
+	for id in ["crag", "oat", "ray", "spark"]: team.party.append(Species.make(id))
+	for lv in range(5, 10): threshold += Growth.needed(lv)
+	for u in team.party: Growth.award(u, threshold - 50)
+	var used := [0,2,5]
+	team.finish_boss({"teams":[team.party.duplicate(true), [Species.make("reed", 1)]],
+			"used":used, "outcome":"won", "boss":true})
+	_check(team.evolutions.size() == 3 and team.unlock_report.is_empty(), "只有跨 10 级的参战者进化，不重发专属技")
+	for i in team.party.size():
+		var member: Dictionary = team.party[i]
+		var stage := int(i in used)
+		_check(member.level == 9 + stage and member.stage == stage and member.name == Forms.title(member.id,stage),
+				"结算后按参战顺序更新形态 " + member.id)
+		if stage:
+			_check(team.evolutions[used.find(i)] == {"id":member.id,"from":0,"to":1}, "进化队列顺序 " + member.id)
 	return true
 
 
@@ -389,7 +402,15 @@ func _guide() -> bool:
 	for n in range(1,51):
 		var family := "ex%02d" % n
 		if family not in ORIGINAL: ids.append(family)
-	_check(Species.WILD == ids and ids.size() == 58, "保留前 21 族原编号，追加借用两族及其余展厅家族")
+	_check(ids.size() == 58 and ids.back() == "ex49", "原 58 族编号不变")
+	for n in range(1,11): ids.append("bay%02d" % n)
+	_check(ids.size() == 68 and ids.back() == "bay10", "保留遗湾十族编号")
+	for n in range(1,21): ids.append("sky%02d" % n)
+	_check(Species.WILD.slice(0,88) == ids and ids.size() == 88, "保留旧编号并追加浮空群岛二十族")
+	for n in range(1,13): ids.append("bud%02d" % n)
+	_check(Species.WILD.slice(0,100) == ids and ids.size()==100,"原 88 族后追加十二族")
+	for n in range(1,21): ids.append("sun%02d" % n)
+	_check(Species.WILD==ids and ids.size()==120 and Habitats.TALES==ids.slice(114),"原 100 族后追加沙海十四族和列传六族")
 	_check(g.seen == LOANS and g.owned.is_empty() and g.unit.id == "ember" and g.labels.has("借用中"), "开局定位首只借用伙伴")
 	g._select(0)
 	await _frame(g)
@@ -398,12 +419,12 @@ func _guide() -> bool:
 	for id in Species.WILD:
 		await _frame(g)
 		if LOANS.has(id):
-			_check(g.unit.id == id and g.labels.has("借用中") and g.skills.size() == 9, "借用伙伴可查招式 " + id)
+			_check(g.unit.id == id and g.labels.has("借用中") and g.skills.size() == 10, "借用伙伴可查招式 " + id)
 		else:
 			_check(g.unit.id == id and g.skills.is_empty() and g.labels.has(Guide.HINTS[id]), "未见专属线索 " + id)
 		_key(g, KEY_S)
 	_key(g, KEY_UP)
-	_check(g.index == ids.size() - 1 and g.page == 10 and g.unit.id == "ex49", "目录跨十一页环绕")
+	_check(g.index == ids.size() - 1 and g.page == 22 and g.unit.id == "sun20", "目录跨二十三页环绕")
 	_click(g, Vector2.ZERO, MOUSE_BUTTON_WHEEL_DOWN)
 	_check(g.index == 0 and g.page == 0, "鼠标滚轮翻页")
 	j.discover("lamp")
@@ -424,7 +445,7 @@ func _guide() -> bool:
 	g.browse(j)
 	var page := 0
 	var start := 0
-	var sizes := [6,5,5,5,6,6,5,5,5,5,5]
+	var sizes := [6,5,5,5,6,6,5,5,5,5,5,5,5,5,5,5,5,6,6,5,5,4,6]
 	for i in Species.WILD.size():
 		if i - start == sizes[page]:
 			_click(g, Guide.NEXT.get_center())
@@ -434,13 +455,16 @@ func _guide() -> bool:
 		var id: String = Species.WILD[i]
 		var region: String = Habitats.ZONES[Habitats.zone(id)]
 		var places := [Habitats.route(id)]
-		for area in Guide.NESTS:
-			if area!=places[0] and id in Guide.NESTS[area]: places.append(area)
+		var maps := Guide.NESTS.merged(preload("res://world/bay/layout.gd").NESTS)
+		maps.merge(preload("res://world/sky/layout.gd").NESTS)
+		maps.merge(preload("res://world/amber/layout.gd").NESTS)
+		for area in maps:
+			if area!=places[0] and id in maps[area]: places.append(area)
 		_check(g.page == page and g.index == i and g._page_size() == sizes[page] and g.unit.id == id
 				and g._region(id) == region, "栖息地与名录 " + id)
-		_check(g.skills.size() == 9 and g.skill == 8 and g.skills[8].signature and g.skills[8].level == 5, "专属技能默认选中 " + id)
+		_check(g.skills.size() == 10 and g.skill == 8 and g.skills[8].signature and g.skills[8].level == 5, "专属技能默认选中 " + id)
 		await _frame(g)
-		_check(g.labels.has(g.unit.name) and g.labels.has(g.skills[8].info) and g.labels.has(region)
+		_check(g.labels.has(g.unit.name) and g.labels.has(g.skills[8].info) and g.labels.has("列传限定" if id in Habitats.TALES else region)
 				and g._habitats(id) == places, "物种详情及实际栖息地 " + id)
 		for p in places.size():
 			var place:String=places[p]
@@ -465,25 +489,30 @@ func _guide() -> bool:
 		var expected_bio:String=Species.DATA[id][6]
 		if places[0] in ["magnet","rail"]: expected_bio=Guide.Ecology.FIELD_NOTES[places[0]][id]
 		_check(lines == 2 and bio == expected_bio, "两行介绍原文完整 " + id)
-		for slot in 9:
+		_check(g.skills[9].advanced and g.skills[9].level == 25, "高阶技能追加到第十招 " + id)
+		for slot in 10:
 			_click(g, g._chip(slot).get_center())
 			_check(g.skill == slot, "点选招式 %s %d" % [id, slot])
 			await _frame(g)
 		_key(g, KEY_D)
 		_check(g.skill == 0, "招式环绕 " + id)
 		_key(g, KEY_A)
+		_check(g.skill == 9, "向左环绕到高阶技能 " + id)
+		_key(g, KEY_A)
 		_key(g, KEY_R)
 		await _frame(g)
-		_check(g.stage == 1 and g.unit.art == Forms.art(id,1) and g.labels.has(Forms.title(id,1))
-				and g.labels.has("Lv.%d" % Forms.threshold(id,0)), "切换形态后显示名称及等级 " + id)
+		var next_stage := mini(1,Forms.count_for(id)-1)
+		var label := "列传觉醒" if id in ["sun15","sun19"] else ("单一形态" if not next_stage else "Lv.%d" % Forms.threshold(id,0))
+		_check(g.stage == next_stage and g.unit.art == Forms.art(id,next_stage) and g.labels.has(Forms.title(id,next_stage))
+				and g.labels.has(label) and not g.labels.has("Lv.0"), "切换形态后显示名称及进化条件 " + id)
 		_key(g, KEY_TAB)
 		_check(g.chart and Guide.TYPES[g.attack] == g.unit.element, "专属跳转克制表 " + id)
 		_click(g, Guide.BOOK.get_center())
-		_check(not g.chart and g.unit.id == id and g.skill == 8 and g.page == page and g.stage == 1, "点回目录保留选中项 " + id)
+		_check(not g.chart and g.unit.id == id and g.skill == 8 and g.page == page and g.stage == next_stage, "点回目录保留选中项 " + id)
 		_click(g, g._form_box(0).get_center())
 		_check(g.stage == 0 and g.unit.art == Forms.art(id,0), "点击回到初形 " + id)
 	_check(randi() == next and j.party == original and j.storage == original_box and j.seen == sightings
-			and j.seen.size() == 58 and j.evolutions.is_empty(), "查阅不修改队伍、仓库、进化记录或消耗随机数")
+			and j.seen.size() == 120 and j.evolutions.is_empty(), "查阅不修改队伍、仓库、进化记录或消耗随机数")
 	_key(g, KEY_E)
 	_key(g, KEY_2)
 	_click(g, g._chip(5).get_center())

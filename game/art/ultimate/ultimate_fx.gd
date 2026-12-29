@@ -1,6 +1,8 @@
 extends RefCounted
 ## 两批终形共用演出接口。只依赖战斗给出的连续进度，不开计时器，不消耗战斗随机序列。
 const Ink := preload("ink.gd")
+const Amber := preload("res://ui/amber_ultimate.gd")
+const Bloom := preload("res://ui/bloom_ultimate.gd")
 const Book := preload("folio.gd")
 const Voyage := preload("voyage.gd")
 const Roster := preload("res://art/duel/roster.gd")
@@ -22,13 +24,19 @@ static func _family(id: String) -> String:
 
 static func available(id: String) -> bool:
 	var key := _family(id)
-	return FILMS.has(key) or Book.get_film(key)!=null
+	return Amber.available(key) or Bloom.available(key) or FILMS.has(key) or Book.get_film(key)!=null
 
 
 # 场上直接在调用方的镜头坐标中作画。简化档略去整屏特写和蓄势的背景压暗。
 static func paint(c: Control, id: String, p: float, side: int, source: Vector2, target: Vector2, small: bool = false) -> void:
 	var key := _family(id)
 	if p <= 0 or p >= 1: return
+	if Amber.available(key):
+		Amber.paint(c,key,p,side,source,target,small)
+		return
+	if Bloom.available(key):
+		Bloom.paint(c,key,p,side,source,target,small)
+		return
 	if not FILMS.has(key):
 		var next: Book = Book.get_film(key)
 		if next==null: return
@@ -77,6 +85,12 @@ static func _strip(c: Control, texture: AtlasTexture, left: bool, eye: Vector2, 
 
 static func cutin(c: Control, id: String, p: float, side: int) -> void:
 	var key := _family(id)
+	if Amber.available(key):
+		Amber.cutin(c,key,p,side)
+		return
+	if Bloom.available(key):
+		Bloom.cutin(c,key,p,side)
+		return
 	if p <= OPEN or p >= CLOSE: return
 	var u := (p-OPEN)/(CLOSE-OPEN)
 	var film = FILMS.get(key)

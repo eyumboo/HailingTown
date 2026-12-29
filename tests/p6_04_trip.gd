@@ -97,7 +97,7 @@ func _write() -> bool:
 	progress.party[1].hp = 0
 	var fish := Species.make("ex07")
 	Growth.ensure(fish)
-	Growth.award(fish,210)
+	for level in range(1,8): Growth.award(fish,Growth.needed(level))
 	progress.bag.crystal = 1
 	progress.party.append(fish)
 	if not progress.save() or not await _open(): return false
@@ -116,7 +116,7 @@ func _write() -> bool:
 	_check(j.party[1].hp == 49, "使用复活药")
 	_tap(KEY_3)
 	_tap(KEY_ENTER)
-	_check(ui.bag_panel.targeting and ui.bag_panel.slot==2,"仅 6 级的两段家族可用")
+	_check(ui.bag_panel.targeting and ui.bag_panel.slot==2 and fish.level==8,"仅 8 级的两段家族可用")
 	_tap(KEY_UP)
 	_tap(KEY_ENTER)
 	_check(ui.comic==null and ui.bag_panel.targeting and j.bag.crystal==1,"低级目标不扣潮晶")

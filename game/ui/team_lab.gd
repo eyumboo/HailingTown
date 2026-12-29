@@ -315,7 +315,7 @@ func _title(u: Dictionary) -> String:
 
 
 func _portrait(u: Dictionary, center: Vector2, limit: float) -> void:
-	var art := Roster.texture(u.get("art",u.id))
+	var art := preload("unit_portrait.gd").texture(u)
 	var extent := art.get_size() * limit / maxf(art.get_width(),art.get_height())
 	draw_texture_rect(art,Rect2(center-extent/2,extent),false)
 

@@ -709,7 +709,8 @@ func _manifest() -> void:
 		var maximum := maxi(1,int(unit.get("max_hp",1)))
 		var ratio := clampf(float(hp)/maximum,0.0,1.0)
 		var art_key: String = unit.get("art",unit.get("id",""))
-		if not _art.has(art_key): _art[art_key]=Roster.texture(art_key)
+		if unit.get("rare",false): art_key="rare_"+art_key
+		if not _art.has(art_key): _art[art_key]=preload("unit_portrait.gd").texture(unit)
 		var pic: Texture2D = _art[art_key]
 		if pic:
 			var dims := pic.get_size()

@@ -164,7 +164,11 @@ func _conditions(side: int, x: int, y: float, count: int) -> void:
 	_cut(Rect2(x,at-33,546,66),ROW,EDGE)
 	_portrait(unit,side,Vector2(x+39,at),25)
 	_txt("对手" if side else "我方",x+101,at,17,tone,53)
-	_txt(unit.name,x+203,at,21,WHITE,143)
+	if unit.get("rare",false):
+		_txt(unit.name,x+203,at-11,20,GOLD,143)
+		_txt(RareActor.appearance(unit).title,x+203,at+13,15,FOAM,143)
+	else:
+		_txt(unit.name,x+203,at,21,WHITE,143)
 	_txt("HP  %d / %d"%[view._display_hp(side,view._visible_slot(side)),unit.max_hp],x+360,at,17,FOAM,148,true)
 	_txt("EP  %d / 5"%unit.ep,x+486,at,17,GOLD,100,true)
 	at+=70
@@ -221,7 +225,7 @@ func _table(side: int, x: int, y: float, count: int) -> void:
 		# 双方人数不等时，用对手原画填充空位，避免画出并不存在的队员。
 		var unit: Dictionary = team[0]
 		var art: String = unit.get("art",unit.id)
-		var tex:=_art(art)
+		var tex:=UnitPortrait.texture(unit) if unit.get("rare",false) else _art(art)
 		if tex:
 			var gap := 63*(count-team.size())
 			var size := tex.get_size()*minf(310.0/tex.get_width(),(gap-24.0)/tex.get_height())

@@ -108,7 +108,8 @@ func _member(id:String,level:int) -> Dictionary:
 
 
 func _all_plans() -> void:
-	_check(Species.WILD.size()==58 and Ultimate.LEVEL==15 and Ultimate.MAX_CHARGE==100,"本版范围和解锁条件")
+	_check(Species.WILD.size()==120 and Growth.MAX_LEVEL==40 and Ultimate.LEVEL==15 and Ultimate.MAX_CHARGE==100,"本版范围和解锁条件")
+	_check(Growth.SKILL_COUNT==10 and Growth.SIGNATURE_INDEX==8 and Growth.ADVANCED_INDEX==9,"旧招索引不变，高阶招追加到第十格")
 	var sets:={}
 	var tips:={}
 	for id in Species.WILD:
@@ -122,7 +123,11 @@ func _all_plans() -> void:
 			var plan:=Advice.plan(u)
 			var tag:="%s Lv.%d "%[id,level]
 			_check(before==u and plan==Advice.plan(u),tag+"稳定只读")
-			_check(skills.size()==9 and Growth.valid_moves(u,plan.moves) and skills[plan.moves[0]].cost==0,tag+"四招与 0 EP")
+			_check(skills.size()==10 and Growth.valid_moves(u,plan.moves) and skills[plan.moves[0]].cost==0,tag+"四招与 0 EP")
+			_check(skills[8].signature and skills[8].level==5 and skills[8].get("upgraded",false)==(level>=35)
+					and u.talent.enhanced==(level>=30),tag+"专属与天赋强化边界")
+			_check(skills[9].advanced and skills[9].level==25 and skills[9].element==u.element
+					and Growth.valid_moves(u,[2,1,3,9])==(level>=25),tag+"高阶招解锁与防御作为唯一免费招")
 			_check((Growth.SIGNATURE_INDEX in plan.moves)==(level>=5) and 1 in plan.moves,tag+"匹配当前等级和战术")
 			if level>=5 and id in Advice.WITH_TACKLE: _check(0 in plan.moves,tag+"撞击连动")
 			if level>=5 and id in Advice.WITH_GUARD: _check(2 in plan.moves,tag+"防御连动")
@@ -157,11 +162,16 @@ func _cards() -> void:
 		var move:=Ultimate.info(id)
 		_check(panel.move==move and text.contains(move.name) and text.contains(move.role) and text.contains(move.desc),id+" 完整效果与定位")
 		_check(text.contains("100 点") and text.contains("Lv.15 自动解锁") and text.contains("免 EP"),id+" 使用条件")
-		for level in [14,15]:
+		for level in [14,15,24,25,34,35,40]:
 			u.level=level
+			if level>=20: u.stage=Forms.count_for(id)-1
 			panel.open(u,false)
 			text=await _read(panel,id+" 当前伙伴")
-			_check(panel.unit.stage==u.stage and panel.unit.level==level and text.contains("已解锁" if level==15 else "Lv.15 解锁"),id+" 等级边界")
+			_check(panel.unit.stage==u.stage and panel.unit.level==level and text.contains("已解锁" if level>=15 else "Lv.15 解锁"),id+" 终极技等级边界")
+			var special: Dictionary = panel.skills[8]
+			var title: String = special.name + ("+" if level>=35 else "")
+			_check(panel.skills.size()==10 and panel.labels.words.has(title) and panel.unit.talent.enhanced==(level>=30),
+					"%s Lv.%d 培养页同步专属技与天赋强化"%[id,level])
 	panel.free()
 
 

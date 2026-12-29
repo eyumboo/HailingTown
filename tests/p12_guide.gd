@@ -1,5 +1,6 @@
 extends SceneTree
 ## 只写独立的 user://p12-guide 测试档。图形模式加 -- --shots 保存原尺寸画面。
+const SkyMap = preload("res://world/sky/layout.gd")
 const Guide = preload("res://ui/field_guide.gd")
 const Journey = preload("res://core/journey.gd")
 const Species = Guide.Species
@@ -126,8 +127,8 @@ func _adoption() -> bool:
 func _progress() -> bool:
 	var j := Journey.new()
 	j.file_path = "user://p12-guide-complete.json"
-	_check(Jobs.MILESTONES.keys()==[3,8,15,21,32,45,58],"七档奖励")
-	for total in range(59):
+	_check(Jobs.MILESTONES.keys()==[3,8,15,21,32,45,58,68,88,100,120],"十一档奖励")
+	for total in range(121):
 		if total:
 			var member := _wild(Species.WILD[total-1])
 			j.storage.append(member)
@@ -136,17 +137,17 @@ func _progress() -> bool:
 			for id in ["ex18","ex27","ex41","ex42","ex44"]: j.discover(id)
 		g.browse(j)
 		_key(KEY_C)
-		await _frame({0:"empty",15:"partial",58:"complete"}.get(total,""))
+		await _frame({0:"empty",15:"partial",88:"sky",100:"bloom",120:"complete"}.get(total,""))
 		_check(g.owned.size()==total and g.progress and not g.chart,"进度 "+str(total))
 		var done := 0
 		for target in Jobs.MILESTONES:
 			if target <= total: done += 1
 			_check(g.labels.has("%d 族" % target) and g.labels.has("%d 金币" % Jobs.MILESTONES[target]),"里程碑金额 "+str(target))
 		_check(g.labels.count("已达成")==done,"里程碑点亮 "+str(total))
-		_check(g.labels.has("已集齐 58 族")==(total==58),"集齐标志")
+		_check(g.labels.has("已集齐 120 族")==(total==120),"集齐标志")
 		var initial := g.cursor
 		_key(KEY_N)
-		var expected := initial if total==58 else (initial+1 if total==0 else total)
+		var expected := initial if total==120 else (initial+1 if total==0 else total)
 		_check(g.cursor==expected,"下一个未收集 "+str(total))
 		if total==15:
 			_click(Guide.OPEN)
@@ -157,12 +158,12 @@ func _progress() -> bool:
 	Jobs.sync_rewards(j)
 	_check(j.coins==Journey.START_COINS+reward and Jobs.sync_rewards(j).is_empty(),"实发与图鉴一致，无重复奖励")
 	_key(KEY_UP)
-	_check(g.cursor==50,"首列向上回绕")
+	_check(g.cursor==108,"首列向上回绕")
 	_key(KEY_LEFT)
 	_key(KEY_DOWN)
-	_check(g.cursor==9,"尾行缺格回绕")
+	_check(g.cursor==119,"末列落在整行末格")
 	_key(KEY_ENTER)
-	_check(not g.progress and g.index==9 and g.unit.id==Species.WILD[9],"键盘查阅")
+	_check(not g.progress and g.index==119 and g.unit.id==Species.WILD[119],"键盘查阅")
 	for i in Species.WILD.size():
 		_click(Guide.PROGRESS)
 		_check(g.progress and g.cursor==g.index,"鼠标进度保留当前条目")
@@ -172,7 +173,7 @@ func _progress() -> bool:
 	var restored := Journey.new()
 	restored.restore(j.file_path)
 	g.browse(restored)
-	_check(restored.loaded and g.owned.size()==58 and g.seen.size()==58,"全图鉴读档")
+	_check(restored.loaded and g.owned.size()==120 and g.seen.size()==120,"全图鉴读档")
 	return true
 
 
@@ -201,14 +202,16 @@ func _catalog() -> bool:
 	var spots:=[]
 	for id in Habitats.DATA:
 		if Habitats.spot(id) not in spots: spots.append(Habitats.spot(id))
-	_check(g.regional and g._pages.size()==spots.size() and spots.size()==18,"两岸十八处主栖息地分组")
+	_check(g.regional and g._pages.size()==spots.size() and spots.size()==80,"含沙海和列传八十个分组")
 	_key(KEY_Q)
-	_check(g.unit.id=="ex05" and Habitats.spot(g.unit.id)=="货运栈台","末页回绕到高架铁路货运栈台")
+	_check(g.unit.id=="sun20" and Habitats.spot(g.unit.id)=="列传·没有国王的王冠","末页回绕到列传·没有国王的王冠")
 	_click(Guide.NEXT)
 	var visited := []
 	for p in spots.size():
 		var spot := Habitats.spot(g.unit.id)
 		_check(g.page==p and spot==spots[p],"地区页顺序")
+		if p==47: _check(g.unit.id=="sky20" and spot=="回音廊","原浮空末页回音廊")
+		if p==59: _check(g.unit.id=="bud12" and spot=="望风崖","原腹地末页望风崖")
 		for i in g._page_size():
 			_key(KEY_1+i)
 			var id: String = g.unit.id
@@ -218,16 +221,31 @@ func _catalog() -> bool:
 			_check(g.unit.id==id,"鼠标点选地貌条目 "+id)
 		await _frame()
 		_key(KEY_E)
-	_check(visited==Habitats.DATA.keys() and visited.size()==58,"地区名录覆盖且不重复")
+	_check(visited==Habitats.DATA.keys() and visited.size()==120,"地区名录覆盖且不重复")
 	_click(Rect2(),MOUSE_BUTTON_WHEEL_UP)
 	_check(g.unit.id==visited.back(),"滚轮向前回环")
 	_click(Rect2(),MOUSE_BUTTON_WHEEL_DOWN)
 	_check(g.unit.id==visited.front(),"滚轮向后回环")
 	_click(Guide.INFO)
-	_click(g._stamp(57))
-	_check(g.regional and g.unit.id==Species.WILD[57],"地区名录经进度跳转")
+	_click(g._stamp(67))
+	_check(g.regional and g.unit.id==Species.WILD[67],"地区名录经进度跳转")
 	_click(Guide.BOOK)
-	_check(not g.regional and g.index==57,"编号与地区模式共享当前条目")
+	_check(not g.regional and g.index==67,"编号与地区模式共享当前条目")
+	_key(KEY_PAGEDOWN)
+	_check(g.index==68 and g.unit.id=="sky01","遗湾下一页进入浮空群岛")
+	_click(Guide.PROGRESS)
+	_click(g._stamp(87))
+	_check(g.index==87 and g.unit.id=="sky20","原浮空末族图章跳转")
+	_key(KEY_PAGEDOWN)
+	_check(g.index==88 and g.unit.id=="bud01","群岛下一页进入腹地新族")
+	_click(Guide.PROGRESS)
+	_click(g._stamp(99))
+	_check(g.index==99 and g.unit.id=="bud12","第一百族图章跳转")
+	_key(KEY_PAGEDOWN)
+	_check(g.index==100 and g.unit.id=="sun01","腹地下一页进入沙海")
+	_click(Guide.PROGRESS)
+	_click(g._stamp(119))
+	_check(g.index==119 and g.unit.id=="sun20","列传末族图章跳转")
 	_key(KEY_PAGEDOWN)
 	_check(g.index==0,"编号名录末页环绕")
 	_click(Guide.PREV)
@@ -259,6 +277,12 @@ func _routes() -> bool:
 			if id in Habitats.SECONDARY: _check(places[0]!=places[1],"两处栖息地不重复 "+id)
 			located.clear()
 			_key(KEY_M)
+			if id in Guide.Habitats.TALES:
+				_check(located==[id] and g.destination.is_empty(),"M 键转列传 "+id)
+				located.clear()
+				_click(g._habitat_box(0))
+				_check(located==[id] and g.destination.is_empty(),"点击列传 "+id)
+				continue
 			if zone in places:
 				_check(located==[id] and g.destination.is_empty(),"本地原 ID 定位 "+id)
 			else:
@@ -285,7 +309,8 @@ func _routes() -> bool:
 							var gate := Guide.Residents.sites(places[p]).filter(func(s): return s.id==area)
 							_check(gate.size()==1 and gate[0].pos==g._route_point() and "".join(g.labels).contains("入口"),"路线指向父图入口 "+id)
 						else:
-							_check(g._route_point()==Guide.NESTS[places[p]][id],"路线指向活动点 "+id)
+							var nests: Dictionary = SkyMap.NESTS if places[p] in SkyMap.NESTS else preload("res://world/amber/layout.gd").NESTS if places[p] in Journey.AMBER_ZONES else Guide.NESTS
+							_check(g._route_point()==nests[places[p]][id],"路线指向活动点 "+id)
 							_check(g.labels.has(Guide.REGIONS[places[p]]+"也有同族")==(area!=places[p]),"主次地区清晰 "+id)
 	located.clear()
 	_key(KEY_TAB)
@@ -311,7 +336,7 @@ func _forms() -> bool:
 	_key(KEY_I)
 	var count := 0
 	for id: String in Species.WILD:
-		_check(g.unit.id==id and g.notes and g.skills.size()==9,"形态与技能 "+id)
+		_check(g.unit.id==id and g.notes and g.skills.size()==10,"形态与技能 "+id)
 		for rank in Forms.count_for(id):
 			var record: Array = Ecology.RECORDS[id][rank]
 			var label := id+" "+str(rank)
@@ -330,6 +355,10 @@ func _forms() -> bool:
 			if level:
 				_check(g.labels.has("Lv.%d  自动进化为%s" % [level,Forms.title(id,rank+1)]),"进化等级 "+label)
 				_check(g.labels.has("Lv.%d 起可用 1 块潮晶提前进化" % (level-2)),"潮晶等级 "+label)
+			elif id in ["sun16","sun18"]:
+				_check(g.labels.has("单一形态") and g.labels.has("只在列传中结为伙伴，无需潮晶"),"单形态 "+label)
+			elif id in ["sun15","sun19"] and rank==0:
+				_check(g.labels.has("列传觉醒   ·   "+Forms.title(id,1)) and g.labels.has("完成《"+Guide.Habitats.TALE_TITLES[id]+"》即可觉醒"),"列传觉醒 "+label)
 			else: _check(g.labels.has("已是本族最终形态"),"终形 "+label)
 			_key(KEY_R)
 			count += 1
@@ -339,12 +368,15 @@ func _forms() -> bool:
 			_click(g._chip(i))
 			await _frame("skills" if id=="ex49" and i==8 else "")
 			_check(g.skill==i and g.labels.has(g.skills[i].name),"技能点选 "+id+" "+str(i))
-		_check(g.labels.has(g.skills[8].info),"专属说明 "+id)
+			if i==Growth.SIGNATURE_INDEX: _check(g.labels.has(g.skills[i].info),"专属说明 "+id)
+			if i==Growth.ADVANCED_INDEX: _check(g.skills[i].level==25 and g.labels.has("Lv.25") and g.skills[i].advanced,"高阶技能 "+id)
 		_key(KEY_I)
 		_key(KEY_DOWN)
-	_check(count==164 and g.index==0,"58 族 164 形态")
+	_check(count==344 and g.index==0,"120 族 344 形态")
 	_check(j.party==party and j.storage.is_empty() and j.evolutions.is_empty() and expected==randi(),"浏览只读且不消耗随机数")
 	_click(g._form_box(2))
+	_key(KEY_RIGHT)
+	_check(not g.notes and g.skill==Growth.ADVANCED_INDEX and g.stage==2,"专属向右切到高阶招式")
 	_key(KEY_RIGHT)
 	_check(not g.notes and g.skill==0 and g.stage==2,"右键切到首个招式")
 	_key(KEY_LEFT)
@@ -356,7 +388,7 @@ func _forms() -> bool:
 	await _frame("chart")
 	_check(g.chart and g.attack==9 and g.defense==3 and g.labels.count("×1.5")==14 and g.labels.count("×0.75")==12,"十属性表点选与方向键")
 	_key(KEY_ENTER)
-	_check(g.regional and g.stage==2 and g.skill==8,"查表返回后保留目录、形态和技能")
+	_check(g.regional and g.stage==2 and g.skill==Growth.ADVANCED_INDEX,"查表返回后保留目录、形态和技能")
 	return true
 
 
@@ -369,7 +401,7 @@ func _run() -> void:
 	g.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	g.closed.connect(func(): closed+=1)
 	g.locate.connect(func(id: String): located.append(id))
-	_check(Species.WILD==Habitats.IDS and Species.WILD.size()==58,"全名录")
+	_check(Species.WILD==Habitats.IDS and Species.WILD.size()==120,"全名录")
 	for task: Callable in [_adoption,_progress,_catalog,_routes,_forms]:
 		_check(await task.call()==true,"完整执行 "+task.get_method())
 	g.free()

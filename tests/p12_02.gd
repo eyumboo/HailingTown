@@ -37,7 +37,7 @@ func _run() -> void:
 	root.add_child(ex)
 	ex.start("a1")
 	ex.set_physics_process(false)
-	_check(Habits.RHYTHM.size()==58 and Habits.RHYTHM.has_all(Habitats.IDS),"含隐藏区完整节律")
+	_check(Habits.RHYTHM.size()==120 and Habits.RHYTHM.has_all(Habitats.IDS),"含隐藏区、遗湾与浮空群岛、沙海与列传完整节律")
 	for id in Habitats.IDS:
 		var beat: Array = Habits.RHYTHM[id]
 		_check(beat.size()==4 and beat[0]>0 and beat[1]>0 and beat[2]>0 and beat[3]!="",id+" 活动参数")

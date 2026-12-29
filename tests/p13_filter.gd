@@ -248,18 +248,20 @@ func _chains() -> bool:
 	for id in Species.WILD:
 		_check(guide.unit.id==id and guide.chain and guide.stage==0,id+" 切换时保持进化链")
 		var text := await _drawn(guide,"进化链 "+id)
+		if id in ["sun16","sun18"]:
+			_check(guide.labels.words.has("单一形态"),id+" 单一形态")
 		for i in Forms.count_for(id):
 			forms += 1
 			_check(Forms.art(id,i) in guide.arts and text.contains(Forms.title(id,i)),id+" 各形态名称与立绘")
 			if i>0:
-				var label := "Lv.%d 自然进化   ·   Lv.%d 可用潮晶" % [Forms.threshold(id,i-1),Forms.crystal_level(id,i-1)]
+				var label := "完成列传后觉醒" if id in ["sun15","sun19"] else "Lv.%d 自然进化   ·   Lv.%d 可用潮晶" % [Forms.threshold(id,i-1),Forms.crystal_level(id,i-1)]
 				_check(guide.labels.words.has(label),id+" 各阶段真实门槛")
 			_click(guide._chain_card(i))
 			_check(guide.stage==i and guide.unit.name==Forms.title(id,i),id+" 点击切形态")
 		_key(KEY_R)
 		_check(guide.stage==0,id+" R 回绕")
 		_key(KEY_DOWN)
-	_check(forms==164 and guide.index==0,"进化链覆盖 58 族 164 形态")
+	_check(forms==344 and guide.index==0,"进化链覆盖 120 族 344 形态")
 	_key(KEY_LEFT)
 	_key(KEY_TAB)
 	_key(KEY_TAB)

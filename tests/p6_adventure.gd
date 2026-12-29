@@ -126,11 +126,11 @@ func _art() -> void:
 			if img:
 				_check(Rect2(Vector2.ZERO,img.atlas.get_size()).encloses(img.region) and img.region.size.x>80,art+" region")
 			_check(Forms.title(id,i) != id,art+" name")
-			_check(Forms.threshold(id,i) == (0 if i+1==total else 8 if total==2 else 6 if i==0 else 10),art+" level")
+			_check(Forms.threshold(id,i) == (0 if i+1==total or id in ["sun15","sun19"] else 10 if i==0 else 20),art+" level")
 		if id in Species.DATA:
 			_check(Species.DATA[id][0]==Forms.title(id,0),id+" new encounter")
-	_check(arts.size()==164 and counts[3]==48 and counts[2]==10,"58 families / 164 forms")
-	_check(Species.WILD.size()==58 and Forms.IN_FIELD.size()==50,"wild species")
+	_check(arts.size()==344 and counts[3]==106 and counts[2]==12 and counts[1]==2,"120 families / 344 forms")
+	_check(Species.WILD.size()==120 and Forms.IN_FIELD.size()==112,"all species")
 	for id in families:
 		_check(Species.WILD.count(id)==1 and Forms.IN_FIELD.count(id)==int(id in Forms.NAMES)
 				and id in Species.DATA,id+" in field")
@@ -241,8 +241,8 @@ func _gallery() -> void:
 func _capture() -> void:
 	_key(KEY_G)
 	var ember: Dictionary = journey.party[0]
-	_raise_to(ember,5)
-	Growth.award(ember,Growth.needed(5)-1)
+	_raise_to(ember,9)
+	Growth.award(ember,Growth.needed(9)-1)
 	Growth.refund(ember)
 	_check(Growth.spend(ember,2),"manual DEF point")
 	var points: Array = ember.points.duplicate()
@@ -264,9 +264,9 @@ func _capture() -> void:
 	_key(KEY_C)
 	_wait()
 	_check(ui.duel.state.outcome=="caught" and journey.party[-1].id=="ex01" and journey.bag.chest==2,"catch and loot")
-	_check(ember.level==6 and ember.stage==1 and ember.iv==iv and ember.moves==moves,"auto evolve without losing training")
+	_check(ember.level==10 and ember.stage==1 and ember.iv==iv and ember.moves==moves,"auto evolve without losing training")
 	for i in 6: _check(ember.points[i]>=points[i],"preserve prior stat "+str(i))
-	_check(Growth.free_points(ember)==11,"grant 3 new points only, leave saved choices")
+	_check(Growth.free_points(ember)==23,"grant 3 new points only, leave saved choices")
 	_key(KEY_ENTER)
 	_check(ui.comic!=null and not ex._active,"auto comic")
 	var saved = ui.Journey.new()
@@ -301,8 +301,8 @@ func _bag() -> void:
 	_key(KEY_ENTER)
 	_key(KEY_ENTER)
 	_check(journey.party[1].hp==ceili(journey.party[1].max_hp*.5) and journey.bag.revive==1,"revive")
-	# 此处专测 8 级用晶进终形，固定来源另有首胜及双钟区实战测试。
-	_raise_to(journey.party[0],8)
+	# 此处专测 18 级用晶进终形，固定来源另有首胜及双钟区实战测试。
+	_raise_to(journey.party[0],18)
 	journey.bag.crystal = 1
 	_key(KEY_3)
 	_key(KEY_ENTER)
@@ -338,7 +338,7 @@ func _vault() -> void:
 		journey.party.append(u)
 		journey.discover(id)
 	for unit in journey.party:
-		_raise_to(unit,10)
+		_raise_to(unit,20)
 		Growth.equip(unit,3,8)
 	journey.collect_evolutions()
 	ui._show_changes()

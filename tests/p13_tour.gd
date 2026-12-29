@@ -269,7 +269,7 @@ func _free_play() -> void:
 	_choice()
 	await _record(78,"dome")
 	_check(d.arena_field==ui.desk.Venues.ART[2],"大师赛轮换")
-	_check(d.state.teams[0].all(func(u): return u.level==20) and d.state.teams[1].all(func(u):return u.level==20),"双方统一等级")
+	_check(d.state.teams[0].all(func(u): return u.level==Growth.MAX_LEVEL) and d.state.teams[1].all(func(u):return u.level==Growth.MAX_LEVEL),"双方统一等级")
 	_check(d.item_bag=={"potion":2,"revive":1},"比赛临时库存")
 	var used:=false
 	for i in 90:

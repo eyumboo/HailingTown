@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>海铃镇 · 巨兽腹地十二族图鉴</title>
+<link rel="icon" href="../../game/ui/bell.svg">
+<style>
+:root{color-scheme:light;--sea:#103447;--ink:#123849;--teal:#126a6d;--mint:#96ead7;--paper:#fffbef;--gold:#ffce68;--rail:218px;--top:68px;--gutter:clamp(14px,2vw,30px);font:16px/1.6 "Microsoft YaHei UI","PingFang SC","Noto Sans CJK SC",sans-serif}
+*{box-sizing:border-box}
+html{scroll-padding-top:calc(var(--top) + 14px);background:#edf4ef;color:var(--ink)}
+body,h1,h2,h3,p,figure{margin:0}
+button,a,summary{font:inherit;color:inherit;cursor:pointer}
+a{text-underline-offset:.24em;text-decoration-thickness:1px}
+button{background:transparent;border:0;padding:0}
+button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #d77126;outline-offset:2px}
+.wrap{width:min(97%,1580px);margin-inline:auto}
+header{position:sticky;top:0;z-index:5;background:#0a2536;border-top:4px solid var(--gold);box-shadow:0 3px 15px #12334019}
+header .wrap,.brand,.links,.family,.data,.label,.modalhead,.modalfoot,.chapter,.legend{display:flex;align-items:center;gap:12px}
+header .wrap,.modalhead,.modalfoot,.chapter,.label,.legend{justify-content:space-between}
+header .wrap{height:calc(var(--top) - 4px);color:#fbf6e6}
+.brand{font-weight:800;text-decoration:none;letter-spacing:.05em;font-size:20px;color:var(--gold)}
+.brand img{width:38px;height:38px}
+.brand span{color:#f8f7ec;letter-spacing:.03em;font-weight:600;border-left:1px solid #507080;padding-left:14px;font-size:17px}
+.brand small{color:var(--mint);font:600 12px/1.3 ui-monospace,monospace;letter-spacing:0}
+.links{font-size:14px;gap:16px}
+.links a{text-decoration:none}
+.links a:last-child{border:1px solid #56838a;border-radius:5px;padding:.34em .8em;background:#123f50}
+.links a:hover{color:var(--mint);border-color:var(--mint)}
+main{display:grid;grid-template-columns:var(--rail) minmax(0,1fr);gap:var(--gutter);align-items:start;padding:var(--gutter) 0 40px}
+aside{position:sticky;top:calc(var(--top) + var(--gutter));min-width:0}
+.chapter{padding:0 6px 12px;font-size:14px;font-weight:700;color:var(--teal)}
+.chapter span{font:600 13px/1.4 ui-monospace,monospace}
+nav{display:flex;flex-direction:column;gap:5px;max-height:calc(100vh - var(--top) - 2 * var(--gutter) - 44px);overflow:auto;padding:3px;scrollbar-width:thin}
+nav a{display:grid;grid-template-columns:31px 42px 1fr;gap:7px;align-items:center;text-decoration:none;border:1px solid transparent;border-radius:8px;padding:6px 8px;line-height:1.25;font-size:15px;font-weight:650;min-height:54px;white-space:nowrap}
+nav a .mini{display:grid;place-items:center;height:40px;--height:40px}
+nav a:hover{background:#fffdf4;border-color:#c8ded4}
+nav a[aria-current]{color:#fff8e3;background:#124958;box-shadow:inset 4px 0 var(--shade)}
+nav a[aria-current] .no{color:var(--mint)}
+.no{font:600 14px/1.4 ui-monospace,"Consolas",monospace;color:#4a7273;font-variant-numeric:tabular-nums;letter-spacing:.04em}
+#sheets{min-width:0}
+.legend{padding:0 2px 14px;align-items:baseline;flex-wrap:wrap;gap:4px 14px}
+h1{font:700 clamp(25px,2vw,34px)/1.3 "STZhongsong","SimSun",serif;letter-spacing:.03em}
+.legend p{font-size:14px;color:#406767}
+kbd{font:inherit;font-size:.9em;border-radius:4px;padding:0 .35em;border:1px solid #b8d0c5;background:#fafdf9}
+article{margin-bottom:var(--gutter);border:1px solid #c3d7cf;border-radius:15px;overflow:hidden;background:#fffffc;box-shadow:0 4px 17px #0e3a4210}
+.family{min-height:74px;padding:14px 22px;flex-wrap:wrap;gap:10px 14px;border-bottom:1px solid #dae3d8}
+.family .no{padding:4px 9px;color:var(--paper);background:var(--sea);font-size:16px;border-radius:5px}
+h2{font-size:clamp(22px,1.8vw,31px);line-height:1.25;letter-spacing:.025em}
+.tag{font-size:14px;line-height:1.35;font-weight:700;color:var(--ink);border-radius:6px;padding:4px 10px;background:var(--shade)}
+.site{margin-left:auto;font-size:15px;color:var(--teal);font-weight:700}
+.site:before{content:"";display:inline-block;width:8px;height:8px;transform:rotate(45deg);background:#198f8c;margin-right:10px}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) clamp(284px,27%,372px)}
+.plates{min-width:0;display:grid;grid-template-rows:1fr 1fr}
+.strip{display:grid;align-content:center;gap:5px;padding:13px 15px 15px;background:var(--paper);color:var(--ink);--height:clamp(137px,14vw,238px)}
+.rare{background:#193d51;color:#fbfaf0}
+.label{font-size:14px;font-weight:700;padding:0 7px}
+.label b{color:var(--teal);display:flex;align-items:center;gap:9px}
+.rare .label b,.rare .label strong{color:var(--gold)}
+.label b:before{content:"";display:inline-block;width:8px;height:8px;border:2px solid currentColor;transform:rotate(45deg)}
+.label strong{font-size:16px;letter-spacing:.06em}
+.label small{font-weight:500;color:#486762;font-size:13px}
+.row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.tile{display:grid;grid-template-rows:var(--height) auto;gap:7px;position:relative;place-items:center;padding:7px 4px;cursor:zoom-in;border-radius:10px}
+.tile .art{display:grid;place-items:center;width:100%;height:100%}
+.tile:nth-child(1) .art{--height:clamp(104px,10.7vw,182px);width:79%}
+.tile:nth-child(2) .art{--height:clamp(122px,12.6vw,211px);width:91%}
+.tile b{font-size:clamp(14px,1.15vw,19px);line-height:1.45}
+.tile+ .tile:before{content:"";position:absolute;bottom:15px;left:-6px;width:7px;height:7px;border-top:2px solid;border-right:2px solid;transform:rotate(45deg);opacity:.45}
+.tile:hover,.tile:focus-visible{background:#0b635c0b}
+.rare .tile:hover,.rare .tile:focus-visible{background:#ffffff12}
+.crop{display:block;position:relative;overflow:hidden;width:min(100%, calc(var(--height) * var(--ratio)));aspect-ratio:var(--ratio);flex:none;pointer-events:none}
+.crop img{display:block;position:absolute;max-width:none;image-rendering:pixelated;user-select:none}
+.info{padding:20px clamp(18px,1.6vw,28px);display:flex;flex-direction:column;gap:16px;justify-content:space-evenly;border-left:1px solid #dae3d8}
+.info h3{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:17px;line-height:1.38}
+.info h3 small{font-size:13px;font-weight:700;color:var(--teal);white-space:nowrap}
+.info p{font-size:15px;color:#3a595d;margin-top:6px;line-height:1.75;text-wrap:pretty}
+.info .raretext{padding-left:12px;border-left:4px solid var(--tone)}
+.info .skill{padding-top:12px;border-top:1px solid #d9e3db}
+.info .ult h3 small{color:#995411}
+.data{padding:12px 22px;display:flex;flex-wrap:wrap;align-items:baseline;color:#31585a;border-top:1px solid #d8e4db;background:#f9fbf6;font-size:14px}
+details{flex:1;min-width:0}
+details[open]{flex-basis:100%}
+summary{color:var(--teal);font-weight:700;width:max-content;max-width:100%}
+.data>a{margin-left:auto}
+.moves{display:grid;grid-template-columns:1fr 1fr;gap:0 22px;padding:0;list-style:none}
+.moves li{display:grid;grid-template-columns:3.2em 6.4em 1fr;align-items:baseline;gap:8px;border-top:1px solid #d5e3d8;padding:9px 0}
+.moves li small{font:600 13px/1.5 ui-monospace,monospace;color:#206368}
+.moves b{color:var(--ink)}
+.moves em{font-size:12px;font-style:normal;font-weight:500;padding-left:6px;color:#517773}
+footer{padding:12px 0;text-align:center;color:#3d6165;font-size:14px}
+footer a{margin-left:16px}
+dialog{padding:0;border:1px solid #87a09d;border-radius:16px;color:var(--ink);width:min(92vw,960px);max-width:98vw;max-height:94dvh;background:#fffdf6;box-shadow:0 12px 60px #081b35a0}
+dialog::backdrop{background:#071d2cdc}
+body:has(dialog[open]){overflow:hidden}
+.modalhead,.modalfoot{padding:15px 20px}
+.modalhead h2{font-size:22px}
+.modalhead p{font-size:14px;color:#3a686b}
+.modalhead button,.modalfoot button{border:1px solid #bed5ce;border-radius:7px;padding:.48em .85em;font-weight:700;color:var(--teal)}
+.modalfoot button:hover,.modalhead button:hover{background:#dff1ec}
+#switch{background:#143f50;border-color:#143f50;color:var(--paper)}
+#switch:hover{color:var(--gold)}
+#full{--height:min(62vh,700px);display:grid;place-items:center;padding:14px;background:var(--paper);height:calc(var(--height) + 28px)}
+#full.rare{background:#17394d}
+@media(max-width:1150px){:root{--rail:187px}nav a{gap:5px;padding:5px;grid-template-columns:29px 34px 1fr;font-size:14px}.layout{grid-template-columns:1fr}.info{display:grid;grid-template-columns:1fr 1fr;align-items:start;gap:16px 26px;border:0}.strip{--height:clamp(116px,18vw,224px)}.tile:nth-child(1) .art{--height:clamp(89px,14vw,177px)}.tile:nth-child(2) .art{--height:clamp(104px,16vw,201px)}.moves{grid-template-columns:1fr}}
+@media(max-width:850px){:root{--top:58px}.wrap{width:95%}main{display:block;padding:0 0 24px}aside{top:var(--top);z-index:3;margin:0 -1px 13px;padding:7px 0;background:#edf4ef;border-bottom:1px solid #cadece}html{scroll-padding-top:calc(var(--top) + 83px)}nav{display:flex;flex-direction:row;gap:4px;overflow-x:auto;scrollbar-width:none}nav a{min-height:44px;background:#fafbf7;grid-template-columns:28px 30px 1fr;padding:3px 8px}nav a .mini{height:32px;--height:31px}.chapter,.brand small{display:none}.strip{--height:clamp(96px,24vw,200px)}.tile:nth-child(1) .art{--height:clamp(73px,18.5vw,152px)}.tile:nth-child(2) .art{--height:clamp(86px,21vw,178px)}.brand{font-size:17px;gap:7px}.brand img{width:33px;height:33px}.brand span{font-size:15px;padding-left:9px}.family{min-height:60px;padding:11px 14px}}
+@media(max-width:590px){:root{font-size:15px}.brand span,.links a:first-child,.keytip{display:none}.legend{display:grid}.legend p{font-size:13px}.family{column-gap:9px}.family .no{font-size:14px}.site{flex-basis:100%;font-size:14px}.strip{padding:12px 6px;gap:0}.tile{padding:5px 2px}.tile b{font-size:clamp(12px,3.4vw,15px)}.tile+.tile:before{width:5px;height:5px;bottom:11px}.label strong{font-size:15px}.info{grid-template-columns:1fr;gap:14px;padding:16px}.info p{font-size:14px}.info h3{font-size:16px}.data{padding:12px;gap:10px}.moves li{grid-template-columns:3.2em 1fr;gap:2px}.moves li span{grid-column:1/-1}.modalhead,.modalfoot{padding:11px;gap:6px}.modalfoot button,.modalhead button{font-size:13px;padding:.6em;white-space:nowrap}.modalhead h2{font-size:18px}#full{--height:min(56dvh,100vw)}}
+@media(max-height:530px) and (orientation:landscape){#full{--height:45dvh}.modalhead,.modalfoot{padding:6px 14px}.modalhead p{display:none}}
+@media print{aside,.links,.data,.keytip,footer{display:none}main{display:block}header{position:static}article{break-inside:avoid}.info{display:grid;grid-template-columns:1fr 1fr}.layout{display:block}*{print-color-adjust:exact}}
+</style>
+</head>
+<body id="top">
+<header><div class="wrap">
+<a href="#top" class="brand"><img src="../../game/ui/bell.svg" alt="">海铃镇<span>巨兽腹地</span><small>0.2.17</small></a>
+<div class="links"><a href="英雄与家族.md" target="_blank" rel="noopener">设计对照 ↗</a><a href="../../build/Hailing-v0.2.17-families.png" target="_blank" rel="noopener">查看总览大图 ↗</a></div>
+</div></header>
+<main class="wrap">
+<aside><div class="chapter">家族目录 <span>089 – 100</span></div><nav id="index" aria-label="按图鉴编号跳转"></nav></aside>
+<div id="sheets">
+<div class="legend"><h1>十二族精灵图鉴</h1><p>72 种形态 · 点选精灵放大对照<span class="keytip">　<kbd>←</kbd> <kbd>→</kbd> 切换家族</span></p></div>
+<noscript>逐族浏览需要启用 JavaScript，也可以直接查看<a href="../../build/Hailing-v0.2.17-families.png">完整总览</a>。</noscript>
+<div id="library"></div>
+<footer>海铃镇 · 巨兽腹地　089–100 <a href="英雄与家族.md">设计对照</a><a href="#top">回到顶部 ↑</a></footer>
+</div>
+</main>
+<dialog id="viewer" aria-labelledby="title">
+<div class="modalhead"><div aria-live="polite"><h2 id="title"></h2><p id="subtitle"></p></div><button id="leave" type="button" autofocus>关闭</button></div>
+<div id="full"></div>
+<div class="modalfoot"><button type="button" id="back">← 上一张</button><button type="button" id="switch"></button><button type="button" id="next">下一张 →</button></div>
+</dialog>
+<script id="species" type="application/json">
+[{"bio":"它一步跳过两块石头，脚印却还在第一块上发亮。等金羽的影子转回来，脚印才消失。","cuts":[[117,278,203,187],[420,141,356,329],[895,13,554,462],[90,764,214,205],[417,616,372,354],[853,498,644,482]],"element":"光","hue":"fff1a8","id":"bud01","moves":[[1,"撞击","无","物理攻击 · 威力15"],[1,"拨晷","光","追风 · 自身行动条+12%"],[1,"防御","无","下次受击减半，换人解除"],[1,"掠影流光","光","特殊攻击 · 威力42"],[2,"气浪","无","特殊攻击 · 威力15"],[3,"啄风","风","物理攻击 · 威力20"],[5,"凝能波","光","特殊攻击 · 威力35"],[8,"破阵冲","光","物理攻击 · 威力54"],[5,"晷影回步","光","回复已损生命的25%，最多为伤害的一半"],[25,"曜芒贯日","光","本系高阶 · 取物攻与特攻中较高的一项"]],"names":["点金雏","卷刻鸟","回晷琴鸟"],"no":89,"rare":"月滴漏刻","role":"回晷续战","sites":["苍穹神殿 · 日晷台"],"size":[1536,1024],"story":"夜露顺着弯羽凝成银滴。落下的每一滴，都映着它上一刻的脚印。","tint":"b58cfa","ultimate":[15,"昨日金羽","命中后回复已损生命的32%，行动条前进30%。"]},{"bio":"蹦过树桩，总有几粒莓珠落在后头。腹袋里牵出细细的果丝，轻轻一扯就将它们收回。","cuts":[[84,178,230,279],[451,86,385,376],[945,5,509,478],[41,701,288,260],[429,556,435,405],[921,514,563,483]],"element":"木","hue":"aadb77","id":"bud02","moves":[[1,"撞击","无","物理攻击 · 威力15"],[1,"弹膝","木","警戒 · 受伤后下一击+20%"],[1,"防御","无","下次受击减半，换人解除"],[1,"连珠飞踢","木","物理攻击 · 威力42"],[2,"气浪","无","特殊攻击 · 威力15"],[3,"踏砂","土","物理攻击 · 威力20"],[5,"凝能波","木","特殊攻击 · 威力35"],[8,"破阵冲","木","物理攻击 · 威力54"],[5,"莓丝连蹦","木","连踢两次，半血及以下回复总伤害的45%"],[25,"千枝破云","木","本系高阶 · 取物攻与特攻中较高的一项"]],"names":["莓珠仔","弹尾袋鼠","聚莓袋鼠"],"no":90,"rare":"蜜露青提","role":"弹跳自愈","sites":["云牧草原 · 甜莓坡"],"size":[1536,1024],"story":"食过藤果的幼兽长出一串青珠。落地时，腹袋里的蜜丝会把它们一颗颗牵回。","tint":"a3db54","ultimate":[15,"万莓归袋","三段弹击，命中后回复最大生命的15%。"]},{"bio":"星光从水面漏下来，它便侧身游过。鳃窝里的一点金光，会在下一次换气时长大一圈。","cuts":[[173,225,178,174],[427,107,283,339],[877,3,477,477],[175,661,180,199],[426,545,298,406],[868,490,539,530]],"element":"光","hue":"fff1a8","id":"bud03","moves":[[1,"撞击","无","物理攻击 · 威力15"],[1,"聚尘","光","凝神 · 下次特攻+15%"],[1,"防御","无","下次受击减半，换人解除"],[1,"日核喷流","光","特殊攻击 · 威力42"],[2,"气浪","无","特殊攻击 · 威力15"],[3,"扫浪","水","物理攻击 · 威力20"],[5,"凝能波","光","特殊攻击 · 威力35"],[8,"破阵冲","光","物理攻击 · 威力54"],[5,"鳃星聚爆","光","出招前有4/5 EP时，威力分别+9/+18"],[25,"曜芒贯日","光","本系高阶 · 取物攻与特攻中较高的一项"]],"names":["星豆鱼","旋鳃鱼","孵日翻车鱼"],"no":91,"rare":"双星珊瑚","role":"聚能爆发","sites":["潮汐神殿 · 星沙池"],"size":[1536,1024],"story":"珊瑚孢子在鳃边生根，鳃褶将星尘分作两股，养出一对相伴的小太阳。","tint":"f68a83","ultimate":[15,"鳃海诞日","每持有1点EP，诞生的星核威力提高5。"]},{"bio":"它收起腹下的弹器静静等着。脚步声只剩一道时，两片扇须一合，它就从缝里弹出来。","cuts":[[70,210,237,201],[413,96,378,338],[873,11,603,431],[53,729,260,219],[386,568,441,384],[857,541,576,420]],"element":"风","hue":"73e6c4","id":"bud04","moves":[[1,"撞击","无","物理攻击 · 威力15"],[1,"听隙","风","震退 · 敌方行动条最多退18%"],[1,"防御","无","下次受击减半，换人解除"],[1,"折尾破空","风","物理攻击 · 威力42"],[2,"气浪","无","特殊攻击 · 威力15"],[3,"暗刺","暗","物理攻击 · 威力20"],[5,"凝能波","风","特殊攻击 · 威力35"],[8,"破阵冲","风","物理攻击 · 威力54"],[5,"独行猎隙","风","敌方未防御且行动条不超过一半时威力+16"],[25,"天风回旋","风","本系高阶 · 取物攻与特攻中较高的一项"]],"names":["弓尾豆","折尾虫","逐隙弹尾虫"],"no":92,"rare":"蒲絮听风","role":"伏隙快攻","sites":["逐风峡谷 · 背风隙"],"size":[1536,1024],"story":"扇须长成蓬松的絮球。风里哪怕只漏了一声脚步，它也能沿着空隙弹出去。","tint":"92cef5","ultimate":[15,"一隙千里","对手未防御且行动条不超过一半时，威力提高29。"]},{"bio":"走过草丛会留下一串雾脚印。追兵踩到最后一团雾，往往才发现脚下有张菌索编的网。","cuts":[[103,218,189,186],[409,107,365,318],[845,7,619,471],[103,715,188,220],[409,604,362,367],[845,520,606,496]],"element":"木","hue":"aadb77","id":"bud05","moves":[[1,"撞击","无","物理攻击 · 威力15"],[1,"散雾","木","灼伤 · 敌方后2次攻击−15%"],[1,"防御","无","下次受击减半，换人解除"],[1,"菌索抛投","木","特殊攻击 · 威力42"],[2,"气浪","无","特殊攻击 · 威力15"],[3,"索绊","土","物理攻击 · 威力20"],[5,"凝能波","木","特殊攻击 · 威力35"],[8,"破阵冲","木","物理攻击 · 威力54"],[5,"雾兜翻投","木","敌条过半震退25%，否则施加灼伤"],[25,"千枝破云","木","本系高阶 · 取物攻与特攻中较高的一项"]],"names":["雾脚包","长足马勃","翻斗马勃"],"no":93,"rare":"夜露菌盏","role":"雾带牵制","sites":["红树林沼泽 · 湿木根"],"size":[1536,1024],"story":"杯状菌盏接住夜露，踩碎露珠便升起一圈蓝雾，照亮兜住落叶的菌索。","tint":"66e7cc","ultimate":[15,"倒悬雾海","掀飞目标，使其行动条最多后退45%，自身前进20%。"]},{"bio":"赶路时，腹下两孔交替冒出火星。遇到挡路的枯枝，两孔便凑在一起，喷出一颗滚圆的火球。","cuts":[[54,226,257,177],[399,99,391,323],[882,37,615,402],[51,728,270,213],[389,612,423,348],[867,532,630,456]],"element":"火","hue":"ff986d","id":"bud06","moves":[[1,"撞击","无","物理攻击 · 威力15"],[1,"试火","火","蓄势 · 下次消耗≥3 EP的攻击+18%"],[1,"防御","无","下次受击减半，换人解除"],[1,"双孔焰炮","火","特殊攻击 · 威力42"],[2,"气浪","无","特殊攻击 · 威力15"],[3,"电撞","雷","物理攻击 · 威力20"],[5,"凝能波","火","特殊攻击 · 威力35"],[8,"破阵冲","火","物理攻击 · 威力54"],[5,"双膛换火","火","连射两次，4 EP起改为一击并无视防御"],[25,"焰冠流星","火","本系高阶 · 取物攻与特攻中较高的一项"]],"names":["爆豆甲","炽孔甲","焰腹步甲"],"no":94,"rare":"青瓷窑火","role":"变炮特攻","sites":["雷暴浮岛 · 焦雷石"],"size":[1536,1024],"story":"含铜的砂粒在甲壳上烧出青瓷裂纹。腹孔一开，蓝焰便沿纹路窜过背脊。","tint":"52cac7","ultimate":[15,"沸点齐鸣","连发三击，持有至少4 EP时合为威力96的破防炮。"]},{"bio":"宽额上的小孔能感到远处游鱼留下的电痕。背上的电螅先认出方向，齐齐倒向一侧。","cuts":[[71,192,297,202],[453,94,429,324],[922,11,597,482],[67,721,276,196],[435,606,443,331],[909,513,611,494]],"element":"雷","hue":"ffda65","id":"bud07","moves":[[1,"撞击","无","物理攻击 · 威力15"],[1,"烙电","雷","破绽 · 敌方后2次受击+15%"],[1,"防御","无","下次受击减半，换人解除"],[1,"导鳍雷突","雷","物理攻击 · 威力42"],[2,"气浪","无","特殊攻击 · 威力15"],[3,"浪咬","水","物理攻击 · 威力20"],[5,"凝能波","雷","特殊攻击 · 威力35"],[8,"破阵冲","雷","物理攻击 · 威力54"],[5,"循电突袭","雷","突刺两次，敌条过半时忽略一半物防"],[25,"裂空霆击","雷","本系高阶 · 取物攻与特攻中较高的一项"]],"names":["锤头苗","电螅鲨","追闪双髻鲨"],"no":95,"rare":"赤枝流电","role":"电印追击","sites":["沉没钟楼 · 铜索湾"],"size":[1536,1024],"story":"暖流里的电螅长出朱红分枝。鲨背一弓，枝间便接起一道金色的电弧。","tint":"f5674e","ultimate":[15,"电痕逐浪","沿电痕突击两次，敌有破绽时追加一击。"]},{"bio":"白帆吐出一串气泡，黑须在水下循着气泡捞食。浪头打来，它们就合拢成一间小气室。","cuts":[[109,192,171,194],[475,106,328,345],[971,6,512,487],[109,711,174,183],[444,606,348,346],[899,503,562,516]],"element":"无","hue":"d6e1dc","id":"bud08","moves":[[1,"撞击","无","物理攻击 · 威力15"],[1,"结泡","无","获得10点护盾，不叠加"],[1,"防御","无","下次受击减半，换人解除"],[1,"双须合击","无","特殊攻击 · 威力42"],[2,"气浪","无","特殊攻击 · 威力15"],[3,"沫鞭","水","物理攻击 · 威力20"],[5,"凝能波","无","特殊攻击 · 威力35"],[8,"破阵冲","无","物理攻击 · 威力54"],[5,"帆须合抱","无","出招后防御，已有防御时只耗1 EP"],[25,"震空脉冲","无","本系高阶 · 取物攻与特攻中较高的一项"]],"names":["白帆芽","双须帆螅","留息帆螅"],"no":96,"rare":"瓷莲藏潮","role":"双生护援","sites":["镜盐滩 · 白帆浅滩"],"size":[1536,1024],"story":"浅滩的帆片层层叠成青瓷色的莲瓣。退潮时，黑须把一汪海水兜在瓣心。","tint":"63ceb5","ultimate":[15,"一息浮城","全体存活伙伴回复16%生命，出战者获得防御和32点护盾。"]},{"bio":"翼缘的小水囊里各藏着一个倒影。水珠飞出去又滑回来时，每个倒影都眨了一次眼。","cuts":[[91,208,245,202],[491,58,407,384],[977,10,543,469],[62,717,262,213],[454,551,408,401],[935,504,590,509]],"element":"水","hue":"80d8ff","id":"bud09","moves":[[1,"撞击","无","物理攻击 · 威力15"],[1,"映潮","水","凝神 · 下次特攻+15%"],[1,"防御","无","下次受击减半，换人解除"],[1,"幻翼水镜","水","特殊攻击 · 威力42"],[2,"气浪","无","特殊攻击 · 威力15"],[3,"光掠","光","物理攻击 · 威力20"],[5,"凝能波","水","特殊攻击 · 威力35"],[8,"破阵冲","水","物理攻击 · 威力54"],[5,"回潮引珠","水","水珠往返两击，命中后行动条前进12%"],[25,"深蓝涌潮","水","本系高阶 · 取物攻与特攻中较高的一项"]],"names":["映珠仔","幻翼海蝶","回珠海蝶"],"no":97,"rare":"绯霞珠帘","role":"回珠抢速","sites":["镜盐滩 · 镜花滩"],"size":[1536,1024],"story":"映着晚霞的翼足长出绯红波边，翼下的水珠排成两道珠帘，翻身时一齐卷回。","tint":"f183a4","ultimate":[15,"镜潮双月","水镜折回第二击，命中后自身回复2 EP。"]},{"bio":"支柱根牢牢抓住岩缝，头顶的锯叶却能转上好几圈。停下后，树脂沿着缺口结成细小的齿。","cuts":[[104,196,210,237],[496,69,360,373],[931,12,597,434],[108,710,208,238],[465,558,353,406],[907,478,600,517]],"element":"土","hue":"eda971","id":"bud10","moves":[[1,"撞击","无","物理攻击 · 威力15"],[1,"盘根","土","坚甲 · 后2次受击减伤15%"],[1,"防御","无","下次受击减半，换人解除"],[1,"石果坠击","土","物理攻击 · 威力42"],[2,"气浪","无","特殊攻击 · 威力15"],[3,"斩枝","木","物理攻击 · 威力20"],[5,"凝能波","土","特殊攻击 · 威力35"],[8,"破阵冲","土","物理攻击 · 威力54"],[5,"锯冠三旋","土","旋击三次，回复总伤害的25%"],[25,"断岳崩岩","土","本系高阶 · 取物攻与特攻中较高的一项"]],"names":["转叶芽","锯叶兜树","回锋露兜树"],"no":98,"rare":"琥砂垂穗","role":"旋斩续航","sites":["倒悬森林 · 石果坡"],"size":[1536,1024],"story":"扎在热砂里的支柱根能蓄住树脂。叶冠下的石果裹上琥珀，串串垂成金穗。","tint":"eba646","ultimate":[15,"千旋坠果","锯叶连旋三次，目标半血及以下时石果追击，追加26伤害。"]},{"bio":"受惊时会把鳃冠扇开，羽枝末端的小眼逐一点亮。最后一点亮起时，周围的水珠已经冻住了。","cuts":[[120,178,192,256],[525,55,322,406],[1003,0,511,480],[121,691,192,256],[492,567,364,419],[972,508,529,507]],"element":"冰","hue":"afeffc","id":"bud11","moves":[[1,"撞击","无","物理攻击 · 威力15"],[1,"凝露","冰","震退 · 敌方行动条最多退18%"],[1,"防御","无","下次受击减半，换人解除"],[1,"霜冠齐射","冰","特殊攻击 · 威力42"],[2,"气浪","无","特殊攻击 · 威力15"],[3,"羽扫","风","物理攻击 · 威力20"],[5,"凝能波","冰","特殊攻击 · 威力35"],[8,"破阵冲","冰","物理攻击 · 威力54"],[5,"迎霜凝视","冰","敌条过半震退30%，否则忽略一半特防"],[25,"极霜飞棱","冰","本系高阶 · 取物攻与特攻中较高的一项"]],"names":["雪眼芽","凝霜羽虫","霜瞳缨鳃虫"],"no":99,"rare":"极光霜屏","role":"凝视控速","sites":["珊瑚墓园 · 霜骨礁"],"size":[1536,1024],"story":"极夜里，两扇羽鳃相向弯起。眼点逐排亮起，像有一线极光从冰面上掠过。","tint":"85e8db","ultimate":[15,"万瞳凝冬","敌方行动条过半时最多震退60%，否则忽略一半特防。"]},{"bio":"风把长着小眼睛的种子吹向四方。傍晚种子带着影子飞回来，一粒一粒插回花托里。","cuts":[[110,163,239,263],[476,89,395,354],[896,14,609,455],[98,711,241,241],[418,601,442,363],[913,519,585,462]],"element":"暗","hue":"c1b1fc","id":"bud12","moves":[[1,"撞击","无","物理攻击 · 威力15"],[1,"探影","暗","破绽 · 敌方后2次受击+15%"],[1,"防御","无","下次受击减半，换人解除"],[1,"黑羽吸流","暗","特殊攻击 · 威力42"],[2,"气浪","无","特殊攻击 · 威力15"],[3,"飞籽","木","物理攻击 · 威力20"],[5,"凝能波","暗","特殊攻击 · 威力35"],[8,"破阵冲","暗","物理攻击 · 威力54"],[5,"夜绒归巢","暗","半血及以下吸取伤害的40%，否则威力+6"],[25,"幽夜蚀月","暗","本系高阶 · 取物攻与特攻中较高的一项"]],"names":["窥绒球","风眼蒲公英","归瞳蒲公英"],"no":100,"rare":"月蚀绒冠","role":"归羽汲取","sites":["逐风峡谷 · 望风崖"],"size":[1536,1024],"story":"背阴坡上的银白绒种归巢时，两片墨色羽叶合成弯月，只透出一点金光。","tint":"e9c075","ultimate":[15,"群影归林","双击吸取伤害的35%，敌有破绽时每击威力提高6。"]}]
+</script>
+<script>
+"use strict";
+const el=id=>document.getElementById(id);
+const families=JSON.parse(el("species").textContent);
+const perFamily=6, total=perFamily*families.length;
+const label=n=>String(n).padStart(3,"0");
+const stageLabel=["幼体","中形","终形"];
+const esc=s=>String(s).replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;");
+const path=f=>"../../game/art/bloom/"+f.id+".png";
+const percent=(a,b)=>(100*a/b).toFixed(7)+"%";
+function portrait(f,slot){
+  const [x,y,w,h]=f.cuts[slot], [W,H]=f.size;
+  const style="left:"+percent(-x,w)+";top:"+percent(-y,h)+";width:"+percent(W,w)+";height:"+percent(H,h);
+  return `<span class="crop" style="--ratio:${w/h}"><img alt="" draggable="false" src="${path(f)}" style="${style}"></span>`;
+}
+function item(f){
+  return `<a href="#${f.id}" style="--shade:#${f.hue}"><span class="no">${label(f.no)}</span><span class="mini">${portrait(f,0)}</span>${esc(f.names[2])}</a>`;
+}
+function strip(f,i,rare){
+  const title=rare?`<b>珍稀</b><strong>${esc(f.rare)}</strong>`:"<b>普通</b><small>通常在 10 级、20 级进化</small>";
+  const cells=f.names.map((name,j)=>{
+    const slot=j+(rare?3:0), at=i*perFamily+slot;
+    const alt="放大"+(rare?f.rare+" · ":"普通 · ")+name;
+    return `<button type="button" class="tile" data-at="${at}" aria-haspopup="dialog" aria-label="${esc(alt)}" title="${esc(alt)}"><span class="art">${portrait(f,slot)}</span><b>${esc(name)}</b></button>`;
+  }).join("");
+  return `<div class="strip${rare?" rare":""}"><div class="label">${title}</div><div class="row">${cells}</div></div>`;
+}
+function record(f,i){
+  const move=f.moves[8], final=f.ultimate;
+  const moves=f.moves.slice().sort((a,b)=>a[0]-b[0]).map(([lv,name,type,description])=>
+    `<li><small>Lv.${lv}</small><b>${esc(name)}<em>${esc(type)}</em></b><span>${esc(description)}</span></li>`).join("");
+  return `<article id="${f.id}" aria-labelledby="head-${f.id}" style="--tone:#${f.tint};--shade:#${f.hue}">
+    <div class="family"><span class="no">${label(f.no)}</span><h2 id="head-${f.id}">${esc(f.names[2])}</h2>
+      <span class="tag">${esc(f.element)}属性</span><span class="site">${f.sites.map(esc).join("　/　")}</span></div>
+    <div class="layout"><div class="plates">${strip(f,i,false)}${strip(f,i,true)}</div>
+      <div class="info">
+        <div><h3>野外观察<small>${esc(f.role)}</small></h3><p>${esc(f.bio)}</p></div>
+        <div class="raretext"><h3>${esc(f.rare)}<small>珍稀生态</small></h3><p>${esc(f.story)}</p></div>
+        <div class="skill"><h3>${esc(move[1])}<small>${move[0]} 级 · 专属技</small></h3><p>${esc(move[3])}。</p></div>
+        <div class="skill ult"><h3>${esc(final[1])}<small>${final[0]} 级 · 终极技</small></h3><p>${esc(final[2])}</p></div>
+      </div>
+    </div>
+    <div class="data"><details><summary>查看十招与解锁等级</summary><ol class="moves">${moves}</ol>
+      <p>35 级时专属技威力提高 20%。终极技单独使用，需要 100 点觉醒能量。</p></details>
+      <a href="${path(f)}" target="_blank" rel="noopener">六格原图 ↗</a></div>
+  </article>`;
+}
+el("index").innerHTML=families.map(item).join("");
+el("library").innerHTML=families.map(record).join("");
+const links=Array.from(el("index").querySelectorAll("a"));
+const pages=families.map(f=>el(f.id)), viewer=el("viewer");
+let current=-1, selected=0, queued=false;
+function show(at){
+  selected=(at+total)%total;
+  const f=families[Math.floor(selected/perFamily)], slot=selected%perFamily, rare=slot>=3;
+  el("title").textContent=label(f.no)+"　"+f.names[slot%3];
+  el("subtitle").textContent=(rare?"珍稀 · "+f.rare:"普通")+"　/　"+stageLabel[slot%3]+"　·　"+(selected+1)+" / "+total;
+  el("full").className=rare?"rare":"";
+  el("full").innerHTML=portrait(f,slot);
+  el("switch").textContent=rare?"对照普通":"对照珍稀";
+  if(!viewer.open) viewer.showModal();
+}
+el("library").addEventListener("click",event=>{
+  const button=event.target.closest("button[data-at]");
+  if(button) show(Number(button.dataset.at));
+});
+el("leave").onclick=()=>viewer.close();
+el("back").onclick=()=>show(selected-1);
+el("next").onclick=()=>show(selected+1);
+el("switch").onclick=()=>show(selected+(selected%6<3?3:-3));
+viewer.addEventListener("click",event=>{
+  if(event.target!==viewer) return;
+  const r=viewer.getBoundingClientRect();
+  if(event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom) viewer.close();
+});
+function follow(){
+  queued=false;
+  const border=Math.max(165,window.innerHeight*.31);
+  let next=0;
+  for(let i=1;i<pages.length;i++){
+    if(pages[i].getBoundingClientRect().top>border) break;
+    next=i;
+  }
+  if(window.innerHeight+window.scrollY>=document.documentElement.scrollHeight-2) next=pages.length-1;
+  if(next===current) return;
+  if(current>=0) links[current].removeAttribute("aria-current");
+  current=next;
+  const active=links[current], rail=el("index");
+  active.setAttribute("aria-current","location");
+  const item=active.getBoundingClientRect(), box=rail.getBoundingClientRect();
+  if(item.left<box.left||item.right>box.right) rail.scrollLeft+=item.left-(box.left+box.width*.5)+item.width*.5;
+  if(item.top<box.top||item.bottom>box.bottom) rail.scrollTop+=item.top-box.top-box.height*.5+item.height*.5;
+}
+function mark(){
+  if(!queued){queued=true;requestAnimationFrame(follow)}
+}
+document.addEventListener("keydown",event=>{
+  if(event.ctrlKey||event.metaKey||event.altKey||event.shiftKey) return;
+  const step=event.key==="ArrowLeft"?-1:event.key==="ArrowRight"?1:0;
+  if(!step) return;
+  event.preventDefault();
+  if(viewer.open) show(selected+step);
+  else {
+    const next=(Math.max(current,0)+step+pages.length)%pages.length;
+    location.hash=pages[next].id;
+    pages[next].scrollIntoView({block:"start"});
+    mark();
+  }
+});
+window.addEventListener("scroll",mark,{passive:true});
+window.addEventListener("resize",mark);
+el("library").addEventListener("toggle",mark,true);
+const initial=pages.find(page=>page.id===location.hash.slice(1));
+if(initial) initial.scrollIntoView({block:"start"});
+follow();
+</script>
+</body>
+</html>

@@ -1,6 +1,7 @@
 extends SceneTree
 ## 由选角页真实转发按键与鼠标，独立检查验收记录。可选 --write 编号 再 --read 编号。
 const Room := preload("res://ui/rare_room.gd")
+const AFTER_TWO := [342,1,1] # 344 个阶段中，已通过、待修改各一格。
 var outer
 var checks := 0
 var errors := 0
@@ -92,9 +93,11 @@ func _travel() -> bool:
 	var room: Room = outer.rare_room
 	if not room: return false
 	room.set_process(false)
+	_check(room.ids.size()==120 and room.review.keys.size()==344 and room.ids[68]=="sky01" and room.ids[87]=="sky20" and room.ids[88]=="bud01" and room.ids[99]=="bud12" and room.ids[100]=="sun01" and room.ids[119]=="sun20",
+			"实机入口 120 族 344 阶段")
 	if phase=="--read":
 		var before := FileAccess.get_file_as_string(path+".cfg")
-		_check(room.review.counts()==[162,1,1] and room.form.id=="ember" and room.stage==1
+		_check(room.review.counts()==AFTER_TWO and room.form.id=="ember" and room.stage==1
 				and room.review.note("ember_1")=="走动时尾部偏高2","独立进程重读阶段与备注")
 		_key(KEY_ESCAPE)
 		return outer.rare_room==null and FileAccess.get_file_as_string(path+".cfg")==before
@@ -107,6 +110,21 @@ func _travel() -> bool:
 		room.select_family(0)
 	_key(KEY_TAB)
 	await _shot("picker")
+	_key(KEY_8)
+	_key(KEY_8)
+	_check(room.form.id=="sky20" and room.stage==2 and room.form.ready and room.form.normal and room.form.rare,
+			"两位族号可直达浮空末族，普通珍稀均已接入")
+	_key(KEY_TAB)
+	_key(KEY_1)
+	_key(KEY_0)
+	_key(KEY_0)
+	_check(room.form.id=="bud12" and room.stage==2 and room.form.ready and room.form.normal and room.form.rare,"三位族号直达腹地末族")
+	_key(KEY_TAB)
+	_key(KEY_1)
+	_key(KEY_0)
+	_key(KEY_ENTER)
+	_check(room.family==9 and room.mode=="compare","两位族号 10 可立即确认")
+	_key(KEY_TAB)
 	_key(KEY_0)
 	_key(KEY_5)
 	_check(room.form.id=="ex50" and room.stage==1,"直达已选第五族")
@@ -155,7 +173,7 @@ func _travel() -> bool:
 		_key(KEY_ENTER)
 		_check(room.editor==null and room.mode=="compare" and room.review.note("ember_1")=="走动时尾部偏高2",
 				"输入意见时数字不改标记，回车不穿透")
-		_check(room.review.counts()==[162,1,1],"只改当前阶段")
+		_check(room.review.counts()==AFTER_TWO,"只改当前阶段")
 		room._process(3.0)
 		await _shot("marked")
 	elif phase!="": return false
@@ -165,7 +183,7 @@ func _travel() -> bool:
 	if not outer.rare_room: return false
 	if can_mark:
 		var again: Room = outer.rare_room
-		_check(again.review.counts()==[162,1,1] and again.stage==1 and again.review.note("ember_1")=="走动时尾部偏高2",
+		_check(again.review.counts()==AFTER_TWO and again.stage==1 and again.review.note("ember_1")=="走动时尾部偏高2",
 				"点击再次入馆，断点、标记和意见保留")
 	_key(KEY_ESCAPE)
 	return outer.rare_room==null and outer.mode==outer.Mode.SELECT

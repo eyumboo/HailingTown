@@ -84,7 +84,7 @@ static func use(t, id: String) -> String:
 		if not t._receive({item:amount}): return "道具数量已达上限，稍后再来。"
 		reward = "%s ×%d" % [Supplies.name_of(item),amount]
 	t.marks[key] = true
-	t.field_cast = {"key":key}
+	t.field_cast = {"key":key,"helper":helper.duplicate(true)}
 	var name: String = helper.get("nickname","")
 	if name.is_empty(): name = helper.get("name",Species.DATA[helper.id][0])
 	return "%s帮了忙！%s。获得%s。" % [name,RESULTS[kind],reward]
@@ -104,3 +104,8 @@ static func draw(c: CanvasItem, t, sites: Dictionary, clock: float) -> void:
 				phase = clampf((clock-t.field_cast.start)/DURATION,0.0,1.0)
 				if phase>=1.0: t.field_cast.clear()
 		Scene.new().paint(c,at,row[0],clock,phase,phase<0.0 and can_use(t,id))
+		if phase>=0. and phase<1. and t.field_cast.has("helper"):
+			if not t.field_cast.has("actor"):
+				t.field_cast.actor=load("res://art/life/pair_actor.gd").new()
+			var flip:bool=t.feet.x<at.x
+			t.field_cast.actor.draw(c,t.field_cast.helper,row[0],at+Vector2(68 if flip else -68,6),phase*DURATION,1.,flip)

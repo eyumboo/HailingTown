@@ -144,7 +144,7 @@ func _guards() -> void:
 	c.fill_ultimate()
 	var before:=c.runner.snapshot()
 	_check(c.ultimate_move.enabled and c.ultimate_move.name==Ultimate.info("reed").name,"新家族已开放")
-	await _frame("released",[Ultimate.info("reed").name,"100 / 100"])
+	await _frame("released",[Ultimate.info("reed").name,"100 / 100","F7","本场自动"])
 	_key(KEY_I)
 	_check(c.switch_panel!=null,"道具")
 	_key(KEY_ESCAPE)
@@ -191,6 +191,24 @@ func _unlock() -> void:
 	_check(c.runner.phase=="result" and c.state.outcome=="won","升级前战斗")
 	c.show_training([_unit("ember",15)])
 	await _frame("unlock",["熔炉暴走","终极技已解锁","自动加点","Lv.14"])
+
+
+func _high_level() -> void:
+	var unit:=_unit("sky01",40)
+	_check(Growth.equip(unit,1,9) and unit.moves==[0,9,2,8],"高阶和专属共存")
+	c.start_wild([unit],"sky06",24,"invertwood")
+	_choice()
+	var d:=c.runner._duel
+	d._battle.recover_ep(0,5)
+	c._sync()
+	c.fill_ultimate()
+	var skill:Dictionary=c.moves[1]
+	_check(c.moves[3].get("upgraded",false) and skill.get("advanced",false) and skill.enabled,"40 级四招和独立觉醒槽")
+	await _frame("sky-ready",[skill.name,c.moves[3].name,Ultimate.info(unit.id).name,"100 / 100","本场自动"])
+	_key(KEY_2)
+	_check(c.runner.event.get("advanced",false) and c.runner.event.damage==skill.damage and c.runner.event.name==skill.name,"高阶招实伤")
+	_check(c.runner.snapshot().charge[0]==100 and c.runner.event.get("ultimate",false)==false,"高阶招不消耗觉醒能量")
+	c._process(3.)
 
 
 func _cast(id:String) -> void:
@@ -346,11 +364,12 @@ func _run() -> void:
 	c.cue.connect(func(key):cues.append(key))
 	await _guards()
 	await _unlock()
-	_check(Ultimate.DATA.size()==58,"全部 58 族")
+	_check(Ultimate.DATA.size()==120 and Ultimate.DATA.has_all(Species.WILD) and Species.WILD.size()==120,"全部 120 族")
 	for id in ["ember","tide","ex18","ex44","ex45"]: await _cast(id)
 	await _pace()
 	await _mirror()
 	await _sandbox()
+	await _high_level()
 	print("P16_BUI checks=%d errors=%d frames=%d"%[checks,errors,c.frames])
 	c.queue_free()
 	await process_frame

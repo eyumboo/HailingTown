@@ -19,7 +19,8 @@ const REPLAY := Rect2(1014,145,158,44)
 const Roster = preload("res://art/duel/roster.gd")
 const Species = preload("res://battle/species.gd")
 const Growth = preload("res://battle/growth.gd")
-const DETAILS := Rect2(802,514,216,45)
+const DETAILS := Rect2(802,514,179,45)
+const APPEARANCE := Rect2(989,514,178,45)
 const ADVICE := Rect2(653,514,141,45)
 const Ultimate := preload("res://battle/ultimate.gd")
 var detail
@@ -38,10 +39,13 @@ const ORGANIZE := Rect2(84,130,139,41)
 const FILTER_STAR := Rect2(229,130,118,41)
 const DUPLICATES := Rect2(353,130,134,41)
 const RESET := Rect2(493,130,107,41)
+const FILTER_FORM := Rect2(84,177,191,36)
+const SEARCH := Rect2(281,177,319,36)
 const ARRANGE := Rect2(188,607,157,42)
-const FAVORITE := Rect2(653,459,165,42)
-const RENAME := Rect2(829,459,146,42)
-const COMPARE := Rect2(986,459,181,42)
+const FAVORITE := Rect2(653,459,120,42)
+const LOCK := Rect2(780,459,114,42)
+const RENAME := Rect2(901,459,108,42)
+const COMPARE := Rect2(1016,459,151,42)
 const PIN := Rect2(863,67,169,44)
 const TYPES := {"水":"82dbfa","火":"ff9a65","风":"89edd9","土":"ffbc7e","雷":"ffe78d","木":"b5ed79","冰":"a4edff","光":"ffec9e","暗":"cfacff","无":"eee5d2"}
 var journey
@@ -133,7 +137,7 @@ func _refresh(keep := true) -> void:
 
 
 func _row(i: int) -> Rect2:
-	if box_mode: return Rect2(84+(i%3)*175,203+floori(i/3.0)*130,166,122)
+	if box_mode: return Rect2(84+(i%3)*175,241+floori(i/3.0)*112,166,105)
 	return Rect2(84,129+i*79,516,72)
 
 
@@ -312,20 +316,38 @@ func _close_sort(applied: bool, selected: Dictionary) -> void:
 
 func _preview() -> void:
 	if active >= 0 or exchange >= 0 or _count() == 0: return
-	replay_requested.emit(Forms.sequence(_group()[index].id))
+	var member:Dictionary=_group()[index]
+	var steps:=Forms.sequence(member.id)
+	if member.get("rare",false):
+		for step in steps: step.rare=true
+	replay_requested.emit(steps)
 
 
 func _favorite() -> void:
 	if _count() == 0: return
 	var unit: Dictionary = _group()[index]
-	unit.favorite = not unit.get("favorite",false)
+	if not Collection.toggle_favorite(unit):
+		note = "已锁定。请先按 K 解锁，再取消收藏。"
+		queue_redraw()
+		return
+	note = ""
+	if box_mode: _refresh()
+	changed.emit()
+	queue_redraw()
+
+
+func _lock() -> void:
+	if _count() == 0: return
+	var unit: Dictionary = _group()[index]
+	Collection.toggle_lock(unit)
+	note = "已锁定收藏，仍可换位或存取。" if unit.locked else "已解锁，可按 F 取消收藏。"
 	if box_mode: _refresh()
 	changed.emit()
 	queue_redraw()
 
 
 func _open_dialog(kind: Dialog.Kind) -> void:
-	if kind != Dialog.Kind.ORGANIZE and _count() == 0: return
+	if kind not in [Dialog.Kind.ORGANIZE, Dialog.Kind.SEARCH] and _count() == 0: return
 	if kind == Dialog.Kind.COMPARE and (pinned.is_empty() or is_same(pinned,_group()[index])):
 		pinned = _group()[index] if pinned.is_empty() else {}
 		note = "" if pinned.is_empty() else "再选一位伙伴，按 C 对比。可跨队伍与仓库。"
@@ -336,8 +358,12 @@ func _open_dialog(kind: Dialog.Kind) -> void:
 	dialog.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	dialog.closed.connect(_close_dialog)
 	match kind:
-		Dialog.Kind.ORGANIZE: dialog.organize(journey.storage,catalog)
+		Dialog.Kind.ORGANIZE: dialog.organize(journey.storage,catalog,families if duplicates else {})
 		Dialog.Kind.COMPARE: dialog.compare(pinned,_group()[index])
+		Dialog.Kind.APPEARANCE: dialog.appearance(_group()[index], journey.hunt)
+		Dialog.Kind.SEARCH:
+			get_viewport().set_input_as_handled()
+			dialog.search(catalog.query)
 		Dialog.Kind.RENAME:
 			get_viewport().set_input_as_handled()
 			dialog.rename_unit(_group()[index])
@@ -347,10 +373,14 @@ func _close_dialog(apply: bool) -> void:
 	if apply and dialog.kind == Dialog.Kind.ORGANIZE:
 		catalog = dialog.draft
 		_refresh(false)
+	if apply and dialog.kind == Dialog.Kind.SEARCH:
+		catalog.query = dialog.edit.text.strip_edges()
+		_refresh(false)
 	if apply and dialog.kind == Dialog.Kind.RENAME:
 		var value := dialog.edit.text.strip_edges()
 		if value != dialog.unit.get("nickname",""):
 			dialog.unit.nickname = value
+			if box_mode: _refresh()
 			changed.emit()
 	dialog.hide()
 	dialog.queue_free()
@@ -459,6 +489,7 @@ func _tools(event: InputEvent) -> bool:
 	var key := KEY_NONE
 	if event is InputEventKey and event.pressed and not event.echo:
 		key = event.keycode if event.keycode else event.physical_keycode
+		if box_mode and key == KEY_F and event.ctrl_pressed: key = KEY_SLASH
 		if not box_mode and event.shift_pressed and key in [KEY_UP,KEY_DOWN]:
 			_reorder(index,clampi(index+(-1 if key == KEY_UP else 1),0,team.size()-1))
 			queue_redraw()
@@ -474,6 +505,8 @@ func _tools(event: InputEvent) -> bool:
 		elif LAB.has_point(pos): key = KEY_H
 		elif GEAR.has_point(pos): key = KEY_E
 		elif FAVORITE.has_point(pos): key = KEY_F
+		elif LOCK.has_point(pos): key = KEY_K
+		elif APPEARANCE.has_point(pos): key = KEY_Y
 		elif RENAME.has_point(pos): key = KEY_N
 		elif COMPARE.has_point(pos): key = KEY_C
 		elif not pinned.is_empty() and PIN.has_point(pos):
@@ -483,6 +516,8 @@ func _tools(event: InputEvent) -> bool:
 			return true
 		elif box_mode:
 			if ORGANIZE.has_point(pos): key = KEY_G
+			elif SEARCH.has_point(pos): key = KEY_SLASH
+			elif FILTER_FORM.has_point(pos): key = KEY_M
 			elif FILTER_STAR.has_point(pos): key = KEY_V
 			elif DUPLICATES.has_point(pos): key = KEY_U
 			elif ARRANGE.has_point(pos): key = KEY_L
@@ -494,9 +529,16 @@ func _tools(event: InputEvent) -> bool:
 	elif key == KEY_H: _open_lab()
 	elif key == KEY_E: _open_gear()
 	elif key == KEY_F: _favorite()
+	elif key == KEY_K: _lock()
+	elif key == KEY_Y: _open_dialog(Dialog.Kind.APPEARANCE)
 	elif key == KEY_N: _open_dialog(Dialog.Kind.RENAME)
 	elif key == KEY_C: _open_dialog(Dialog.Kind.COMPARE)
 	elif box_mode and key == KEY_G: _open_dialog(Dialog.Kind.ORGANIZE)
+	elif box_mode and key == KEY_SLASH: _open_dialog(Dialog.Kind.SEARCH)
+	elif box_mode and key == KEY_M:
+		catalog.appearance = (catalog.appearance+1) % Collection.FORMS.size()
+		note = ""
+		_refresh(false)
 	elif box_mode and key == KEY_L: _open_sort()
 	elif box_mode and key in [KEY_U,KEY_V,KEY_Z]:
 		if key == KEY_V: catalog.favorites = not catalog.favorites
@@ -578,11 +620,14 @@ func _button(rect: Rect2, label: String, focus := false, font_size := 20) -> voi
 	caption(label,rect.get_center(),font_size,INK if focus else WHITE)
 
 
-func _portrait(unit: Dictionary, at: Vector2, limit: Vector2) -> void:
-	var art := Roster.texture(unit.get("art",unit.id))
+func _portrait(unit: Dictionary, at: Vector2, limit: Vector2, mark_at := Vector2.ZERO) -> void:
+	var art := preload("unit_portrait.gd").texture(unit)
 	var dimensions := art.get_size()
 	dimensions *= minf(limit.x/dimensions.x,limit.y/dimensions.y)
 	draw_texture_rect(art,Rect2(at-dimensions/2,dimensions),false,Color.WHITE if unit.hp else Color("94a7b5"))
+	if unit.get("rare",false):
+		if mark_at==Vector2.ZERO: mark_at=at+limit*Vector2(-0.38,-0.35)
+		preload("unit_portrait.gd").mark(self,mark_at)
 
 
 func _draw() -> void:
@@ -648,8 +693,9 @@ func _draw_team() -> void:
 		var p := r.position
 		tile(r,focus,r.has_point(pointer))
 		cap(Rect2(p+Vector2(12,22),Vector2(28,28)),str(i+1))
-		_portrait(u,p+Vector2(78,36),Vector2(61,56))
+		_portrait(u,p+Vector2(78,36),Vector2(61,56),p+Vector2(103,14))
 		if u.get("favorite",false): _star(p+Vector2(47,13))
+		if u.get("locked",false): _padlock(p+Vector2(47,57))
 		var title := _member_name(u)
 		caption(title,p+Vector2(167,23),fit_px(title,109,20),TEXT)
 		var loan: bool = u.get("loan", false)
@@ -681,11 +727,22 @@ func _star(at: Vector2) -> void:
 	draw_polyline(points,Color("aa6214"),1.3,true)
 
 
+func _padlock(at: Vector2) -> void:
+	draw_arc(at-Vector2(0,2),4.5,PI,TAU,12,TIDE,2.5,true)
+	plaque(Rect2(at-Vector2(7,2),Vector2(14,10)),TIDE,2)
+	draw_circle(at+Vector2(0,2),1.7,FOAM)
+
+
 func _draw_storage() -> void:
 	command(ORGANIZE,"G","排序筛选",false,ORGANIZE.has_point(pointer),16)
 	tab_key(FILTER_STAR,"V  仅收藏",catalog.favorites,16)
 	tab_key(DUPLICATES,"U  重复家族",duplicates,16)
 	command(RESET,"Z","重置",false,RESET.has_point(pointer),17)
+	command(FILTER_FORM,"M","形态 · "+Collection.FORMS[catalog.appearance],catalog.appearance!=0,FILTER_FORM.has_point(pointer),16)
+	var search_text := "搜索原名或昵称"
+	if catalog.query != "":
+		search_text = catalog.query.left(12) + ("…" if catalog.query.length() > 12 else "")
+	command(SEARCH,"/",search_text,catalog.query!="",SEARCH.has_point(pointer),16)
 	var tags := PackedStringArray()
 	var key: String = Collection.ORDER[catalog.sort_by] if catalog.sort_by else "仓位"
 	tags.append(key + (" ↓" if catalog.descending else " ↑"))
@@ -696,7 +753,7 @@ func _draw_storage() -> void:
 	var summary := "  ·  ".join(tags)
 	if heavy.get_string_size(summary,HORIZONTAL_ALIGNMENT_LEFT,-1,15).x > 504:
 		summary = "%s  ·  已设 %d 项筛选  ·  共 %d 只" % [tags[0],catalog.filters.size(),_count()]
-	caption(summary,Vector2(342,187),fit_px(summary,504,16),SUB)
+	caption(summary,Vector2(342,226),fit_px(summary,504,15),SUB)
 	for i in 6:
 		var r := _row(i)
 		var n := _page()*6+i
@@ -708,14 +765,15 @@ func _draw_storage() -> void:
 		var p := r.position
 		var title := _member_name(u)
 		tile(r,index == visible_slots[n],r.has_point(pointer))
-		_portrait(u,p+Vector2(56,47),Vector2(82,76))
+		_portrait(u,p+Vector2(60,40),Vector2(64,62),p+Vector2(17,51))
 		cap(Rect2(p+Vector2(8,8),Vector2(23,23)),str(i+1),false,14)
 		if u.get("favorite",false): _star(p+Vector2(145,17))
-		if u.get("loan",false): badge(Rect2(p+Vector2(97,5),Vector2(36,20)),"借用",SUN,14,RUST)
-		caption("Lv.%d" % u.level,p+Vector2(122,38),16,TEXT)
-		badge(Rect2(p+Vector2(92,54),Vector2(68,24)),u.element+" · "+Collection.STAGES[Collection.stage(u)],Color(TYPES[u.element]),14)
-		caption(title,p+Vector2(83,94),fit_px(title,149,18),TEXT)
-		bar(Rect2(p+Vector2(18,109),Vector2(130,6)),float(u.hp)/u.max_hp,SPRING if u.hp*3>u.max_hp else ACCENT)
+		if u.get("locked",false): _padlock(p+Vector2(119,16))
+		if u.get("loan",false): badge(Rect2(p+Vector2(74,5),Vector2(36,20)),"借用",SUN,14,RUST)
+		caption("Lv.%d" % u.level,p+Vector2(124,35),15,TEXT)
+		badge(Rect2(p+Vector2(92,47),Vector2(68,22)),u.element+" · "+Collection.STAGES[Collection.stage(u)],Color(TYPES[u.element]),14)
+		caption(title,p+Vector2(83,81),fit_px(title,149,17),TEXT)
+		bar(Rect2(p+Vector2(18,94),Vector2(130,6)),float(u.hp)/u.max_hp,SPRING if u.hp*3>u.max_hp else ACCENT)
 	caption("出战队伍", Vector2(131,481),18,TEXT)
 	caption("拖至队员交换，拖至空位入队",Vector2(463,481),16,SUB)
 	for i in 6:
@@ -758,6 +816,9 @@ func _selected(u: Dictionary) -> void:
 		caption("喷泉北侧研究所",Vector2(717,271),16,TIDE)
 		caption("找研究员按 A",Vector2(717,296),16,TIDE)
 		caption("查看收养委托",Vector2(717,321),16,TIDE)
+	elif u.get("rare",false):
+		badge(Rect2(659,239,116,32),"珍稀伙伴",SUN,17,RUST)
+		caption(preload("unit_portrait.gd").Catalog.Source.STORY[u.id][0],Vector2(717,294),17,TIDE)
 	else:
 		badge(Rect2(659,261,116,32),"正式伙伴",MINT,17,TIDE)
 	badge(Rect2(679,350,84,32),u.element+"属性",tone,17)
@@ -778,21 +839,22 @@ func _selected(u: Dictionary) -> void:
 	var names := PackedStringArray()
 	if u.has("moves"):
 		var available := Growth.skills(u)
-		for move in u.moves: names.append(available[move].name)
+		for move in u.moves: names.append(Growth.skill_label(available[move]))
 	else: names = PackedStringArray(["撞击",data[4],"防御",data[5]])
 	var label := "  ·  ".join(names)
 	caption(label,Vector2(910,438),fit_px(label,512,17),TEXT)
 	if exchange < 0:
 		var marked: bool = u.get("favorite",false)
 		command(FAVORITE,"F","已收藏" if marked else "收藏",marked,FAVORITE.has_point(pointer),16)
-		if marked: _star(FAVORITE.position+Vector2(143,20))
+		var locked: bool = u.get("locked",false)
+		command(LOCK,"K","解锁" if locked else "锁定",locked,LOCK.has_point(pointer),16)
 		command(RENAME,"N","昵称",false,RENAME.has_point(pointer),16)
 		var action_label := "选作对比" if pinned.is_empty() else ("取消对比" if is_same(u,pinned) else "查看对比")
 		command(COMPARE,"C",action_label,not pinned.is_empty(),COMPARE.has_point(pointer),16)
-		command(DETAILS,"I","详情与培养")
-		command(ADVICE,"B","推荐配招",false,ADVICE.has_point(pointer),16)
 		var free := Growth.free_points(u)
-		if free: badge(Rect2(1036,521,93,31),"+%d 点" % free,MINT)
+		command(DETAILS,"I","详情与培养" if not free else "培养  +%d 点" % free,false,DETAILS.has_point(pointer),17)
+		command(ADVICE,"B","推荐配招",false,ADVICE.has_point(pointer),16)
+		command(APPEARANCE,"Y","外观与来历",false,APPEARANCE.has_point(pointer),17)
 	var action := "设为首发"
 	if box_mode: action = "交换队员" if team.size() >= 6 else "加入队伍"
 	if exchange >= 0: action = "确认交换"
@@ -850,9 +912,10 @@ func _draw_switch() -> void:
 	var names := PackedStringArray()
 	if u.has("moves"):
 		var available := Growth.skills(u)
-		for move in u.moves: names.append(available[move].name)
+		for move in u.moves: names.append(Growth.skill_label(available[move]))
 	else: names = PackedStringArray(["撞击",data[4],"防御",data[5]])
-	caption("  ·  ".join(names),Vector2(910,490),17,WHITE)
+	var lineup := "  ·  ".join(names)
+	caption(lineup,Vector2(910,490),fit_px(lineup,512,17),WHITE)
 	if note:
 		plaque(Rect2(659,432,499,45),BLUE)
 		caption(note,Vector2(910,454),18,GOLD)

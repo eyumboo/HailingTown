@@ -1,6 +1,7 @@
 extends SceneTree
 ## 只创建内存旅行记录。可选 -- --terrain 在隔离的 user:// 留一张两倍像素海图。
 const Map := preload("res://ui/waypoints.gd")
+const SkyMap := preload("res://world/sky/layout.gd")
 const Guide := preload("res://ui/field_guide.gd")
 const Log := Map.Log
 const Art := Map.Art
@@ -208,6 +209,8 @@ func _routes() -> void:
 	t.seen.clear()
 	t.party.clear()
 	guide.browse(t)
+	var nests := Guide.NESTS.merged(SkyMap.NESTS)
+	nests.merge(preload("res://world/amber/layout.gd").NESTS)
 	var secondary:=0
 	for i in Species.WILD.size():
 		var id:String=Species.WILD[i]
@@ -223,10 +226,15 @@ func _routes() -> void:
 			var area:String=areas[p]
 			var target:String=places[p]
 			_check(words.contains(Habitats.spot_in(id,area)) and words.contains(Guide.REGIONS[area]),"列出全部区域和地貌 "+id)
+			if id in Habitats.TALES:
+				located.clear()
+				_click(guide,guide._habitat_box(p))
+				_check(located==[id] and guide.destination.is_empty() and words.contains("列传"),id+" 点击列传")
+				continue
 			_click(guide,guide._habitat_box(p))
 			_check(guide.destination==target and guide._route_point().is_finite() and guide._region_map!=null,"地区预览 "+id+" "+target)
 			if area not in Habitats.PARENT:
-				_check(guide._route_point()==Guide.NESTS[target][id],"实地坐标 "+id+" "+target)
+				_check(guide._route_point()==nests[target][id],"实地坐标 "+id+" "+target)
 			else:
 				_check(Guide.Residents.sites(target).any(func(s):return s.id==area and s.pos==guide._route_point()),"隐藏区入口 "+id)
 			var view:=await _frame(guide,"路线 "+id+" "+area)
@@ -241,10 +249,10 @@ func _routes() -> void:
 			_key(guide,KEY_M)
 			_check(guide.destination.is_empty(),"收起 "+id)
 	_check(secondary==Habitats.SECONDARY.size(),"跨区数据表")
-	for area in Guide.NESTS:
+	for area in nests:
 		t.zone=area
 		guide.browse(t)
-		for id in Guide.NESTS[area]:
+		for id in nests[area]:
 			guide._select(Species.WILD.find(id))
 			located.clear()
 			_key(guide,KEY_M)
@@ -280,16 +288,19 @@ func _filtering() -> void:
 	await _frame(panel,"新筛选页")
 	panel.free()
 	for area in Habitats.ZONES:
+		var expected:=Habitats.members(area)
+		for story in Habitats.TALES:
+			if Habitats.zone(story)==area: expected.append(story)
 		_key(guide,KEY_G)
 		var f=guide.filter_panel
 		_click(guide,f._box(3,f.choices[3].find(area)))
-		_check(f.count==Habitats.members(area).size(),"所有主次目击 "+area)
+		_check(f.count==expected.size(),"所有主次目击 "+area)
 		_key(guide,KEY_ENTER)
 		_key(guide,KEY_B)
 		var ids:=[]
 		for page in guide._pages:
 			for entry in page: ids.append(Species.WILD[entry])
-		_check(ids.size()==Habitats.members(area).size() and ids.all(func(x): return x in Habitats.members(area)),"分区全集 "+area)
+		_check(ids.size()==expected.size() and ids.all(func(x): return x in expected),"分区全集 "+area)
 		_check(guide.region_filter==area,"按区域筛选 "+area)
 		await _frame(guide,"区域筛选 "+area)
 		if area=="rail":

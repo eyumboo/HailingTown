@@ -1,0 +1,46 @@
+海铃镇 0.2.17 · 巨兽腹地
+2026-12-29    Godot 4.5.1 stable    Windows x64    OpenGL 3.3    1280 × 720
+
+交付
+build/Hailing-v0.2.17/Hailing.exe    文件版本和产品版本均为 0.2.17.0
+build/Hailing-v0.2.17-Windows.zip    包内仅程序、操作说明及两份许可文本
+压缩包 CRC 校验和解压均通过。四个文件与导出目录逐一比对通过。下列各行是文件名、字节数和 SHA-256。
+
+COPYRIGHT.txt  97253  2039020F520EBD55592070EDE2EF38DFBC28A6550140008DA004143872789E5D
+Hailing.exe  676705464  7F795289128E5D3BF0C6441718CF378F2A63A525FAD20C278A9AE73BB031CF32
+LICENSE.txt  1149  B0435E3B3E4E55238F05F4B306F30524A1B2E20147810D436EAA554FA6855C80
+PLAY.md  68296  D5AA1C2118420CB890E9ABA04EE5D504FA470B4E4670648869137388C63FB6E2
+Hailing-v0.2.17-Windows.zip  611845888  B3E2D8D77419722697158A53D037083B582A39CC507469ABF447F8ABA1481B1B
+
+检查方法
+以 tools/demo.ps1 中的用例和预期为准，分六路启动独立进程复跑。源码 193/193，Windows 发行 189/189。
+两组都已逐条核对退出码、用例末行或预期内容、脚本错误、解析错误与日志。没有报错或警告。导入和导出另计。
+APPDATA、LOCALAPPDATA 指向项目 .tools/runtime-p25-00 下的独立目录。没有打开或覆盖玩家的游戏存档。
+正式工作区的导入、打包分别执行，检查脚本可顺序复跑。未签名程序仅供本地试玩，不包含上传或发布操作。
+运行记录位于 .tools/runtime-p25-00/source3.txt、release1.txt、regression/ 和 release/。本版新增用例如下。
+
+P25_01 checks=2984 errors=0 pairs=62 edge_paths=848 frames=12
+P25_02_GUIDE checks=1210 errors=0
+P25_02 checks=1467 errors=0 stages=290 walks=24 poses=6912 shots=false
+P25_03_FX checks=747 errors=0
+P25_03 checks=9562 errors=0
+P25_04 checks=664 errors=0 frames=16
+P25_BOSS_UI checks=135 errors=0 frames=22 shots=false
+P25_BOSS checks=363 errors=0
+P25 bud01-06 36 frames, 0 failed
+BLOOM_B checks=374 forms=36 errors=0
+P25_TRIP checks=85 errors=0 battles=4 frames=0
+
+本版实测
+1. 侧鳃浅滩、萤菌共生林、蜜脉巢室，62 对站点、848 条边缘路径。按两位主角和十二族走通 24 条野外路线，采样 6,912 组取景。新增栖息地在潮汐遗湾和浮空群岛各 6 处。100 族分为 90 个三段家族和 10 个两段家族，普通、珍稀各 290 个阶段。旧练习伙伴芽冠鹿和新伙伴按完整 ID 分开。
+2. 百族图鉴、分类、珍稀、进化、专属、终极技、接力、加点与里程碑。珍稀馆可输入 100 或 10 后回车。收集页改为十行十列，消除未见占位叠字。带行动条效果的三个专属技同时显示技能说明和战术提示。另以 p25_gallery.gd 对照离线图册与正式数据，195 项通过。网页本地路径和脚本已检查，未做浏览器目视验收。
+3. 4,344 场自动战均结束，最长 73 步。推荐配招下，十二族分别与旧 88 族交换先后手单挑，等级 17、40。40 级时回晷琴鸟胜 142/176，留息帆螅胜 26/176。单挑反映出手差异，尚需观察组队庇护收益与实际手感。
+4. 源码与解压后的 Windows 程序均用真实渲染运行 p25_trip.gd，分别 102 项通过、输出 16 张画面。输入脚本实际操作场景、对话、机关和菜单，战斗由自动指令驱动。核对测试备份还原、三潮入口、旅行簿、三只贝箱、守桥战、普通首胜、解网、盛放首胜和再次挑战。四场胜利之外，一级单人队连败两次，按 R 重赛，返回干礁后可从巢室继续。首胜奖励不重复到账。未从全新旅程手动玩到通关。
+5. 保持 V16 存档。用 0.2.16 的 Hailing.exe 在隔离目录生成三个槽位，分别覆盖 A1、C2、跟随开关、正式收养、稀有个体与昵称、不同金币、挖过和未挖星贝。解压后 0.2.17 的 Hailing.exe 跨进程接续，再以三槽不同的水痕进度、100 号普通或珍稀形态保存并重读。p25_continue.gd 写入 6、续玩 27、重读 33 项全部通过。
+6. build/Hailing-v0.2.17-preview.mp4 为 894 帧实机片段，1280 × 720、30 fps、29.80 秒。保留起点、水痕、风送孢子、巢室、首领和结尾，省去部分步行和战斗。用现有游戏音轨、环境声和游戏内三次鲸鸣按镜头混音。已核对 H.264、AAC 并解码到片尾。图册总览为 3840 × 2936。
+
+复跑
+在仓库根目录使用 PowerShell 7，执行 ./tools/demo.ps1 -TestOnly 验证源码。去掉 -TestOnly 将重新导出并覆盖本版打包文件，届时请重新记录哈希。
+单独复跑时先将 APPDATA 和 LOCALAPPDATA 指到 .tools/runtime-p25- 开头的隔离目录，绝不借用正在游玩的存档。
+用 Godot 控制台执行 --headless --path game --script ../tests/p25_trip.gd，可重跑副本完整路径。对战全配对使用 ../tests/p25_03.gd -- --pairings，公共特效使用 ../tests/p25_03_fx.gd -- --public。
+跨版本检查用 tests/p25_continue.gd 的绝对路径。旧程序使用 --headless --script <脚本> -- --write <全新数字编号>，解压后新程序依次改成 --play 和 --read，共用相同的隔离目录和数字编号。

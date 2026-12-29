@@ -8,6 +8,7 @@ const Habitats = preload("res://core/habitats.gd")
 const Forms = preload("res://core/forms.gd")
 const Traces = preload("traces.gd")
 const Explorer = preload("res://core/explorer.gd")
+const Presence := preload("res://world/rare_presence.gd")
 const Route = preload("res://world/route.gd")
 const MAP := Rect2(0, 0, 1536, 1024)
 const SIZES := {
@@ -22,6 +23,7 @@ const SIZES := {
 	"ex41":38, "ex46":38, "ex47":34, "ex48":38, "ex49":33,
 }
 const Habits = preload("habits.gd")
+const Biology := preload("biology.gd")
 const GUARDS := ["crag", "oat", "ex10", "ex26", "ex31"]
 const CURIOUS := ["ex01", "ex06", "ex11", "ex38", "ember", "tide", "ex08", "ex30",
 	"ex03", "ex12", "ex20", "ex28", "ex39", "ex47"]
@@ -68,6 +70,9 @@ var _heading := Vector2.ZERO
 var _stride := 0.0
 var _last_step := 0.0
 var _clear_until := 0.0
+var _hunt
+var _rare := Presence.new()
+var _biology := Biology.new()
 
 
 func _setup(path: String, nests: Dictionary) -> void:
@@ -82,6 +87,9 @@ func _setup(path: String, nests: Dictionary) -> void:
 func _on_zone_visibility() -> void:
 	# Explorer 复用已经创建的地图。换区或进屋后，旧痕迹不能保留半截计时。
 	if visible: return
+	_hunt = null
+	_rare.visible.clear()
+	_biology.actors.clear()
 	_traces.reset(self)
 	_last_feet = Vector2.INF
 	_heading = Vector2.ZERO
@@ -93,7 +101,18 @@ func is_present(id: String) -> bool:
 	return positions.has(id) and not hidden_for.has(id) and (not _traces.spots.has(id) or _traces.visible.has(id))
 
 
+func set_hunt(hunt, feet: Vector2) -> void:
+	_hunt = hunt
+	for id: String in _nests:
+		if is_present(id):
+			_rare.scan(hunt,_zone,id,feet.distance_squared_to(positions[id]) <= 225*225,_clock)
+		else:
+			_rare.visible.erase(id)
+
+
 func _reset_creature(id: String) -> void:
+	_rare.visible.erase(id)
+	_biology.actors.erase(id)
 	_motion.erase(id)
 	_aware.erase(id)
 	_facing_right.erase(id)
@@ -101,6 +120,8 @@ func _reset_creature(id: String) -> void:
 
 
 func _emerge(id: String, feet: Vector2) -> void:
+	# 静观进度完成的这一帧就换上正确贴图，痕迹本身永远不提示稀有度。
+	_rare.scan(_hunt,_zone,id,true,_clock)
 	# 玩家正站在足迹上时，在脚印旁留出可见的接近距离。沿途也必须满足脚底碰撞。
 	var nest: Vector2 = _nests[id]
 	if nest.distance_to(feet) >= 35: return
@@ -158,6 +179,8 @@ func activity(id: String) -> String:
 	if _aware.get(id,false):
 		return {"护巢":"看守领地","好奇":"靠近观察","胆小":"躲避"}[behavior(id)]
 	if _motion.has(id) and not _motion[id].activity.is_empty(): return _motion[id].activity
+	var scene := _biology.label(id)
+	if not scene.is_empty(): return scene
 	return "巡游"
 
 
@@ -386,6 +409,7 @@ func advance(delta: float, feet: Vector2, allow_encounter: bool) -> String:
 			if hidden_for[id] > 0.0 or feet.distance_to(_nests[id]) <= 115:
 				continue
 			hidden_for.erase(id)
+			if is_present(id): _rare.scan(_hunt,_zone,id,feet.distance_to(_nests[id])<=225,_clock)
 		if not is_present(id): continue
 		var offset: Vector2 = positions[id]-feet
 		_roam(id, feet, delta)
@@ -397,6 +421,7 @@ func advance(delta: float, feet: Vector2, allow_encounter: bool) -> String:
 			if _clock<_clear_until or (_stride>=12.0 and _heading.dot(offset.normalized())<.8): continue
 		contact=id
 		nearest=distance
+	_biology.step(self,delta)
 	queue_redraw()
 	return contact
 
@@ -441,7 +466,8 @@ func _shimmer(points: Array) -> void:
 
 
 func _draw_creature(id: String, at: Vector2) -> void:
-	var tex := field_texture(id)
+	var card: Dictionary = _rare.visible.get(id,{})
+	var tex: Texture2D = field_texture(id) if card.is_empty() else card.tex
 	var size := (tex.get_size() * float(SIZES[id]) / tex.get_height()).round()
 	var aware: bool = _aware.get(id, false)
 	var rise := 0.0
@@ -470,17 +496,19 @@ func _draw_creature(id: String, at: Vector2) -> void:
 			"小憩","暖爪","晒背": tilt = .03*sin(age*2)
 			"蓄电","拍水": rise = maxf(0,2*sin(age*11))
 			"辨向","搬运": tilt = .1*sin(age*5)
+	if not card.is_empty(): Presence.ground(self,card,_nests[id],_clock)
 	_shadow(at, size.x * 0.44)
 	if _traces.visible.has(id): _traces.draw_reveal(self,id,at)
 	if aware:
 		draw_set_transform(at, 0, Vector2(1, 0.32))
 		draw_arc(Vector2.ZERO, size.x * 0.48 + 4 + sin(_clock * 5), 0.0, TAU, 24, Color("fff5bb"), 3)
 		draw_set_transform_matrix(Transform2D.IDENTITY)
-	draw_set_transform(at - Vector2(0, roundf(rise)), tilt, Vector2(-sign_x, 1))
-	draw_texture_rect(tex, Rect2(Vector2(-size.x / 2, -size.y), size), false)
-	draw_set_transform_matrix(Transform2D.IDENTITY)
-	if not rest.is_empty(): Habits.breathe(self,at,size,rest,age,sign_x>0)
-	var cue := at + Vector2(ceilf(size.x * 0.5) + 4, -size.y + 7 - roundf(rise))
+	var flip := -sign_x if card.is_empty() else Presence.mirror(card,sign_x>0)
+	# 炭团獾、浪花獭两张本地幼体原图朝右，与跟随层使用同一基准。
+	if card.is_empty() and id in ["ember","tide"]: flip = sign_x
+	var origin := _biology.paint(self,id,tex,at,size,flip,rise,tilt,rest,age)
+	if not card.is_empty(): Presence.glimmer(self,card,origin,size,_clock,false,true)
+	var cue := origin + Vector2(ceilf(size.x * 0.5) + 4, -size.y + 7)
 	if Species.is_scarce(_zone, id):
 		_glint(cue, 4 if aware else 2, Color("ad652d"))
 		_glint(cue - Vector2.ONE, 3 + roundi(sin(_clock * 6)), Color("fff9ac"))

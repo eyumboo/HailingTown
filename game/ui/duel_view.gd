@@ -13,6 +13,14 @@ var contest_id := ""
 
 var region := ""
 var intro_left := 0.0
+var rare_skin := false
+var rare_intro_enabled := true
+## 由旅行入口在已捕获过的家族进入普通野战时提供。珍稀战斗始终完整播放。
+var quick_wild := false
+var wild_assist:=false
+var assist_time:=0.0
+var sync_challenge:=false
+var synced_level:=0
 var via_book := false
 var item_bag: Dictionary = {}
 var arena_portrait: Texture2D
@@ -88,6 +96,7 @@ const STAY_ROOM := Rect2(475,439,330,56)
 
 func _reset_reports() -> void:
 	if switch_panel!=null: _close_party()
+	bay_field=null
 	tools.reset()
 	audition=false
 	warning_left=0.0
@@ -100,6 +109,7 @@ func _reset_reports() -> void:
 	_seen_ultimates.clear()
 	_ultimate_event={}
 	_repeated_ultimate=false
+	_rare_caster=null
 	_featured_event={}
 	_cut_elapsed=0.0
 	summary=""
@@ -150,6 +160,62 @@ func start_beetle(team: Array, hard := false, weakened := false) -> void:
 		cue.emit("thunder")
 
 
+func start_medusa(party: Array, hard := false, tide := 1) -> bool:
+	if not runner.start_medusa(party,hard,tide): return false
+	_reset_reports()
+	is_arena = false
+	arena = "sanctum"
+	clock = 0
+	selected = 1
+	_begin_adventure()
+	if not tools.prefs.simple:
+		intro_left = Lamp.INTRO_SECONDS
+		cue.emit("sonar")
+	return true
+
+
+func start_hour_boss(allies: Array, hard := false) -> bool:
+	if not runner.start_hour_boss(allies,hard): return false
+	_reset_reports()
+	is_arena = false
+	arena = "hourtemple"
+	clock = 0
+	selected = 1
+	_begin_adventure()
+	if not tools.prefs.simple:
+		intro_left = Hour.INTRO_SECONDS
+		cue.emit("sonar")
+	return true
+
+
+func start_orchid_boss(allies: Array, hard := false) -> bool:
+	if not runner.start_orchid_boss(allies,hard): return false
+	_reset_reports()
+	is_arena = false
+	arena = "orchid"
+	clock = 0
+	selected = 1
+	_begin_adventure()
+	if not tools.prefs.simple:
+		intro_left=Orchid.INTRO_SECONDS
+		cue.emit("sonar")
+	return true
+
+
+func start_sky_boss(allies: Array, hard := false) -> bool:
+	if not runner.start_sky_boss(allies,hard): return false
+	_reset_reports()
+	is_arena = false
+	arena = "skytemple"
+	clock = 0
+	selected = 1
+	_begin_adventure()
+	if not tools.prefs.simple:
+		intro_left=Eclipse.INTRO_SECONDS
+		cue.emit("fire")
+	return true
+
+
 func start_whale(team: Array, boons: Array=[], difficulty: int=0) -> bool:
 	if not runner.start_whale(team,boons,difficulty): return false
 	_start_dive_view()
@@ -180,6 +246,10 @@ func _route_overlay() -> bool:
 
 func _return_location() -> String:
 	if _route_overlay(): return "返回测试" if contest_id=="sandbox" else "返回航线"
+	if arena=="orchid": return "返回珊瑚墓园" if state.outcome=="lost" else "返回蜜脉巢室"
+	if arena in AmberLayout.NAMES: return "返回"+AmberLayout.NAMES[arena]
+	if arena in SkyLayout.NAMES: return "返回"+SkyLayout.NAMES[arena]
+	if arena in Bay.NAMES: return "返回"+Bay.NAMES[arena]
 	if arena in Rail.ZONES: return "返回"+Rail.ZONES[arena]
 	var place: String=LOCATIONS.get(arena,"原处")
 	return "返回"+(place if arena in ISLANDS else place.right(2))
@@ -217,21 +287,27 @@ func start_trainer(team: Array, rivals: Array) -> void:
 		_load_arena()
 	elif contest_id in Rail.ROOMS:
 		arena=Rail.ROOMS[contest_id]
-	elif region in ISLANDS or region in Rail.ZONES:
+	elif region in ISLANDS or region in Rail.ZONES or region in Bay.NAMES or region in SkyLayout.NAMES or region in AmberLayout.NAMES:
 		arena=region
 	runner.start_trainer(team,rivals)
 	_begin_adventure()
 
 
-func start_wild(team: Array, id: String, level := 1, zone := "meadow") -> void:
+func start_wild(team: Array, id: String, level := 1, zone := "meadow", is_rare := false) -> void:
 	_reset_reports()
 	is_arena = false
-	arena = zone if zone in Rail.ZONES else (region if region in ISLANDS or region in Rail.ZONES else zone)
-	runner.start_wild(team,id,level)
+	arena = zone if zone in AmberLayout.NAMES or zone in Rail.ZONES or zone in Bay.NAMES else (region if region in ISLANDS or region in Rail.ZONES or region in Bay.NAMES else zone)
+	wild_assist=wild_assist and not is_rare
+	assist_time=0.0
+	runner.start_wild(team,id,level,is_rare)
 	_begin_adventure()
+	if state.wild and state.teams[1][0].get("rare",false):
+		if rare_intro_enabled and not tools.prefs.simple: intro_left=RareActor.INTRO_SECONDS
+		cue.emit("sonar")
 
 
 func _begin_adventure() -> void:
+	synced_level=preload("res://core/sync_challenge.gd").apply(runner,sync_challenge and contest_id!="sandbox")
 	# 练习与展厅不绑定旅行背包。比赛时由赛事入口提供独立的库存副本。
 	runner.bind_bag(item_bag)
 	runner.enable_replacements(true)
@@ -331,16 +407,26 @@ func _process(delta: float) -> void:
 	if not tools.page.is_empty() or runner.paused or runner.phase == "result" or switch_panel != null:
 		return
 	if intro_left>0:
-		intro_left=maxf(0.0,intro_left-delta*battle_speed)
+		intro_left=maxf(0.0,intro_left-delta*(1 if state.wild else battle_speed))
 		queue_redraw()
 		return
 	clock += delta
 	warning_left = maxf(0.0, warning_left - delta)
 	var phase := runner.phase
+	if wild_assist and state.wild and phase in ["choice","replace"]:
+		assist_time+=delta*battle_speed
+		if assist_time>=0.65:
+			assist_time=0.0
+			if not runner.submit_auto():
+				wild_assist=false
+				if phase=="replace": _open_party()
+			_sync()
+		return
 	# 一帧仍只推进一次。环境动画和提示计时沿用真实时间。
 	var previous:=runner.progress
 	var ultimate:=_is_ultimate()
-	_advance_stage(delta * battle_speed)
+	var quick: bool = quick_wild and state.wild and phase=="action" and state.outcome in ["won","caught","escaped"] and not state.teams[1][0].get("rare",false)
+	_advance_stage(delta * battle_speed * (3.0 if quick else 1.0))
 	if ultimate: _ultimate_cue(previous)
 	elif phase=="action" and previous<IMPACT and runner.progress>=IMPACT:
 		_impact_cue(runner.event)
@@ -348,7 +434,7 @@ func _process(delta: float) -> void:
 	if phase == "charge" or phase != runner.phase:
 		if phase=="action": tools.append_event(runner.event,runner.before)
 		_sync()
-		if runner.phase=="replace": _open_party()
+		if runner.phase=="replace" and not (wild_assist and state.wild): _open_party()
 		if runner.phase=="result" and state.outcome in ["won","lost"]:
 			cue.emit("win" if state.outcome=="won" else "lose")
 		if runner.phase == "result" and state.wild:
@@ -538,6 +624,16 @@ func _point(pos: Vector2, click: bool) -> void:
 
 
 func handle_input(event: InputEvent) -> void:
+	if state.get("wild",false) and not runner.paused and runner.phase!="result" and switch_panel==null and tools.page.is_empty():
+		if event is InputEventKey and event.pressed and not event.echo and event.keycode==KEY_F7:
+			wild_assist=not wild_assist and not state.teams[1][0].get("rare",false)
+			assist_time=0.
+			if runner.phase=="replace" and not wild_assist: _open_party()
+			queue_redraw()
+			return
+		if wild_assist and ((event is InputEventKey and event.pressed and event.keycode not in [KEY_X,KEY_SPACE]) or (event is InputEventMouseButton and event.pressed)):
+			wild_assist=false
+			if runner.phase=="replace": _open_party()
 	if intro_left>0 and not runner.paused:
 		if event is InputEventKey and event.pressed and not event.echo:
 			match event.keycode:
@@ -673,7 +769,12 @@ func _boss_overlay() -> void:
 	bell(Vector2(640,199),3)
 	var title := "首领战暂停"
 	var reactor: bool=state.get("reactor",false)
+	var sky := Eclipse.is_boss(state)
+	var orchid := Orchid.is_boss(state)
+	var hour := Hour.is_boss(state)
 	if result: title = state.teams[1][0].name+"已平息" if win else "调整阵容，再战一次"
+	elif sky or orchid or hour: title=state.teams[1][0].name+"  ·  挑战暂停"
+	elif Lamp.is_boss(state): title="千腕灯母  ·  挑战暂停"
 	elif Rail.is_boss(state): title="磁轨天牛  ·  挑战暂停"
 	elif reactor: title = "轰雷巨鹿  ·  挑战暂停"
 	caption(title,Vector2(640,257),34,GOLD,title_face)
@@ -681,7 +782,27 @@ func _boss_overlay() -> void:
 		caption(summary,Vector2(640,322),_fit_line(summary,642,20),WHITE)
 		var loss := "回到机组后，可按 P 调整和培养伙伴。" if reactor else "返回备战页后，可按 P 调整和培养伙伴。"
 		if Rail.is_boss(state): loss="可在地下维修区切断电源，削弱开场磁甲。" if not state.beetle.weakened else "预告冲锋时打断触角，或在撞击前防御。"
+		if Lamp.is_boss(state): loss="蓄雷时击破触手或幻象可打断。也可以提前防御。"
+		if sky: loss="击破白昼翼解除减伤，击破黑夜翼削弱日蚀。蓄力时可打断或防御。"
+		if orchid: loss="花冠垂下时防御可保住 EP。击破悬花可截断供能，清空储能。"
+		if hour: loss="优先击破沙漏，阻止生命回溯。镰尾蓄势时可以断尾或防御。"
 		caption(xp_report if win else loss,Vector2(640,365 if prize_report.is_empty() else 355),_report_size(640,18),TEAL)
+	elif hour:
+		caption("Q 本体      W 沙漏      E 镰尾",Vector2(640,303),21,WHITE)
+		caption("沙漏会恢复本体最近两次受击损失的生命。本战最多回溯 %d 次。"%(3 if state.hard else 2),Vector2(640,339),18,TEAL)
+		caption("击破沙漏可阻止回溯。镰尾发亮时，击破镰尾或防御追斩。",Vector2(640,375),17,GOLD)
+	elif orchid:
+		caption("Q 本体      W 悬花      E 护叶",Vector2(640,303),21,WHITE)
+		caption("花冠垂下时防御可挡住吸取。吸走的 EP 越多，下次挥藤越重。",Vector2(640,339),18,TEAL)
+		caption("击破悬花可截断供能并清空储能，击破护叶可解除本体减伤。",Vector2(640,375),17,GOLD)
+	elif sky:
+		caption("Q 本体      W 白昼翼      E 黑夜翼",Vector2(640,303),21,WHITE)
+		caption("日蚀蓄力时击破任一翼，或对本体造成 %d 点伤害可打断。"%state.sky_boss.threshold,Vector2(640,339),18,TEAL)
+		caption("白昼翼护体，黑夜翼增强日蚀。全蚀阶段蓄力转暗，结束转光。",Vector2(640,375),17,GOLD)
+	elif Lamp.is_boss(state):
+		caption("Q 本体      W 触手      E 幻象",Vector2(640,303),21,WHITE)
+		caption("蓄雷时击破部位，或对本体造成 %d 点伤害可打断。"%state.medusa.threshold,Vector2(640,339),18,TEAL)
+		caption("击破触手削弱落雷，击破幻象解除减伤。"+["低潮触手较脆","平潮水位平稳","高潮落雷增强"][state.medusa.tide],Vector2(640,375),17,GOLD)
 	elif Rail.is_boss(state):
 		caption("Q 本体    W 左触角    E 右触角",Vector2(640,303),21,WHITE)
 		caption("磁甲保护本体，冲锋蓄力时击断任一触角可打断。",Vector2(640,339),18,TEAL)
@@ -694,7 +815,7 @@ func _boss_overlay() -> void:
 		caption("Q 本体    W 巨钳    E 灯塔",Vector2(640,310),20,WHITE)
 		caption("破钳降低物理伤害，破塔可阻止蓄力攻击。",Vector2(640,357),18,TEAL)
 	panel(EXIT_WILD,GOLD,WHITE)
-	var back: String="返回手册" if via_book else (_return_location() if reactor or Rail.is_boss(state) else "返回备战")
+	var back: String="返回手册" if via_book else (_return_location() if hour or orchid or sky or reactor or Rail.is_boss(state) or Lamp.is_boss(state) else "返回备战")
 	caption(back if result else "继续挑战",EXIT_WILD.get_center(),24,INK)
 	key_hint("Enter","确认",Vector2(640,508))
 
@@ -705,20 +826,39 @@ func _choose_target(i: int) -> void:
 		_sync()
 	elif runner.phase=="choice" and i>0 and i<state.parts.size() and state.parts[i].hp==0:
 		warning_reason=state.parts[i].name+"已击破，请改选其他部位"
+		if Lamp.is_boss(state) and i==2 and state.stage==1: warning_reason="本体剩七成生命时，幻象才会出现"
 		warning_left=1.3
 		queue_redraw()
 
 
 func _draw() -> void:
 	if intro_left>0 and not runner.paused:
-		if Rail.is_boss(state): Rail.intro(self,1.0-intro_left/Rail.INTRO_SECONDS)
+		if state.wild:
+			_draw_field()
+			draw_rect(Rect2(0,684,1280,36),INK)
+			RareActor.new().reveal(self,RareActor.appearance(state.teams[1][0]),1.-intro_left/RareActor.INTRO_SECONDS)
+		elif Rail.is_boss(state): Rail.intro(self,1.0-intro_left/Rail.INTRO_SECONDS)
+		elif Lamp.is_boss(state): Lamp.intro(self,1.0-intro_left/Lamp.INTRO_SECONDS)
+		elif Eclipse.is_boss(state): Eclipse.intro(self,1.0-intro_left/Eclipse.INTRO_SECONDS)
+		elif Orchid.is_boss(state): Orchid.intro(self,1.0-intro_left/Orchid.INTRO_SECONDS)
+		elif Hour.is_boss(state): Hour.intro(self,1.0-intro_left/Hour.INTRO_SECONDS)
 		elif state.get("whale",false): Abyss.intro(self,1.0-intro_left/Abyss.INTRO_SECONDS)
 		else: Storm.intro(self,1.0-intro_left/Storm.INTRO_SECONDS)
 		return
 	_draw_field()
 	ocean.draw(self)
+	if not runner.paused and runner.phase!="result" and not _in_cutin() and tools.page.is_empty():
+		if state.wild and not state.teams[1][0].get("rare",false):
+			panel(Rect2(554,153,172,32),INK,TEAL if wild_assist else BLUE,false)
+			caption("F7   "+("接管战斗" if wild_assist else "本场自动"),Vector2(640,169),16,GOLD if wild_assist else PAPER)
+		elif synced_level>0:
+			panel(Rect2(554,153,172,32),INK,TEAL,false)
+			caption("同步挑战   Lv.%d"%synced_level,Vector2(640,169),16,GOLD)
 	if _in_cutin():
-		ultimate_fx.cutin(self,runner.event.family,runner.progress,runner.event.side)
+		if _rare_caster:
+			var form := RareActor.appearance(_visible_unit(runner.event.side))
+			RareActor.new().cutin(self,form,runner.event,runner.progress)
+		else: ultimate_fx.cutin(self,runner.event.family,runner.progress,runner.event.side)
 		if contest_title!="终极技试映":
 			panel(SKIP_ULTIMATE,Color("051b30df"),GOLD,false)
 			key_hint("Space","跳过演出",SKIP_ULTIMATE.get_center(),WHITE)
@@ -814,7 +954,9 @@ func _arena_overlay(result: bool, win: bool, tone: Color) -> void:
 		var size_px:=arena_portrait.get_size()
 		size_px=(size_px*minf(154.0/size_px.x,146.0/size_px.y)).round()
 		draw_texture_rect(arena_portrait,Rect2((Vector2(389,221)-size_px*.5).round(),size_px),false)
-	caption("海铃杯    ·    %d 对 %d"%[state.teams[0].size(),state.teams[1].size()],Vector2(x,168),20,TEAL)
+	var event_name:="航线大师赛" if contest_id=="masters" else "海铃杯"
+	if result and contest_id=="masters" and win and summary.begins_with("对战取胜，接力未达标"): title="接力未达标"
+	caption(event_name+"    ·    %d 对 %d"%[state.teams[0].size(),state.teams[1].size()],Vector2(x,168),20,TEAL)
 	caption(title if result else "比赛暂停",Vector2(x,217),36,tone,title_face)
 	caption(rival,Vector2(x,267),_fit_line(rival,480,21),WHITE)
 	var line: String=summary if result else "双方各派一只伙伴出战，全部倒下的一方落败。"
@@ -846,6 +988,7 @@ func show_training(lineup: Array) -> void:
 		if old.level<DeepSea.Ultimate.LEVEL and now.level>=DeepSea.Ultimate.LEVEL:
 			new_move=DeepSea.Ultimate.DATA.get(old.id,{}).get("name","")
 		level_gains.append({"name":old.name,"art":old.art,"role":Motion.Growth.role_name(now),
+			"id":old.id,"stage":old.get("stage",0),"rare":old.get("rare",false),
 			"was":old.level,"level":now.level,"gains":gains,"ultimate":new_move})
 	queue_redraw()
 
@@ -863,11 +1006,12 @@ func _training_banner() -> void:
 		panel(Rect2(22,12,200,84),Color("332d3b"),GOLD,false)
 		caption("终极技已解锁",Vector2(122,37),17,GOLD)
 		key_hint("U",entry.ultimate,Vector2(122,69),WHITE)
-	var tex := Roster.texture(entry.art)
+	var tex := UnitPortrait.texture(entry)
 	var size := tex.get_size()
 	size *= minf(74.0/size.x,62.0/size.y)
 	draw_texture_rect(tex,Rect2((Vector2(344,54)-size*.5).round(),size.round()),false)
-	caption(entry.name,Vector2(461,38),21,PAPER)
+	if entry.get("rare",false): UnitPortrait.mark(self,Vector2(376,26))
+	caption(entry.name,Vector2(461,38),21,GOLD if entry.get("rare",false) else PAPER)
 	caption("Lv.%d → %d"%[entry.was,entry.level],Vector2(461,70),18,TEAL)
 	draw_line(Vector2(543,27),Vector2(543,81),Color("41768d"),2)
 	caption(entry.role,Vector2(613,38),19,WHITE)
@@ -904,13 +1048,14 @@ func _unlocked() -> void:
 		caption(route_report,Vector2(640,629),_fit_line(route_report,680,22),GOLD)
 		return
 	# 可同时有多名伙伴跨过 5 级。按名字分行，避免盖住结算与返回按钮。
-	var names := unlock_report.trim_prefix("解锁专属技能 · ").split("、")
+	var growth:=unlock_report.begins_with("成长突破")
+	var names := unlock_report.trim_prefix("解锁专属技能 · ").trim_prefix("成长突破 · ").split("、")
 	var middle := ceili(names.size() / 2.0) if names.size() > 3 else names.size()
 	var both:=not route_report.is_empty()
 	panel(Rect2(271,573,738,135 if both else 121),INK,GOLD)
 	if both: caption(route_report,Vector2(640,596),_fit_line(route_report,680,21),GOLD)
 	var y:=625 if both else 603
-	caption("专属技能已解锁    ·    P 队伍 › I 培养 › Tab 配招",Vector2(640,y),19,TEAL if both else GOLD)
+	caption(("成长突破" if growth else "专属技能已解锁")+"    ·    P 队伍 › I 培养 › Tab 配招",Vector2(640,y),19,TEAL if both else GOLD)
 	var top:="   ".join(names.slice(0,middle))
 	caption(top,Vector2(640,y+(30 if middle<names.size() else 45)),_fit_line(top,690,19),WHITE)
 	if middle < names.size():
@@ -923,16 +1068,18 @@ func _wild_overlay() -> void:
 	var result := runner.phase == "result"
 	if result and state.outcome == "caught":
 		var guest: Dictionary = state.teams[1][0]
-		var tex := Roster.texture(guest.get("art",guest.id))
+		var form := RareActor.appearance(guest)
+		var tex := UnitPortrait.texture(guest)
 		panel(Rect2(337,106,606,443),BLUE,GOLD)
-		caption("捕获成功",Vector2(640,152),32,GOLD,title_face)
+		caption("捕获成功" if form.is_empty() else "珍稀捕获",Vector2(640,152),32,GOLD,title_face)
 		for d in [-1,1]:
 			star(Vector2(640+d*98,151),11,GOLD)
 			star(Vector2(640+d*121,149),6,WHITE)
 		var size := tex.get_size()*minf(192.0/tex.get_width(),146.0/tex.get_height())
 		var offset := 0 if prize_report.is_empty() else 1
 		draw_texture_rect(tex,Rect2(Vector2(640,255-offset*12)-size/2,size),false)
-		caption("%s   ·   %s属性" % [guest.name,guest.element],Vector2(640,348-offset*20),21,ELEMENT_COLORS[guest.element])
+		var title: String = guest.name if form.is_empty() else guest.name+" · "+form.title
+		caption("%s   ·   %s属性" % [title,guest.element],Vector2(640,348-offset*20),21,ELEMENT_COLORS[guest.element])
 		caption(summary,Vector2(640,386-offset*29),19,WHITE)
 	else:
 		panel(Rect2(358,157,564,388),BLUE,GOLD)

@@ -70,7 +70,7 @@ func _team_strip() -> void:
 		plaque(Rect2(pos-Vector2(36,33),Vector2(72,66)),Color("22536a"),7)
 		if i < team.size():
 			var u: Dictionary = team[i]
-			var tex := Roster.texture(u.get("art",u.id))
+			var tex := preload("unit_portrait.gd").texture(u)
 			var scale_px := minf(65.0/tex.get_width(),54.0/tex.get_height())
 			var size_px := tex.get_size()*scale_px
 			draw_texture_rect(tex,Rect2(pos-size_px*0.5,size_px),false,WHITE if u.hp else Color("677d89"))

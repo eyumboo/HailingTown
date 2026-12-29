@@ -69,14 +69,36 @@ func _sweep() -> bool:
 	var canvas := Control.new()
 	var grades := {"A":0,"S":0,"EX":0}
 	var ids := Catalog.ids()
-	_check(ids.size()==58 and Theatre.CARDS.size()==58,"58 族")
+	var tidal := ids.filter(func(id): return id.begins_with("bay"))
+	var sky := ids.filter(func(id): return id.begins_with("sky"))
+	var bloom := ids.filter(func(id): return id.begins_with("bud"))
+	var amber := ids.filter(func(id): return id.begins_with("sun"))
+	_check(ids.size()-tidal.size()-sky.size()-bloom.size()-amber.size()==58 and amber.size()==20 and tidal.size()==10 and sky.size()==20 and bloom.size()==12,"原 58 族、遗湾 10 族与浮岛 20 族及腹地 12 族、沙海版本 20 族")
+	_check(Theatre.CARDS.size()==120 and Theatre.CARDS.has_all(ids) and Species.WILD.all(func(id):return ids.count(id)==1),"演出与冒险家族一一对应")
+	var bay_forms := 0
+	var sky_forms := 0
+	var bloom_forms := 0
+	var amber_forms := 0
 	for id in ids:
 		var final := Catalog.get_form(id,-1)
 		if final.is_empty():
 			_check(false,"图册无条目 "+id)
 			continue
 		grades[final.grade]+=1
+		if id in tidal:
+			_check(final.grade=="A" and final.count==3,id+" 三阶段 A 级")
+			bay_forms+=final.count
+		if id in sky:
+			_check(final.grade=="A" and final.count==3,id+" 浮岛三阶段 A 级")
+			sky_forms+=final.count
+		if id in bloom:
+			_check(final.grade=="A" and final.count==3,id+" 腹地三阶段 A 级")
+			bloom_forms+=final.count
+		if id in amber:
+			_check(final.grade=="A" and final.count==(1 if id in ["sun16","sun18"] else (2 if id in ["sun15","sun19"] else 3)),id+" 沙海与列传分档")
+			amber_forms+=final.count
 		var skill: String = Growth.skills(Species.make(id))[8].name
+		var cuts := []
 		for stage in final.count:
 			var form := Catalog.get_form(id,stage)
 			if form.is_empty():
@@ -85,6 +107,11 @@ func _sweep() -> bool:
 			ready += int(form.ready)
 			total += 1
 			var label := "%s/%d " % [id,stage]
+			if id in sky:
+				_check(form.normal==Catalog.Roster.texture(Growth.Forms.art(id,stage)) and form.normal!=form.rare,label+" 普通珍稀分别取图")
+				for texture: AtlasTexture in [form.normal,form.rare]:
+					_check(texture.region.has_area() and texture.region not in cuts and Rect2(Vector2.ZERO,texture.atlas.get_size()).encloses(texture.region),label+" 六格独立且在图集内")
+					cuts.append(texture.region)
 			_check(Performer.title(form,"signature")==skill and Performer.title(form,"ultimate")==Ultimate.info(id).name,label+"真实技能")
 			var before := form.duplicate(true)
 			for action in ACTIONS:
@@ -116,8 +143,8 @@ func _sweep() -> bool:
 				RenderingServer.canvas_item_clear(canvas.get_canvas_item())
 				Performer.draw(canvas,Rect2(23,51,879,448),form,action,Performer.duration(action)*.621)
 			_check(before==form,label+"图册只读")
-	_check(grades=={"A":30,"S":20,"EX":8} and total==164,"阶段及演出分档")
-	_check(ready==164,"正式纹理齐备")
+	_check(grades=={"A":92,"S":20,"EX":8} and total-bay_forms-sky_forms-bloom_forms-amber_forms==164 and amber_forms==54 and bloom_forms==36 and bay_forms==30 and sky_forms==60,"阶段及演出分档")
+	_check(total==344 and ready==344,"正式纹理齐备")
 	canvas.free()
 	return true
 
@@ -158,5 +185,5 @@ func _shots(board: Board) -> void:
 			var sheet := root.get_texture().get_image()
 			_check(sheet.save_png(dest+"/stages_%03d_%03d.png" % [start,roundi(t*1000)])==OK,"分镜拼页")
 			frames+=1
-	_check(total==164 and ready==164,"全图实绘")
+	_check(total==344 and ready==344,"全图实绘")
 	print(dest)

@@ -140,7 +140,7 @@ func set_speed(side: int, slot: int, speed: int) -> void:
 
 
 ## 从真实进度（包括越过满条的余量）推算四次出手，不调用 AI 或推进战斗时间。
-func forecast(slot := -1, forced := false, consume := true) -> Array:
+func forecast(slot := -1, forced := false, consume := true, ensure_response := false) -> Array:
 	if _speeds.is_empty(): return []
 	var bars := _bars.duplicate()
 	var active := _active.duplicate()
@@ -151,6 +151,8 @@ func forecast(slot := -1, forced := false, consume := true) -> Array:
 		bars[0] = 0 if forced else ENTRY_BAR
 	elif consume and ready_side() == 0:
 		bars[0] -= BAR_SIZE
+	if forced and ensure_response and _predict(bars.duplicate(),active)[0] == 1:
+		bars[0] = BAR_SIZE
 	return _predict(bars, active)
 
 

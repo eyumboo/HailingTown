@@ -136,9 +136,17 @@ func _initialize() -> void:
 	for id in Species.WILD.slice(0,21): j.storage.append(member(id,1))
 	_check(not Jobs.sync_rewards(j).is_empty() and j.coins==680,"图鉴一次跨过四档")
 	_check(Jobs.sync_rewards(j)=="" and j.coins==680,"图鉴不重复")
-	for id in Species.WILD.slice(21): j.storage.append(member(id,1))
+	for id in Species.WILD.slice(21,58): j.storage.append(member(id,1))
 	_check(not Jobs.sync_rewards(j).is_empty() and j.coins==2030,"补齐 58 族再领三档")
 	_check(Jobs.sync_rewards(j)=="" and j.coins==2030,"全部七档不重复")
+	for id in Species.WILD.slice(58,68): j.storage.append(member(id,1))
+	_check(not Jobs.sync_rewards(j).is_empty() and j.coins==2710 and Jobs.sync_rewards(j).is_empty(),"遗湾 68 族奖励只发一次")
+	for id in Species.WILD.slice(68,88): j.storage.append(member(id,1))
+	_check(not Jobs.sync_rewards(j).is_empty() and j.coins==3590 and Jobs.sync_rewards(j).is_empty(),"群岛 88 族奖励只发一次")
+	for id in Species.WILD.slice(88,100): j.storage.append(member(id,1))
+	_check(not Jobs.sync_rewards(j).is_empty() and j.coins==4590 and Jobs.sync_rewards(j).is_empty(),"百族新增 1000 金币仅领一次")
+	for id in Species.WILD.slice(100): j.storage.append(member(id,1))
+	_check(not Jobs.sync_rewards(j).is_empty() and j.coins==5790 and Jobs.sync_rewards(j).is_empty(),"120 族新增 1200 金币仅领一次")
 	var score:=j.coins
 	for out in ["escaped","lost","caught"]:
 		_check(Jobs.settlement(j,{"outcome":out})=="" and j.coins==score,"非胜利不发金币")

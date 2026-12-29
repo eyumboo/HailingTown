@@ -53,7 +53,7 @@ func _squad(setup: Array, trial: int) -> Array:
 	trip.collect_evolutions()
 	trip.heal()
 	for u in trip.party:
-		_check(u.stage==int(setup[1]>=10)+int(setup[1]>=6) and u.level==setup[1] and Growth.free_points(u)==0,"natural team")
+		_check(u.stage==int(setup[1]>=10)+int(setup[1]>=20 and Growth.Forms.count_for(u.id)==3) and u.level==setup[1] and Growth.free_points(u)==0,"natural team")
 	return trip.party
 
 

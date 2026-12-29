@@ -7,6 +7,11 @@ const Fixtures := preload("res://world/alcove.gd")
 const Explorer := preload("res://core/explorer.gd")
 const Habitats := preload("res://core/habitats.gd")
 const Forms := preload("res://core/forms.gd")
+const Bay := preload("res://world/bay/land.gd")
+const SkyWorld := preload("res://world/sky/land.gd")
+const Amber := preload("res://world/amber/land.gd")
+const FAMILIES := 120
+const STAGES := 344
 const STAGE := Rect2(32,92,896,504)
 const STEPS := 192
 
@@ -44,6 +49,12 @@ func _map(zone: String):
 	if zone in ["grotto","grove"]:
 		world = Fixtures.new()
 		world.setup(zone)
+	elif zone in Bay.Layout.NAMES:
+		world = Bay.new(zone)
+	elif zone in SkyWorld.Layout.NAMES:
+		world = SkyWorld.new(zone)
+	elif zone in Amber.Layout.NAMES:
+		world = Amber.new(zone)
 	else:
 		world = load("res://world/"+zone+".gd").new()
 	maps[zone] = world
@@ -105,11 +116,24 @@ func _inspect(form: Dictionary) -> void:
 	var size := texture.get_size()
 	var h := minf(51,Trail.Companion.SIZES.get(form.id,29)+7*form.stage)
 	var w: float = 43+form.stage*9
-	var wild_h: int = Trail.Hidden.SITES[form.id][1] if form.id in Trail.Hidden.SITES else Trail.Field.SIZES[form.id]
-	_expect(q0.wild_size==(size*wild_h/size.y).round(),k+" 野外尺寸")
+	if zone in Bay.Layout.NAMES or zone in SkyWorld.Layout.NAMES or form.id.begins_with("sun"):
+		_expect(q0.wild_size==(size*minf(40.0/size.y,53.0/size.x)).round(),k+" 遗湾、浮岛与沙海版本野外尺寸")
+	else:
+		var wild_h: int = Trail.Hidden.SITES[form.id][1] if form.id in Trail.Hidden.SITES else Trail.Field.SIZES[form.id]
+		_expect(q0.wild_size==(size*wild_h/size.y).round(),k+" 野外尺寸")
+	_expect(q0.wild.activity==Trail.Habits.RHYTHM[form.id][3],k+" 停留习性")
 	_expect(q0.pet_size==(size*minf(w/size.x,h/size.y)).round(),k+" 同行尺寸")
 	_expect(q0.zone==zone and q0.spot==Habitats.spot(form.id),k+" 栖息环境")
-	_expect(q0.wild.activity==Trail.Habits.RHYTHM[form.id][3],k+" 停留习性")
+	if zone in SkyWorld.Layout.NAMES or form.id.begins_with("sun"):
+		if form.id in Habitats.TALES:
+			_expect(q0.origin.is_finite() and form.id not in Habitats.members(zone),k+" 仅列传演示")
+		else:
+			_expect(q0.origin==world.positions.get(form.id) and Habitats.zones(form.id)==[zone],k+" 唯一真实巢位")
+		var normal: AtlasTexture = SkyWorld.Atlas.texture(form.id,form.stage)
+		var rare: AtlasTexture = SkyWorld.Atlas.texture(form.id,form.stage,true)
+		_expect(normal!=null and rare!=null and form.normal==normal and texture==rare
+			and normal.region.has_area() and rare.region.has_area() and not normal.region.intersects(rare.region)
+			and form.left==SkyWorld.Atlas.left(form.id,form.stage,true),k+" 普通与珍稀独立切片及朝向")
 	_expect(q0==Trail.sample(form,Walk.CYCLE) and q0==Trail.sample(form,-Walk.CYCLE),k+" 复播一致")
 	_expect(Trail.sample(form,1.371)==Trail.sample(form,1.371),k+" 暂停保持")
 	if form.id=="ex42": _expect(q0.mode==("crawl" if form.stage==0 else "fly"),"绒虫羽化")
@@ -134,6 +158,9 @@ func _inspect(form: Dictionary) -> void:
 		facings[q.pair.facing] = true
 		if not _clear(world,lead) or not _clear(world,pet): clear_path = false
 		if world.can_walk(at)==(zone=="grotto"): clear_wild = false
+		if zone in SkyWorld.Layout.NAMES:
+			if not _clear(world,at) or world.gliding(at): clear_wild=false
+			if world.gliding(lead) or world.gliding(pet): clear_path=false
 		if not _layout(q,form): in_bounds = false
 		var dist := lead.distance_to(pet)
 		if dist<32 or dist>q.gap+.01 or pet.distance_to(q.base+Trail._track(q.pair.distance-q.gap))>.01: valid_gap = false
@@ -188,9 +215,24 @@ func _run() -> void:
 	panel.draw.connect(_paint)
 	root.add_child(panel)
 	var families := Catalog.ids()
-	_expect(families.size()==58 and Habitats.IDS.all(func(key): return key in families),"全家族")
+	_expect(families.size()==FAMILIES and Habitats.IDS.size()==FAMILIES and Habitats.IDS.all(func(key): return key in families),"全家族")
+	var sky_forms:=0
+	var bloom_forms:=0
+	var amber_forms:=0
 	for id in families:
 		var n := Forms.count_for(id)
+		if id.begins_with("sky"):
+			_expect(n==3 and Habitats.zone(id) in SkyWorld.Layout.NAMES,id+" 三阶段浮岛家族")
+			sky_forms+=n
+		if id.begins_with("bud"):
+			_expect(n==3 and Habitats.zones(id).size()==1,id+" 腹地新族")
+			bloom_forms+=n
+		if id.begins_with("sun"): amber_forms+=n
+		if id in ["sun15","sun16","sun18","sun19"]:
+			_expect(n==(1 if id in ["sun16","sun18"] else 2) and Forms.threshold(id,0)==0 and Forms.crystal_level(id,0)==0,id+" 无等级进化")
+		else:
+			_expect(n in [2,3] and Forms.threshold(id,0)==10 and Forms.crystal_level(id,0)==8,id+" 首次进化")
+		_expect(Forms.threshold(id,1)==(20 if n==3 else 0) and Forms.crystal_level(id,1)==(18 if n==3 else 0),id+" 后续进化")
 		for i in n:
 			var form := Catalog.get_form(id,i)
 			if form.is_empty() or not form.get("rare") is Texture2D:
@@ -205,9 +247,9 @@ func _run() -> void:
 		await process_frame
 		await process_frame
 		_expect(deck.is_empty(),"实际 draw "+id)
-	_expect(maps.size()==7 and heroes.size()==2 and styles.size()>=8,"地区、主角、行为覆盖")
-	_expect(forms==164 and draws==164*7,"全阶段渲染")
-	_expect(ready_count==164,"正式图就绪")
+	_expect(maps.size()==27 and maps.has_all(Habitats.ZONES.keys()) and heroes.size()==2 and styles.size()>=8,"地区、主角、行为覆盖")
+	_expect(forms==STAGES and sky_forms==60 and bloom_forms==36 and amber_forms==54 and forms-sky_forms-bloom_forms-amber_forms==194 and draws==STAGES*7,"全阶段渲染")
+	_expect(ready_count==STAGES and poses==STAGES*STEPS,"正式图和所有采样帧就绪")
 	_expect(cameras.size()==1 and cameras.has(Vector2(448,252)),"所有阶段使用实际两倍镜头")
 	for m in maps.values(): m.free()
 	panel.queue_free()
@@ -262,6 +304,7 @@ func _screen() -> void:
 			forms += 1
 	_press(room,KEY_ESCAPE)
 	_expect(room.mode=="compare" and not room.playing,"返回")
+	_expect(families.size()==FAMILIES and forms==STAGES,"实帧全家族全阶段")
 	print("P18_02_GPU families=",families.size()," forms=",forms," checks=",checks," errors=",errors)
-	quit(1 if errors or forms!=164 else 0)
+	quit(1 if errors or forms!=STAGES else 0)
 

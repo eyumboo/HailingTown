@@ -243,7 +243,7 @@ func _draw() -> void:
 		if done: star(mid+Vector2(-103,0),10,GOLD)
 		else: caption(str(i+1),mid+Vector2(-103,0),14,WHITE if on else TEXT)
 		caption(Cup.TIERS[i]+"组",mid+Vector2(-39,0),22,TIDE if on else TEXT)
-		badge(Rect2(mid+Vector2(20,-15),Vector2(109,30)),"Lv.20" if free else "Lv."+Cup.RANGES[i],DEEP if on else WASH,16,WHITE if on else SUB)
+		badge(Rect2(mid+Vector2(20,-15),Vector2(109,30)),"Lv.%d"%Cup.Growth.MAX_LEVEL if free else "Lv."+Cup.RANGES[i],DEEP if on else WASH,16,WHITE if on else SUB)
 	shell(Rect2(33,162,283,443))
 	shell(Rect2(328,162,488,443))
 	shell(Rect2(828,162,409,443))
@@ -319,7 +319,7 @@ func _lineup() -> void:
 		var pos:=picks.find(i)
 		tile(r,pos>=0,r.has_point(pointer),FOAM)
 		cap(Rect2(855,y-14,28,28),str(i+1),false,15)
-		_photo(Roster.texture(member.art),Rect2(889,y-24,54,48))
+		_photo(preload("unit_portrait.gd").texture(member),Rect2(889,y-24,54,48))
 		_tag(member.element,Vector2(959,y))
 		var title:String=member.get("nickname","")
 		if title=="": title=member.name

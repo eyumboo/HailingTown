@@ -4,6 +4,7 @@ signal finished
 const Forms = preload("../core/forms.gd")
 const Species = preload("../battle/species.gd")
 const Roster = preload("../art/duel/roster.gd")
+const Catalog = preload("res://art/rare/catalog.gd")
 const Palette = preload("../battle/fx.gd")
 const DURATION := 4.35
 const NIGHT := Color("071629")
@@ -83,6 +84,7 @@ var total_stages := 3
 var terminal := false
 var ended := false
 var hover := false
+var rare_title := ""
 
 
 func _ready() -> void:
@@ -110,11 +112,22 @@ func _show_event() -> void:
 	current = Forms.title(id,dst)
 	total_stages = Forms.count_for(id)
 	terminal = dst+1==total_stages
-	before = Roster.texture(Forms.art(id,src))
-	after = Roster.texture(Forms.art(id,dst))
-	var element: String = Species.DATA[id][1] if id in Species.DATA else "火水木雷冰风土光暗无"[floori((int(id.substr(2))-1)/5.0)]
-	colors = Palette.PALETTES[element]
-	detail = DETAILS.get(id,[Vector2(.40,.40),Vector2(.54,.48),"辉光"])
+	rare_title = ""
+	if tick.get("rare",false) and id in Catalog.ORDER:
+		var first := Catalog.get_form(id,src)
+		var second := Catalog.get_form(id,dst)
+		before = first.rare
+		after = second.rare
+		rare_title = second.title
+		detail = [first.eye,second.eye,rare_title]
+		var accent: Color = second.accent
+		colors = [accent.darkened(.64),accent.darkened(.18),accent.lightened(.22),accent.lightened(.61),WHITE]
+	else:
+		before = Roster.texture(Forms.art(id,src))
+		after = Roster.texture(Forms.art(id,dst))
+		var element: String = Species.DATA[id][1] if id in Species.DATA else "火水木雷冰风土光暗无"[floori((int(id.substr(2))-1)/5.0)]
+		colors = Palette.PALETTES[element]
+		detail = DETAILS.get(id,[Vector2(.40,.40),Vector2(.54,.48),"辉光"])
 	time = 0
 	queue_redraw()
 
@@ -244,12 +257,15 @@ func _second(t:float) -> void:
 	_portrait(after,center,Vector2(665,454)*size_factor)
 	if t<.31: draw_rect(VIEW,Color(WHITE,1.0-smoothstep(0,.31,t)))
 	if t>.16:
-		var y:=648-53*smoothstep(.16,.41,t)
+		# 结果横幅横向滑入，标题在最初一帧也避开底部的进化说明和跳过提示。
+		var y := 595.
+		draw_set_transform(Vector2(-60.*(1.-smoothstep(.16,.41,t)),0),0,Vector2.ONE)
 		_quad(Vector2(183,y-34),Vector2(1140,y-51),Vector2(1068,y+41),Vector2(130,y+56),colors[2])
 		_quad(Vector2(162,y-26),Vector2(1098,y-42),Vector2(1050,y+37),Vector2(103,y+47),NIGHT)
 		caption("终形" if terminal else "进化",Vector2(307,y+7),33,colors[2],title_face,2)
 		caption(current,Vector2(640,y+3),57,WHITE,title_face,3)
 		for j in total_stages: diamond(Vector2(925+j*34,y-3),12,colors[3] if terminal or j<2 else BLUE)
+		draw_set_transform_matrix(Transform2D.IDENTITY)
 		caption(prior+"   进化成了   "+current+"！",Vector2(640,681),22,WHITE)
 
 
@@ -261,7 +277,11 @@ func _draw() -> void:
 	if time < 2.08: _first(time)
 	else: _second(time-2.08)
 	diamond(Vector2(49,39),11,colors[2])
-	caption("进化时刻",Vector2(143,38),25,WHITE,title_face)
+	caption("进化时刻" if rare_title.is_empty() else "珍稀进化",Vector2(143,38),25,WHITE,title_face)
+	if not rare_title.is_empty():
+		caption(rare_title,Vector2(640,39),26,colors[3],title_face,3,NIGHT)
+		for side in [-1,1]:
+			star(Vector2(640+side*84,39),8+2*sin(time*6),colors[3])
 	if events.size()>1:
 		caption("%d   /   %d" % [index+1,events.size()],Vector2(286,39),20,colors[2])
 		caption("Esc   跳过全部",Vector2(941,676),16,PAPER)

@@ -147,7 +147,7 @@ func _challenges() -> bool:
 			_check(_xp(j.party[i])==_xp(before[i])+inc[i] and j.party[i].hp==j.party[i].max_hp,
 					"%s 槽 %d 经验与恢复" % [id,i])
 		_check(_xp(j.storage[0])==0 and j.storage[0].hp==5 and j.feet==Vector2(250,265),id+" 原地恢复不动仓库")
-		_check(j.unlock_report.contains("专属") and j.party[0].stage==int(amount>=55) and j.party[0].nickname=="潮汐"
+		_check(j.unlock_report.contains("专属") and j.party[0].level>=5 and j.party[0].level<10 and j.party[0].stage==0 and j.party[0].nickname=="潮汐"
 				and j.party[0].favorite,id+" 解锁演出与昵称共存")
 		var awarded := j.party.duplicate(true)
 		_check(j.finish_extra(state,id)=="" and j.records[id]==1 and j.party==awarded,id+" 防重复结算")
@@ -217,7 +217,7 @@ func _legacy(text: String, version: int) -> Dictionary:
 	var data: Dictionary = JSON.parse_string(text)
 	data.version = version
 	for key in ["records","coins","marks","tracked","gear_bag","presets","positions"]: data.erase(key)
-	for zone in Journey.ISLAND_ZONES+Journey.RIDGE_ZONES: data.cooldowns.erase(zone)
+	for zone in Journey.ISLAND_ZONES+Journey.RIDGE_ZONES+Journey.BAY_ZONES+Journey.SKY_ZONES+Journey.AMBER_ZONES: data.cooldowns.erase(zone)
 	for row in data.party + data.storage:
 		for key in ["loan","gear","nickname","favorite","relay"]: row.erase(key)
 	_check(data.cooldowns.size()==5 and data.cooldowns.has_all(["town","meadow","shore","forest","vault"])
@@ -240,6 +240,9 @@ func _saved() -> bool:
 	j.party[1].stage = 2
 	Growth.ensure(j.party[1])
 	j.storage = [_unit("ex01",10)]
+	# V5 的 10 级个体已是终形。新阈值不应改变它的阶段。
+	j.storage[0].stage = 2
+	Growth.ensure(j.storage[0])
 	_check(j.save(),"初始档")
 	var legacy := _legacy(FileAccess.get_file_as_string(path),5)
 	var text := JSON.stringify(legacy)
@@ -317,9 +320,9 @@ func _invalid() -> bool:
 
 func _stock() -> Journey:
 	var j := _read()
-	j.party = [_unit("ember",9),_unit("tide",4),_unit("ex01",10),_unit("crag",7)]
-	j.storage = [_unit("ray",4),_unit("ex01",11),_unit("ex07",8),_unit("oat",6),
-			_unit("ex01",5),_unit("tide",2),_unit("lamp",10),_unit("ex01",11)]
+	j.party = [_unit("ember",10),_unit("tide",4),_unit("ex01",10),_unit("crag",7)]
+	j.storage = [_unit("ray",4),_unit("ex01",21),_unit("ex07",10),_unit("oat",10),
+			_unit("ex01",5),_unit("tide",2),_unit("lamp",10),_unit("ex01",21)]
 	j.storage[1].favorite = true
 	j.storage[1].nickname = "怀里的小熊猫"
 	j.storage[7].nickname = "另一只小熊猫"
@@ -346,7 +349,7 @@ func _organize() -> bool:
 				var right: Variant = b if kind==0 else c._key(j.storage[b])
 				_check((left>right if reverse else left<right) or (left==right and a<b),"稳定排序 %d" % kind)
 	c.reset()
-	c.filters.level = 11
+	c.filters.level = 21
 	_check(c.slots(j.storage)==[1,7],"等级筛选")
 	c.filters = {"id":"ex01"}
 	_check(c.slots(j.storage)==[1,4,7],"种族合并幼体和终形")

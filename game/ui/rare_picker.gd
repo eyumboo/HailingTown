@@ -17,6 +17,24 @@ var page := {}
 var cursor := 0
 var filter := 0
 var digits := ""
+var digit_time := 0.
+
+
+func _prefix()->bool:
+	return digits.length()==2 and int(digits)>=10 and int(digits)*10<=review.ids.size()
+
+
+func _process(dt:float)->void:
+	if not _prefix() or not is_visible_in_tree(): return
+	digit_time-=dt
+	if digit_time<=0.: _jump_number()
+
+
+func _jump_number()->void:
+	var index:=int(digits)-1
+	digits=""
+	if index>=0 and index<review.ids.size(): picked.emit(index,-1)
+	queue_redraw()
 
 
 func _ready() -> void:
@@ -88,6 +106,7 @@ func handle(event: InputEvent) -> void:
 		pointer = event.position
 		queue_redraw()
 	if event is InputEventMouseButton and event.pressed:
+		digits=""
 		pointer = event.position
 		match event.button_index:
 			MOUSE_BUTTON_RIGHT: canceled.emit()
@@ -112,11 +131,12 @@ func handle(event: InputEvent) -> void:
 	if key>=KEY_KP_0 and key<=KEY_KP_9: key = KEY_0+(key-KEY_KP_0) as Key
 	if key>=KEY_0 and key<=KEY_9:
 		digits += str(key-KEY_0)
-		if digits.length()==2:
-			var index := int(digits)-1
-			digits = ""
-			if index>=0 and index<review.ids.size(): picked.emit(index,-1)
+		if _prefix(): digit_time=1.1
+		elif digits.length()>=2: _jump_number()
 		queue_redraw()
+		return
+	if _prefix() and key in [KEY_ENTER,KEY_KP_ENTER,KEY_SPACE]:
+		_jump_number()
 		return
 	digits = ""
 	match key:
@@ -142,7 +162,7 @@ func _draw() -> void:
 	_ground()
 	_pearl(Vector2(49,36))
 	_line_text("选择家族",Rect2(86,8,224,54),30,FOAM,title_face,false)
-	caption("输入两位族号直达    %s" % ("01 – %02d"%review.ids.size() if digits=="" else digits+" _"),
+	caption("输入族号直达    %s" % ("01 – %02d"%review.ids.size() if digits=="" else digits+"  回车确认或续输" if _prefix() else digits+" _"),
 			Vector2(640,37),20,MINT)
 	_button(BACK,"Esc","返回")
 	for i in FILTERS.size(): _button(_pill(i),"",FILTERS[i],i==filter,MINT,17)

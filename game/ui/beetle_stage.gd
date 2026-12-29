@@ -45,7 +45,7 @@ static func intro(c, p:float) -> void:
 		c.draw_line(Vector2(x-206,619),Vector2(x+206,619),heat,4)
 		c.caption("锈潮群山    /    海底轨道机库",Vector2(x,640),18,heat)
 		c.caption("磁轨天牛",Vector2(x-39,678),36,c.WHITE,c.title_face)
-		c.caption("Lv.20" if c.state.hard else "Lv.17",Vector2(x+105,681),22,heat)
+		c.caption("Lv.%d"%c.state.teams[1][0].level,Vector2(x+105,681),22,heat)
 	c.panel(Rect2(1056,641,193,51),Color("091328dd"),heat,false)
 	c.key_hint("Space","跳过",Vector2(1152,666),c.WHITE)
 

@@ -1,6 +1,6 @@
 extends "res://ui/station_skin.gd"
 ## 只使用当前队员和敌人属性。预览既不提交行动，也不把候选者登记成参战者。
-const Roster = preload("res://art/duel/roster.gd")
+const UnitPortrait = preload("unit_portrait.gd")
 const Growth = preload("res://battle/growth.gd")
 const Duel = preload("res://battle/duel.gd")
 const Ultimate = preload("res://battle/ultimate.gd")
@@ -90,9 +90,12 @@ func _draw_list(title: String, hint: String) -> void:
 		var u: Dictionary = team[i]
 		var col := WHITE if _available(i) else MUTED
 		caption(str(i+1),p+Vector2(22,35),18,GOLD if i==index else col)
-		var tex: Texture2D = Roster.texture(u.get("art",u.id))
+		var tex := UnitPortrait.texture(u)
 		var fit := tex.get_size()*minf(63.0/tex.get_width(),52.0/tex.get_height())
 		draw_texture_rect(tex,Rect2(p+Vector2(76,35)-fit*.5,fit),false,col)
+		if u.get("rare",false):
+			UnitPortrait.mark(self,p+Vector2(47,17))
+			if _available(i): col=GOLD
 		var label: String = u.get("nickname","")
 		if label.is_empty(): label = u.name
 		caption(label,p+Vector2(169,24),mini(18,floori(109.0/maxi(1,label.length()))),col)

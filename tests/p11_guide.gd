@@ -105,10 +105,10 @@ func _milestones() -> bool:
 		await _frame(shot)
 		_check(g.owned.size()==i and g.progress and not g.chart,"队伍与仓库合并去重 "+str(i))
 		var stamps := 0
-		for n in [3,8,15,21,32,45,58]:
+		for n in [3,8,15,21,32,45,58,68,88,100,120]:
 			if i>=n: stamps += 1
 		_check(g.labels.count("已达成")==stamps,"里程碑 "+str(i))
-		for reward in [60,100,160,240,320,450,580]: _check(g.labels.has("%d 金币" % reward),"金额 "+str(i))
+		for reward in [60,100,160,240,320,450,580,680,880,1000,1200]: _check(g.labels.has("%d 金币" % reward),"金额 "+str(i))
 		var start := g.cursor
 		_key(KEY_N)
 		_check(g.cursor==i%Species.WILD.size() if i else g.cursor==start+1,"下一未获 "+str(i))
@@ -117,13 +117,13 @@ func _milestones() -> bool:
 			_check(g.index==8 and not g.progress,"从收集册查阅")
 	_check(j.coins==Journey.START_COINS and j.marks.is_empty(),"图鉴自身不发奖")
 	Guide.Jobs.sync_rewards(j)
-	_check(j.coins==Journey.START_COINS+1910,"发奖系统与展示金额一致")
-	_check(Guide.Jobs.sync_rewards(j).is_empty() and j.coins==Journey.START_COINS+1910,"不重复发奖")
+	_check(j.coins==Journey.START_COINS+5670,"发奖系统与展示金额一致")
+	_check(Guide.Jobs.sync_rewards(j).is_empty() and j.coins==Journey.START_COINS+5670,"不重复发奖")
 	_key(KEY_UP)
 	_key(KEY_LEFT)
-	_check(g.cursor==49,"收集册环绕移动")
+	_check(g.cursor==107,"收集册环绕移动")
 	_key(KEY_ENTER)
-	_check(not g.progress and g.index==49 and g.unit.id==Species.WILD[49],"键盘查阅选中条目")
+	_check(not g.progress and g.index==107 and g.unit.id==Species.WILD[107],"键盘查阅选中条目")
 	return true
 
 
@@ -139,7 +139,7 @@ func _forms() -> bool:
 	var count := 0
 	var unique := {}
 	for id: String in Species.WILD:
-		_check(g.unit.id==id and g.notes and g.skills.size()==9,"切到 "+id)
+		_check(g.unit.id==id and g.notes and g.skills.size()==10,"切到 "+id)
 		var records: Array = Ecology.RECORDS[id]
 		_check(records.size()==Forms.count_for(id),"各阶段均有资料 "+id)
 		for rank in records.size():
@@ -165,13 +165,17 @@ func _forms() -> bool:
 			if level:
 				_check(g.labels.has("Lv.%d  自动进化为%s" % [level,Forms.title(id,rank+1)]),"进化等级 "+label)
 				_check(g.labels.has("Lv.%d 起可用 1 块潮晶提前进化" % (level-2)),"潮晶等级 "+label)
+			elif id in ["sun16","sun18"]:
+				_check(g.labels.has("单一形态") and g.labels.has("只在列传中结为伙伴，无需潮晶"),"单形态 "+label)
+			elif id in ["sun15","sun19"] and rank==0:
+				_check(g.labels.has("列传觉醒   ·   "+Forms.title(id,1)) and g.labels.has("完成《"+Guide.Habitats.TALE_TITLES[id]+"》即可觉醒"),"列传觉醒 "+label)
 			else:
 				_check(g.labels.has("已是本族最终形态"),"终形 "+label)
 			_key(KEY_R)
 			count += 1
 		_check(g.stage==0,"形态回环 "+id)
 		_key(KEY_DOWN)
-	_check(count==164 and unique.size()==164,"58 族 164 形态")
+	_check(count==344 and unique.size()==344,"120 族 344 形态")
 	_check(j.party==state and j.storage.is_empty() and j.evolutions.is_empty() and first==randi(),"浏览只读且不消耗随机数")
 	g._select(Species.WILD.find("ember"))
 	_key(KEY_M)
@@ -216,6 +220,12 @@ func _routes() -> bool:
 			_check(places==expected and places.size() in [1,2],"图鉴与地图实际栖息地一致 "+id)
 			located.clear()
 			_key(KEY_M)
+			if id in Guide.Habitats.TALES:
+				_check(located==[id] and g.destination.is_empty(),"M 键转列传 "+id)
+				located.clear()
+				_click(g._habitat_box(0))
+				_check(located==[id] and g.destination.is_empty(),"点击列传 "+id)
+				continue
 			if zone in places:
 				_check(located==[id] and g.destination.is_empty(),"当地一键定位 "+id)
 			else:
@@ -236,11 +246,14 @@ func _routes() -> bool:
 					if i<3 or i in [7,13,20] or Guide.Habitats.zone(id) in Guide.Habitats.PARENT:
 						await _frame("route" if zone=="town" and id=="lamp" and p==1 else "")
 						_check(g.labels.has(g._directions()) and g.labels.has(Guide.REGIONS[places[p]]),"路线与区域 "+id)
+	# 列传末项也不得穿透属性表和进度页。
+	located.clear()
 	_key(KEY_TAB)
 	_key(KEY_M)
+	_check(g.chart and located.is_empty(),"属性表不误触地图")
 	_key(KEY_C)
 	_key(KEY_M)
-	_check(located.is_empty(),"图表与进度不误触地图")
+	_check(g.progress and located.is_empty(),"收集进度不误触地图")
 	_click(Guide.BACK)
 	_key(KEY_ESCAPE)
 	_click(Rect2(),MOUSE_BUTTON_RIGHT)

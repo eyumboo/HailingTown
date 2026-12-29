@@ -19,8 +19,16 @@ static var _filtered: Texture2D
 
 static func _background(zone: String) -> Texture2D:
 	if zone!=_last_zone or not _backdrop:
-		var path := "res://art/alcove/" if zone in ["grove","grotto"] else "res://world/"
-		_backdrop = load(path+zone+".png")
+		if zone in Trail.Sand.NAMES:
+			_backdrop = load("res://art/amberland/"+zone+".png")
+		elif zone in Trail.SkyMap.NAMES:
+			var terrain := preload("res://world/sky/terrain.gd").new(zone)
+			_backdrop = preload("res://world/sky/backdrop.gd").texture(zone,terrain)
+		else:
+			if zone=="town": zone="harbor"
+			var path := "res://art/alcove/" if zone in ["grove","grotto"] else "res://world/"
+			if zone in preload("res://world/bay/layout.gd").NAMES: path = "res://art/bay/"
+			_backdrop = load(path+zone+".png")
 		_last_zone = zone
 	return _backdrop
 
@@ -205,7 +213,7 @@ static func _habit(c: Control, q: Dictionary, eye: Vector2, dir: int, tint: Colo
 		var gem := p-Vector2(0,6+q.wild.lift)
 		c.draw_circle(gem,5+12*u,Color(light,.63*sin(u*PI)),false,1.25)
 		_glint(c,gem,3*sin(u*PI),FOAM)
-	if q.wild.activity in ["吐泡","引光","潜游","拍水","戏水"]:
+	if q.wild.activity in ["吐泡","引光","潜游","拍水","戏水","喷泉","破冰"]:
 		for j in 3:
 			var u := fposmod(t*3/TAU+j/3.,1.)
 			var bubble := head+Vector2(dir*(3+4*sin(u*PI)),-15*u)
@@ -218,7 +226,7 @@ static func _habit(c: Control, q: Dictionary, eye: Vector2, dir: int, tint: Colo
 				var stem := Vector2(dir*(i*3+2),-6-3*absf(sin(8*t+i)))
 				c.draw_line(side,side+stem,Color("33724a",a),2.7)
 				c.draw_line(side+stem*.57,side+stem,Color("ddff84",a),1.7)
-		"探砂","拱土","啄木":
+		"探砂","拱土","啄木","掘沙","啄果":
 			for i in 4:
 				var u := fposmod(t*12/TAU+i*.25,1.)
 				var at := side+Vector2(dir*(3+12*u),-sin(u*PI)*(6+i))
@@ -230,7 +238,7 @@ static func _habit(c: Control, q: Dictionary, eye: Vector2, dir: int, tint: Colo
 		"蓄电":
 			var bolt := PackedVector2Array([head,head+Vector2(dir*7,-6),head+Vector2(dir*5,1),head+Vector2(dir*12,-4)])
 			c.draw_polyline(bolt,Color("fff48b",a*(.74+.26*cos(25*t))),2)
-		"振翅","鸣唱":
+		"振翅","鸣唱","滑翔","奏鸣":
 			var axis := 0. if dir>0 else PI
 			for i in 2:
 				c.draw_arc(head,6+i*5+2*sin(t*12),axis-.55,axis+.55,9,Color(light,a),1.5)
@@ -239,7 +247,7 @@ static func _habit(c: Control, q: Dictionary, eye: Vector2, dir: int, tint: Colo
 				var u := fposmod(t*4/TAU+i*.5,1.)
 				var k := head+Vector2(dir*(3+5*u),-14*u)
 				c.draw_polyline(PackedVector2Array([k,k+Vector2(4,0),k+Vector2(0,4),k+Vector2(4,4)]),Color(FOAM,a*sin(PI*u)),1.5)
-		"暖爪","晒背","引光","理羽":
+		"暖爪","晒背","引光","理羽","播种","潜伏","转圈":
 			for i in 3:
 				var u := fposmod(t*5/TAU+i/3.,1.)
 				var k := p+Vector2((i-1)*q.wild_size.x*.46,-17*u-4)

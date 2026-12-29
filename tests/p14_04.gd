@@ -1,5 +1,5 @@
 extends SceneTree
-## 雾礁岛 V13、药店、装备及战斗库存。每轮只读写本进程创建的独立旅行档。
+## 雾礁岛 V16、药店、装备及战斗库存。每轮只读写本进程创建的独立旅行档。
 const Journey := preload("res://core/journey.gd")
 const Gear := preload("res://core/gear.gd")
 const Supplies := preload("res://core/supplies.gd")
@@ -66,9 +66,9 @@ func _member(id: String) -> Dictionary:
 
 func _maps() -> bool:
 	var j := _read()
-	_check(Journey.VERSION==13 and not j.loaded and j.bag==INITIAL and j.save(),"新档四个旧键")
+	_check(Journey.VERSION==17 and not j.loaded and j.bag==INITIAL and j.save(),"新档四个旧键")
 	var raw: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(path))
-	_check(raw.version==13 and raw.bag.size()==4 and raw.cooldowns.size()==20,"新档 V13")
+	_check(raw.version==17 and raw.bag.size()==4 and raw.cooldowns.size()==43,"新档 V17")
 	_check(Journey.ISLAND_ZONES==["train","depot","magnet","rail","pump","grid","core"],"岛线编号")
 	var points := {"town":j.feet}
 	j.party[1].hp = 1
@@ -76,22 +76,23 @@ func _maps() -> bool:
 		var region: String = Journey.ZONES[i]
 		j.travel_to(region)
 		_check(j.zone==region and j.meadow and j.cooldowns.is_empty() and j.party[1].hp==1,"首次到达 "+region)
-		j.feet = Vector2(282.25+i*75,194.75+i*17)
+		j.feet = Vector2(282.25+(i%16)*75,194.75+i*17)
 		points[region] = j.feet
-		j.cooldowns.ray = i+0.125
+		j.cooldowns.ray = i*0.75+0.125
 		j.marks["visit_"+region] = true
 		_check(j.save(),"存档 "+region)
 		j = _read()
 		_check(j.loaded and j.error=="" and j.zone==region and j.positions==points and j.feet==points[region]
-				and j.cooldowns.ray==i+0.125 and j.marks["visit_"+region],"在原区继续 "+region)
+				and j.cooldowns.ray==i*0.75+0.125 and j.marks["visit_"+region],"在原区继续 "+region)
 	j.travel_to("other")
-	_check(j.zone=="hangar" and j.positions==points,"未知分区无副作用")
+	_check(j.zone=="hourtemple" and j.positions==points,"未知分区无副作用")
 	for i in range(1,Journey.ZONES.size()):
 		j.zone = Journey.ZONES[i]
-		_check(j.cooldowns.ray==i+0.125 and j.marks.has("visit_"+j.zone),"分区冷却独立 "+j.zone)
+		_check(j.cooldowns.ray==i*0.75+0.125 and j.marks.has("visit_"+j.zone),"分区冷却独立 "+j.zone)
 	j.feet = Vector2(621,472)
 	j.travel_to("town")
-	_check(j.positions.hangar==Vector2(621,472) and j.party[1].hp==j.party[1].max_hp,"离区更新坐标，回镇恢复")
+	_check(j.positions.hourtemple==Vector2(621,472) and j.positions.skytemple==points.skytemple and j.positions.sanctum==points.sanctum and j.positions.hangar==points.hangar
+			and j.party[1].hp==j.party[1].max_hp,"离区更新坐标，回镇恢复")
 	for region in Journey.ZONES:
 		j.zone = region
 		_check(j.cooldowns.is_empty(),"回镇清除冷却 "+region)
@@ -106,7 +107,7 @@ func _legacy() -> bool:
 	_check(j.save(),"生成旧版字段样本")
 	var raw: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(path))
 	raw.erase("positions")
-	for id in Journey.ISLAND_ZONES+Journey.RIDGE_ZONES: raw.cooldowns.erase(id)
+	for id in Journey.ISLAND_ZONES+Journey.RIDGE_ZONES+Journey.BAY_ZONES+Journey.SKY_ZONES+Journey.AMBER_ZONES: raw.cooldowns.erase(id)
 	for version in range(9,0,-1):
 		raw.version = version
 		match version:
@@ -127,7 +128,7 @@ func _legacy() -> bool:
 				raw.erase("boss_won")
 				raw.party = [["ember",13],["tide",30]]
 		var text := JSON.stringify(raw)
-		var desc := "V%d 到 V13 " % version
+		var desc := "V%d 到 V17 " % version
 		_write(text)
 		j = _read()
 		_check(j.loaded and j.error=="" and j.party[0].hp==13 and j.cooldowns.ray==7.5
@@ -135,7 +136,7 @@ func _legacy() -> bool:
 		var archive := path+".p%d.bak" % ARCHIVES[version-1]
 		_check(FileAccess.file_exists(archive) and FileAccess.get_file_as_string(archive)==text,desc+"原件逐字一致")
 		var fresh: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(path))
-		_check(fresh.version==13 and fresh.cooldowns.size()==20 and fresh.bag.size()==4,desc+"补齐分区，保留四键")
+		_check(fresh.version==17 and fresh.cooldowns.size()==43 and fresh.bag.size()==4,desc+"补齐分区，保留四键")
 		j = _read()
 		j.use_item("chest")
 		_check(j.bag.crystal==int(version==4) and j.bag.chest==0 and j.bag.potion==5 and j.bag.revive==2
@@ -154,7 +155,7 @@ func _recovery() -> bool:
 	var prior := raw.duplicate(true)
 	prior.version = 9
 	prior.erase("positions")
-	for key in Journey.ISLAND_ZONES+Journey.RIDGE_ZONES: prior.cooldowns.erase(key)
+	for key in Journey.ISLAND_ZONES+Journey.RIDGE_ZONES+Journey.BAY_ZONES+Journey.SKY_ZONES+Journey.AMBER_ZONES: prior.cooldowns.erase(key)
 	var legacy := JSON.stringify(prior)
 	_write(legacy,".bak")
 	_write("broken")

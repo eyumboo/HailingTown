@@ -25,7 +25,7 @@ func _width(face: Font, words: String, px: int) -> float:
 
 
 func _ecology(g: Guide) -> void:
-	_check(Habitats.IDS.size() == 58 and Ecology.RECORDS.size() == 58 and Ecology.HINTS.size() == 58, "全族资料")
+	_check(Habitats.IDS.size() == 120 and Ecology.RECORDS.size() == 120 and Ecology.HINTS.size() == 120, "全族资料")
 	var titles: Array[String] = []
 	for id: String in Habitats.IDS:
 		for rank in Forms.count_for(id):
@@ -61,7 +61,7 @@ func _ecology(g: Guide) -> void:
 			_check(lines.size() == 2 and "".join(lines) == note and lines[0].right(1) in ["，","。"], label+" 标点断行")
 			for line: String in lines:
 				_check(_width(g.regular,line,18) <= 414, label+" 文字超宽 "+line)
-	_check(notes.size() == 164 and hints.size() == 58, "观察与寻踪数量")
+	_check(notes.size() == 344 and hints.size() == 120, "观察与寻踪数量")
 	_check(traces == 21 and hidden == 8, "静观与隐藏栖息地覆盖")
 	var island_notes:={}
 	for area in Habitats.ZONES:

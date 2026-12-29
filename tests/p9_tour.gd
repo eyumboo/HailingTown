@@ -127,7 +127,8 @@ func _run() -> void:
 	ex.set_physics_process(false)
 	journey.party.clear()
 	# 两只同种精灵，分别按参战和落后追赶结算，另一名后备恰好越过专属技门槛。
-	for spec in [["spark",209],["crag",155],["spark",107],["oat",156],["tide",336]]:
+	# 首发距 10 级差 1 点，末位 18 级中形留待首胜后使用潮晶。
+	for spec in [["spark",485],["crag",155],["spark",107],["oat",336],["tide",1326]]:
 		var u := Species.make(spec[0])
 		u.iv = [1,1,1,1,1,1]
 		u["trait"] = {"name":"专注"}
@@ -135,6 +136,8 @@ func _run() -> void:
 		Growth.award(u,spec[1])
 		journey.party.append(u)
 	journey.collect_evolutions()
+	_check(journey.party[0].level==9 and journey.party[0].stage==0 and journey.party[4].level==18
+			and journey.party[4].stage==1,"首发在进化前一级，末位处于可用潮晶的中形")
 	journey.evolutions.clear()
 	journey.heal()
 	_key(KEY_G)
@@ -154,7 +157,7 @@ func _run() -> void:
 		print(d.xp_report," ",d.level_gains)
 		quit(1)
 		return
-	_check(d.level_gains[0].level==6 and d.level_gains[0].was==5 and d.level_gains[0].art==d.state.teams[0][0].art,"首发")
+	_check(d.level_gains[0].level==10 and d.level_gains[0].was==9 and d.level_gains[0].art==d.state.teams[0][0].art,"首发")
 	await _record(105,"gains")
 	_key(KEY_RIGHT)
 	_check(d.gain_index==1 and d.level_gains[1].level==5,"键盘翻页")
@@ -174,11 +177,11 @@ func _run() -> void:
 	_check(Growth.free_points(lead)==0 and lead.stage==1,"进化保持投资")
 	await _record(85,"stats")
 	_key(KEY_R)
-	_check(Growth.free_points(lead)==15,"免费洗点")
+	_check(Growth.free_points(lead)==27,"免费洗点")
 	await _record(54,"refund")
 	_key(KEY_2)
 	_key(KEY_ENTER)
-	_check(lead.points[1]==1 and Growth.free_points(lead)==14,"手动保留物攻")
+	_check(lead.points[1]==1 and Growth.free_points(lead)==26,"手动保留物攻")
 	await _record(38)
 	_key(KEY_A)
 	_check(lead.points[1]==1 and Growth.free_points(lead)==0,"一键补满")
@@ -238,7 +241,7 @@ func _run() -> void:
 		_key(KEY_DOWN)
 	var last: Dictionary = journey.party[4]
 	var level: int = last.level
-	_check(bag.slot==4 and level==8 and last.stage==1,"提前两级可用")
+	_check(bag.slot==4 and level==18 and last.stage==1,"提前两级可用")
 	await _record(100,"crystal")
 	_key(KEY_ENTER)
 	_check(journey.bag.crystal==0 and last.stage==2 and last.level==level and ui.comic!=null,"只跨一阶，不改等级")

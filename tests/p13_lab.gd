@@ -254,7 +254,7 @@ func _families() -> bool:
 		_check(text.contains(Growth.role_name(u)) and text.contains(detail.advice.gear[0].name),id+" 推荐显示定位与装备")
 		detail.handle(_key(KEY_ENTER))
 		_check(u.moves==detail.advice.moves and u.gear=="lens" and Relay.selected(u)==pool.back(),id+" 推荐不改装备接力")
-	_check(keys.size()==15 and Species.WILD.size()==58,"58 族覆盖 15 种接力")
+	_check(keys.size()==15 and Species.WILD.size()==120,"120 族覆盖 15 种接力")
 	detail.free()
 	return true
 

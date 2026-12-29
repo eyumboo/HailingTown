@@ -1,0 +1,54 @@
+--migrate-transfer.log   P17_04_TRANSFER --migrate checks=136 errors=0
+--read-transfer.log   P17_04_TRANSFER --read checks=101 errors=0
+legacy-1.log   P17_04_LEGACY --write checks=1 errors=0
+legacy-10.log   P17_04_LEGACY --write checks=1 errors=0
+legacy-11.log   P17_04_LEGACY --write checks=1 errors=0
+legacy-12.log   P17_04_LEGACY --write checks=1 errors=0
+legacy-13.log   P17_04_LEGACY --write checks=1 errors=0
+legacy-14.log   P17_04_LEGACY --write checks=1 errors=0
+legacy-2.log   P17_04_LEGACY --write checks=1 errors=0
+legacy-3.log   P17_04_LEGACY --write checks=1 errors=0
+legacy-4.log   P17_04_LEGACY --write checks=1 errors=0
+legacy-5.log   P17_04_LEGACY --write checks=1 errors=0
+legacy-6.log   P17_04_LEGACY --write checks=1 errors=0
+legacy-7.log   P17_04_LEGACY --write checks=1 errors=0
+legacy-8.log   P17_04_LEGACY --write checks=1 errors=0
+legacy-9.log   P17_04_LEGACY --write checks=1 errors=0
+legacy-read.log   P17_04_LEGACY --read-all checks=313 errors=0
+p10_04.log   P10_04 checks=348 errors=0
+p11_04.log   P11_04 checks=461 errors=0
+p12_04.log   P12_04 checks=371 errors=0
+p12_collection.log   P12 meadow caught=12
+p12_collection.log   P12 shore caught=22
+p12_collection.log   P12 forest caught=34
+p12_collection.log   P12 grotto caught=38
+p12_collection.log   P12 grove caught=42
+p12_collection.log   P12 magnet caught=50
+p12_collection.log   P12 rail caught=58
+p12_collection.log   P12 flats caught=61
+p12_collection.log   P12 mangrove caught=63
+p12_collection.log   P12 coral caught=65
+p12_collection.log   P12 belfry caught=66
+p12_collection.log   P12 arcade caught=67
+p12_collection.log   P12 sanctum caught=68
+p12_collection.log   P12_COLLECTION checks=772 errors=0 caught=68
+p13_04.log   P13_04 checks=905 errors=0
+p14_04.log   P14_04 checks=501 errors=0
+p15_04.log   P15_04 checks=963 errors=0
+p16_04.log   P16_04 checks=789 errors=0
+p17_04.log   P17_04 checks=1352 errors=0
+p18_04.log   P18_04 forms=194 ready=194
+p18_04.log   P18_04 checks=2555 errors=0
+p20_04_shots.log   P20_04 checks=223 errors=0
+p20_04.log   P20_04 checks=216 errors=0
+p5_04.log   P5_04 checks=2811 failures=0
+p6_04.log   P6_04 checks=3448 failures=0
+p9_04.log   P9_04 checks=1011 errors=0
+test.log   PASS: 60 tidal atlas textures and anchors.
+write-transfer.log   P17_04_TRANSFER --write checks=49 errors=0
+P18_04_TRIP checks=15 errors=0
+phase default code=0
+P18_04_TRIP checks=15 errors=0
+phase --write code=0
+P18_04_TRIP checks=3 errors=0
+phase --read code=0

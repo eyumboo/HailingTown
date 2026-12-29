@@ -1,5 +1,5 @@
 extends SceneTree
-## 0.2.9 成品写 V12，0.2.10 迁移并进入八张新地图，再由独立进程读档。
+## 0.2.9 成品写 V12，当前版本迁移并进入群山八区，再由独立进程读档。
 const Journey := preload("res://core/journey.gd")
 const Run := preload("res://core/dive_run.gd")
 const Gear := preload("res://core/gear.gd")
@@ -102,7 +102,7 @@ func _write() -> bool:
 
 
 func _verify(migrate: bool) -> bool:
-	if Journey.VERSION!=13 or not FileAccess.file_exists(path) or not FileAccess.file_exists(path+".expected"): return false
+	if Journey.VERSION not in [14,15,16,17] or not FileAccess.file_exists(path) or not FileAccess.file_exists(path+".expected"): return false
 	var ref: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(path+".expected"))
 	var old: Dictionary = JSON.parse_string(ref.text)
 	var archive := path+".p16.bak"
@@ -116,20 +116,24 @@ func _verify(migrate: bool) -> bool:
 	var helper = load("res://core/field_power.gd")
 	var layout = load("res://world/ridge_layout.gd")
 	if not helper or not layout: return false
-	_check(Journey.ZONES.size()==20 and Journey.ZONES.slice(12)==ZONES,"在原十二区后追加八区")
+	var expected_zones := 43 if Journey.VERSION==17 else 35 if Journey.VERSION==16 else (27 if Journey.VERSION==15 else 20)
+	_check(Journey.ZONES.size()==expected_zones and Journey.ZONES.slice(12,20)==ZONES,"原十二区和群山八区顺序不变")
 	_check(j.hero=="c2" and not j.following and j.tracked=="watch" and j.marks.has_all(FLAGS)
 			and j.trainer_won and j.boss_won and j.records.turtle==4 and j.vault==old.vault,"主角与旧任务")
 	var ember: Dictionary = j.party[0]
 	var twin: Dictionary = j.storage[0]
 	_check(ember.loan and not twin.loan and ember.nickname=="海风" and twin.nickname==ember.nickname and ember.favorite
 			and ember.hp==41 and ember.gear=="watch" and twin.gear=="ballast" and not twin.has("loadouts"),"同名个体保留")
+	_check(ember.level==17 and twin.level==17 and ember.stage==old.party[0].stage and twin.stage==old.storage[0].stage,
+			"低于新版终形等级的同名个体不退化")
 	_check(is_same(j.presets[0][0],ember) and is_same(j.presets[1][0],twin) and is_same(j.presets[2][2],ember),
 			"阵容引用不串位")
 	for i in 3:
 		_check(ember.loadouts[i].moves==MOVES[i] and ember.loadouts[i].relay==RELAYS[i],"配招槽 "+str(i))
 	_check(j.gear_bag.plate==Journey.MAX_COUNT and j.bag.revive==9007199254740993 and j.bag.crystal==7,
 			"超大整数与进化资源")
-	for i in Species.WILD.size():
+	_check(j.storage.size()==59 and old.storage.size()==59,"原有 58 族与同名个体，不额外生成伙伴")
+	for i in 58:
 		var saved: Dictionary = old.storage[i+1]
 		var actual: Dictionary = j.storage[i+1]
 		_check(actual.id==saved.id and actual.stage==saved.stage and actual.level==20 and actual.hp==saved.hp,
@@ -140,14 +144,18 @@ func _verify(migrate: bool) -> bool:
 		_check(Run.current(j.dive)=="sky" and Run.route(j.dive)==ref.route and Run.draft(j.dive)==ref.draft
 				and j.dive.boons==["sparkle","lifeline","flask"] and j.dive.hp==[19,0],"保留原分支、抽选和强化")
 		_check(not j.wear(ember,"") and not j.apply_preset(1) and not j.apply_loadout(ember,2),"远征锁定仍生效")
-		_check(j.save() and FileAccess.get_file_as_string(archive)==ref.text,"首次 V13 存盘原件逐字保留")
+		_check(j.save() and FileAccess.get_file_as_string(archive)==ref.text,"首次升级存盘原件逐字保留")
 		var fresh: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(path))
-		_check(fresh.version==13 and fresh.cooldowns.size()==20,"V13 新区数量")
-		for z in ZONES:
+		_check(fresh.version==Journey.VERSION and fresh.cooldowns.size()==expected_zones,"当前分区数量")
+		for z in Journey.ZONES.slice(12):
 			_check(fresh.cooldowns[z]=={} and not fresh.positions.has(z) and not fresh.marks.has("rt_visit_"+z),
 					"仅补空冷却 "+z)
 			fresh.cooldowns.erase(z)
 		fresh.version = old.version
+		fresh.erase("hunt")
+		if Journey.VERSION>=15:
+			_check(fresh.tide_phase==0 and fresh.tide_left==90 and fresh.rare_intro and not fresh.fast_wild,"潮汐和战斗偏好默认值")
+			for key in ["tide_phase","tide_left","rare_intro","fast_wild"]: fresh.erase(key)
 		_check(fresh==old,"所有旧字段逐项相等")
 		_check(Run.site(j,{"coins":60,"relic":true}) and not Run.site(j,{"coins":60,"relic":true}) and j.save(),
 				"旧航次可继续且不重复发奖")
@@ -176,6 +184,8 @@ func _verify(migrate: bool) -> bool:
 		j.zone = z
 		if i<12:
 			_check(j.cooldowns.ray==2.5+i and j.positions[z]==Vector2(old.positions[z][0],old.positions[z][1]),"原地图 "+z)
+		elif i>=20:
+			_check(j.cooldowns.is_empty() and not j.positions.has(z) and not j.marks.has("visit_"+z),"未到访新区 "+z)
 		else:
 			_check(j.marks.has("rt_visit_"+z) and j.marks.has("rt_"+z+"_box")
 					and j.cooldowns.ex01==3.25+i-12 and j.positions[z]==layout.SPAWN[z],"新增地图 "+z)

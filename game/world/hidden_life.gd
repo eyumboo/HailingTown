@@ -3,6 +3,7 @@ extends RefCounted
 const Forms = preload("res://core/forms.gd")
 const Roster = preload("res://art/duel/roster.gd")
 const Habitats = preload("res://core/habitats.gd")
+const Presence := preload("res://world/rare_presence.gd")
 # 栖息中心与初形在原画幅下的高度。
 const SITES := {
 	"ex40": [Vector2(768, 418), 52], "ex43": [Vector2(303, 497), 47],
@@ -72,25 +73,36 @@ func move(t: float) -> Vector2:
 	return _at
 
 
-func draw(c: CanvasItem) -> void:
+func draw(c: CanvasItem, card: Dictionary = {}) -> void:
 	var water := Habitats.zone(family) == "grotto"
+	var size := _size
+	if not card.is_empty():
+		var image: Texture2D = card.tex
+		size = (image.get_size()*float(SITES[family][1])/image.get_height()).round()
+		Presence.ground(c,card,SITES[family][0],_time)
 	if family == "ex24":
 		var root := Vector2(453, 286)
-		var thread := _at - Vector2(0, _size.y - 5)
+		var thread := _at - Vector2(0, size.y - 5)
 		c.draw_line(root, thread, Color("366a87a0"), 3)
 		c.draw_line(root, thread, Color("e3fff9"), 1)
 		_glint(c, root.lerp(thread, fmod(_time * 0.48, 1)), 3, Color("c4ffff"))
 	else:
 		var base := Vector2(_at.x, 678) if family == "ex27" else _at
 		c.draw_set_transform(base, 0, Vector2(1, 0.25))
-		c.draw_circle(Vector2.ZERO, _size.x * 0.43, Color("12294665"))
+		c.draw_circle(Vector2.ZERO, size.x * 0.43, Color("12294665"))
 		if water:
 			for i in 2:
 				var age := fmod(_time * 0.56 + i * 0.5, 1)
-				var radius := _size.x * 0.36 + 20 * age
+				var radius := size.x * 0.36 + 20 * age
 				c.draw_arc(Vector2.ZERO, radius, 0.14, PI - 0.14, 24, Color("beffff", 1 - age), 4)
 		c.draw_set_transform_matrix(Transform2D.IDENTITY)
 
+	if not card.is_empty():
+		c.draw_set_transform(_at,_tilt,Vector2(Presence.mirror(card,_right),1))
+		c.draw_texture_rect(card.tex,Rect2(-size*Vector2(.5,1),size),false)
+		c.draw_set_transform_matrix(Transform2D.IDENTITY)
+		Presence.glimmer(c,card,_at,size,_time)
+		return
 	# 发光处与鳍、灯珠、喙尖共用同一朝向和旋转中心。
 	c.draw_set_transform(_at, _tilt, Vector2(-1 if _right else 1, 1))
 	c.draw_texture_rect(texture, Rect2(-_size * Vector2(0.5, 1), _size), false)

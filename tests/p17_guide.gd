@@ -153,6 +153,7 @@ func _catalog() -> bool:
 	var names:={}
 	var tips:={}
 	var counts:={}
+	_check(Growth.MAX_LEVEL==40 and Species.WILD.size()==120,"全 120 族至 40 级")
 	for id in Species.WILD:
 		var move:=Ultimate.info(id)
 		_check(not move.is_empty() and not names.has(move.name),id+" 独立终极技")
@@ -161,7 +162,7 @@ func _catalog() -> bool:
 		_check(Powers.mode(id,move)==_mode(id) and Powers.element(id)==kind,id+" 物种与终极分类")
 		counts[_mode(id)]=counts.get(_mode(id),0)+1
 		var u:=_unit(id,1)
-		for level in range(1,21):
+		for level in range(1,41):
 			u.level=level
 			Growth.ensure(u)
 			var before:=u.duplicate(true)
@@ -189,7 +190,7 @@ func _catalog() -> bool:
 		_check(text.contains("100 点") and text.contains("免 EP") and text.contains("Lv.15 自动解锁"),id+" 共用能量与解锁")
 		for n in panel.plan.moves: _check(text.contains(panel.skills[n].name),id+" 推荐四招")
 		for item in panel.plan.gear: _check(text.contains(item.name) and text.contains(item.desc),id+" 两件装备")
-	_check(names.size()==58 and tips.size()==58,"58 族招式及提示")
+	_check(names.size()==120 and tips.size()==120,"120 族招式及提示")
 	print("P17_GUIDE modes=",counts)
 	panel.free()
 	return true
@@ -393,7 +394,7 @@ func _films() -> bool:
 		var text:=await _read(film,id+" 演出结束")
 		_check(text.contains(Ultimate.info(id).name) and text.contains(Forms.title(id,Forms.count_for(id)-1)),id+" 招式名和终形名")
 		films+=1
-	_check(films==58,"全量演出")
+	_check(films==120,"全量演出")
 	_check(expected==randi() and [t.party,t.storage,t.seen,t.marks]==originals,"演出无写入、不消耗旅程随机序列")
 	film.free()
 	guide.free()

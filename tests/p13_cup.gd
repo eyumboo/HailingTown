@@ -48,7 +48,7 @@ func _initialize() -> void:
 			triple[0].hp = 0
 			_check(Cup.team(index, 3, free) == full.slice(0,3), "配招、个体与生命独立")
 	_check(previous == 20 and names.size() == 12 and styles.size() == 12, "十二位训练师与冠军等级")
-	_check(families.size() == 58 and Species.WILD.all(func(id): return id in families), "全部冒险家族")
+	_check(families.size() == 58 and Species.WILD.slice(0,58).all(func(id): return id in families), "海铃杯原有固定阵容不变")
 	_check(relays.size() == 15, "接力池覆盖")
 	for bad in [-1,12]:
 		_check(Cup.card(bad).is_empty() and Cup.team(bad, 3, true).is_empty(), "越界编号")
@@ -70,7 +70,7 @@ func _check(ok: bool, reason: String) -> void:
 func _member(u: Dictionary, level: int) -> void:
 	families[u.id] = true
 	relays[u.relay] = true
-	var stage := int(level >= 8) if Forms.count_for(u.id) == 2 else int(level >= 6) + int(level >= 10)
+	var stage := int(level >= 10) if Forms.count_for(u.id) == 2 else int(level >= 10) + int(level >= 20)
 	_check(u.id in Species.WILD and u.level == level and u.stage == stage, "等级和形态 " + u.id)
 	_check(u.name == Forms.title(u.id, stage) and u.art == Forms.art(u.id, stage), "名称和素材 " + u.id)
 	_check(u.hp == u.max_hp and Growth.free_points(u) == 0 and u["trait"].name in Growth.TRAITS, "培养 " + u.id)

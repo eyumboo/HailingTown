@@ -1,26 +1,32 @@
 # 海铃镇 · Hailing Town
 
-从海边的喷泉广场出发，带着伙伴穿过潮汐站，乘列车去雾礁岛，或搭潜艇追踪深海里的巨鲸。沿着失落的铁轨走进锈潮群山，还能追查一列空车的下落。
+**[下载 Windows 试玩版 · v0.2.18 · 675 MB](https://github.com/eyumboo/HailingTown/releases/download/v0.2.18/Hailing-v0.2.18-Windows.zip)**　[41 秒实机短片](https://github.com/eyumboo/HailingTown/releases/download/v0.2.18/Hailing-v0.2.18-preview.mp4)　[逐版更新与影像](CHANGELOG.md)　[操作指南](PLAY.md)
 
-**Godot 4.5.1 · 2D 像素风精灵冒险 RPG · Windows x64**
+解压到单独的目录，双击 `Hailing.exe` 即可游玩。无需安装 Godot 或登录 GitHub。已有存档的玩家可在选角页按 **S** 查看三个存档槽。
 
-**[直接下载 Windows 试玩版（v0.2.11，336 MB）](https://github.com/eyumboo/HailingTown/releases/download/v0.2.11/Hailing-v0.2.11-Windows.zip)** · [28 秒实机短片](https://github.com/eyumboo/HailingTown/releases/download/v0.2.11/Hailing-v0.2.11-preview.mp4) · [预发布页与离线图册](https://github.com/eyumboo/HailingTown/releases/tag/v0.2.11) · [完整操作指南](PLAY.md)
+## 琥珀沙海与精灵列传
 
-无需登录 GitHub。解压后双击 `Hailing.exe` 即可试玩。
+海铃镇的船早就进了港，怎么还有一根缆绳在拼命往回拉？沿着这条线索追到退潮石滩，你会遇见第一位列传伙伴。另一条路从浮空群岛的回风祭坛出发，穿过过去和现世的八张地图，修复日晷，挑战能让时间倒流的噬时沙龙。
 
-| 锈潮群山 · 废弃货运站 | 折锋竹螳迎战磁轨天牛 |
+**三大世界 · 43 个地区 · 120 族精灵 · 344 个进化阶段**
+
+| 荷心汀 · 偶遇珍稀伙伴 | 永恒沙漏神殿 · 击破沙漏阻止回溯 |
 | --- | --- |
-| ![车站广场与调查线索](docs/screenshots/rust-yard.png) | ![选择首领部位与预判出手顺序](docs/screenshots/rust-battle-boss.png) |
-| **深海远征 · 选择潜航路线** | **珍稀形态 · 黑曜熔核进化链** |
-| ![在六段远征中选择下一站](docs/screenshots/dive-route.png) | ![炭团獾、炭炉獾和炉脊巨獾的普通与珍稀形态](docs/screenshots/rare-compare.png) |
+| ![荷心汀 · 偶遇珍稀伙伴](docs/screenshots/Hailing-v0.2.18-scene.png) | ![永恒沙漏神殿 · 击破沙漏阻止回溯](docs/screenshots/Hailing-v0.2.18-boss.png) |
+| **精灵列传 · 归港的最后一锚** | **巨兽腹地 · 探索共生林** |
+| ![列传中的十个故事](docs/screenshots/Hailing-v0.2.18-tales.png) | ![巨兽腹地实机](docs/screenshots/Hailing-v0.2.17-scene.png) |
+
+[看 20 族新伙伴的 108 个外观](https://github.com/eyumboo/HailingTown/releases/download/v0.2.18/Hailing-v0.2.18-families.png) · [下载 119 张实机图](https://github.com/eyumboo/HailingTown/releases/download/v0.2.18/Hailing-v0.2.12-to-0.2.18-Screenshots.zip) · [全部预发布文件](https://github.com/eyumboo/HailingTown/releases/tag/v0.2.18) · [SHA-256 校验清单](https://github.com/eyumboo/HailingTown/releases/download/v0.2.18/SHA256SUMS.txt)
 
 ## 第一次试玩
 
-解压 Windows 试玩包，运行 `Hailing.exe`。在选角页可以直接体验三条路线。
-
-- **Enter 开始旅行**　选择主角，探索海铃镇，收集伙伴并组建六人队伍。旅行中按 **M** 看地图，**Q** 查委托，**F** 翻图鉴。
-- **U 进入试映厅**　按 **V** 连播 58 族终极技，或按 **T** 进入试战。
-- **R 进入珍稀形态展览馆**　按 **Q / E** 换家族，左右键换阶段，**V** 看动作和技能。58 族共 164 个阶段。0.2.11 的珍稀外观仍在试映，尚未开放野外获取。
+| 想体验什么 | 从哪里开始 |
+| --- | --- |
+| 从海铃镇出发 | 选好主角按 **Enter**。按 **M** 看地图、**Q** 查委托、**F** 翻图鉴。 |
+| 先看新精灵 | 选角页按 **R → Tab**，输入 101–120 对照普通和珍稀外观。按 **U** 进终极技试映厅。 |
+| 直达沙海 | 出发后在室外按 **F2 → F9** 进入临时旅行。再按一次 **F2 → F9**，带六只 40 级伙伴挑战噬时沙龙。 |
+| 找限定伙伴 | 室外按 **F6** 查看列传。按 **F2 → F6** 可临时体验全部篇章。 |
+| 返回自己的旅程 | 退出战斗与面板，在室外按 **F2 → Backspace**。临时旅行的收集和首胜不会写进原档。 |
 
 ## 从源码运行
 
@@ -30,10 +36,74 @@
 .\tools\demo.ps1 -TestOnly -Godot 'C:\Godot\Godot_v4.5.1-stable_win64_console.exe'
 ```
 
-安装同版 Windows 导出模板后，去掉 `-TestOnly` 可生成试玩包。可查阅[战斗系统](game/battle)、[世界与场景](game/world)、[精灵素材索引](素材资源库/精灵.md)、[测试脚本](tests)和 [0.2.11 验证记录](docs/p18-verify.txt)。
+安装同版 Windows 导出模板后，去掉 `-TestOnly` 可生成试玩包。可查阅[战斗系统](game/battle)、[世界与场景](game/world)、[精灵素材索引](素材资源库/精灵.md)和[测试脚本](tests)。
+
+[当前版本的导入、回归与存档迁移记录](docs/p26-verify.txt) · [历史版本说明](CHANGELOG.md)
 
 <details>
-<summary>展开各版开发与验收记录（其中 build/ 链接指向本地构建产物）</summary>
+<summary>展开本地构建与测试记录（build/ 链接仅在本机生成对应产物后可用）</summary>
+
+**本地试玩 0.2.18 · 琥珀沙海与精灵列传**　[启动游戏](build/Hailing-v0.2.18/Hailing.exe) · [Windows 压缩包](build/Hailing-v0.2.18-Windows.zip) · [41 秒实机](build/Hailing-v0.2.18-preview.mp4) · [二十族画册](策划/沙海新族0218/预览.html) · [108 个外观](build/Hailing-v0.2.18-families.png) · [操作说明](PLAY.md) · [联测](docs/p26-verify.txt)
+
+重启回风祭坛后再次调查祭坛，前往日耀金砂与青金石铺成的琥珀沙海。往返过去和现世，在八张地图修复五座日晷，挑战守着永恒沙漏的噬时沙龙。新增 14 个野外家族、6 个列传限定家族。图鉴共 120 族、344 个阶段。
+
+室外按 **F6** 读精灵列传，三界各有两位限定伙伴。想先试玩时按 **F2 → F6**，或 **F2 → F9** 去沙海，再按一次直达神殿。退出面板后 **F2 → Backspace** 回原档。选角页按 **R → Tab** 输入 101–120 看伙伴的普通和珍稀形态。
+
+**0.2.17 · 巨兽腹地**　[启动游戏](build/Hailing-v0.2.17/Hailing.exe) · [Windows 压缩包](build/Hailing-v0.2.17-Windows.zip) · [30 秒实机](build/Hailing-v0.2.17-preview.mp4) · [72 个外观](build/Hailing-v0.2.17-families.png) · [十二族图册](策划/腹地新族0217/预览.html) · [操作说明](PLAY.md) · [联测](docs/p25-verify.txt)
+
+重启回风祭坛后，在珊瑚墓园的干礁听鲸歌，穿过侧鳃浅滩和萤菌共生林，在蜜脉巢室挑战悬蜜双生兰。潮汐遗湾与浮空群岛各增加六个可捕获家族。图鉴共 100 族、290 个进化阶段，每个阶段都有普通和珍稀外观。
+
+在室外按 **F2 → F7** 临时体验副本和十二族。按 **Esc** 退回珊瑚墓园，再按 **F2 → Backspace** 恢复正式旅行。选角页 **R → Tab** 输入 89–100 看新伙伴。
+
+**0.2.16 · 重逢的航线**　[Windows 程序](build/Hailing-v0.2.16/Hailing.exe) · [压缩包](build/Hailing-v0.2.16-Windows.zip) · [33 秒实机](build/Hailing-v0.2.16-preview.mp4) · [两段支线短片](build/Hailing-v0.2.16-stories.mp4) · [九帧预览](build/Hailing-v0.2.16-scenes.png) · [操作说明](PLAY.md) · [联测](docs/p24-verify.txt)
+
+首胜和支线进度会改变八处地图。八条支线共 25 个节点，三处可步行的室内各有一种机关。原有 20 处伙伴能力点补上动作，新增五个双属性装置、六个家族专属装置。通关后在航线大师赛挑战五类规则和十套阵容。沿用两个世界、88 族、40 级与 V16 的三个存档槽。
+
+从地图按 **F1** 开旅行簿，**3** 看重逢与建筑，**4** 看协作，**5** 看探索和快旅，**6** 回看，**7** 进大师赛。室外按 **F2 → F1** 开临时旅行，回地图按 **F2 → Backspace** 还原。
+
+**0.2.15 · 风带来的故事 · 全篇**　[Windows 程序](build/Hailing-v0.2.15-Story/Hailing.exe) · [压缩包](build/Hailing-v0.2.15-Story-Windows.zip) · [九段新片](build/Hailing-v0.2.15-Story-new.mp4) · [十二段连播](build/Hailing-v0.2.15-Story-full.mp4) · [沿途演出](build/Hailing-v0.2.15-Story-road.mp4) · [操作说明](PLAY.md) · [联测](docs/p23-verify.txt)
+
+选角页按 **T** 进剧情试映，**N** 看新增九段，**P** 连播全篇，**Q / E** 翻页，**1–3** 播放本页短片，**Tab** 切换主角。主线七章，两位主角共用剧情。24 张地图首次到访时有六秒演出，**F8** 在当地重看，**V** 复听当地对白。36 族特色生态、22 张地图共 60 处固定互动与原有三个存档槽继续沿用。
+
+**上一版 0.2.14 · 星界彼端**　[Windows 程序](build/Hailing-v0.2.14/Hailing.exe) · [压缩包](build/Hailing-v0.2.14-Windows.zip) · [操作说明](PLAY.md) · [35 秒实机](build/Hailing-v0.2.14-preview.mp4) · [造型对照](策划/浮空群岛0214/选稿.html) · [20 族图册](策划/浮空新族0214/预览.html)
+
+浮空群岛开放八区、两城、四座风标、巡风使、空行赛和神殿。八区采用[霞光古树与东方云阁](策划/浮空群岛0214/场景B.png)的风格。苍穹神殿的吞日神鸟可以分别瞄准白昼翼和黑夜翼。20 个新家族各有三阶段、普通与珍稀两种外观，合计 88 族、254 阶段。上限 40 级，三段家族 10、20 级进化，两段家族 10 级进化。旧档已进化的伙伴保留原形态。
+
+- **先体验**　走动时按 **F2 → F4** 带六名 36 级伙伴到星落平台，再按一次直达神殿。**F2 → Backspace** 还原正式旅行。选角页按 **R → Tab** 输入 **69–88**。
+- **接着玩**　击败普通千腕灯母，在潮汐神殿北侧定位星界门，室外按 **F4 → 1 → Enter** 出发。已定位的旧档可直接前往。选角页按 **S** 管理 3 个槽位，旅途中按 **F5** 手动备份。
+- [星界航图](build/Hailing-v0.2.14-chart.png) · [风向仪](build/Hailing-v0.2.14-calibrate.png) · [普通野战](build/Hailing-v0.2.14-wild-known.png) · [图鉴](build/Hailing-v0.2.14-collection.png) · [神鸟战](build/Hailing-v0.2.14-boss_choice.png) · [试玩验证](docs/p21-verify.txt)
+
+**往期本地试玩 0.2.13 · 潮汐遗湾**　[Windows 程序](build/Hailing-v0.2.13/Hailing.exe) · [完整压缩包](build/Hailing-v0.2.13-Windows.zip) · [28 秒实机](build/Hailing-v0.2.13-preview.mp4) · [十族图册](策划/潮汐新族0213/预览.html) · [操作说明](PLAY.md) · [验证记录](docs/p20-verify.txt)
+
+击败普通磁轨天牛后，室外按 **K → 1 → Enter** 去贝灯港。七个区域会随潮位开合，调潮闸可手动切换。集齐四枚潮印和门钥，挑战千腕灯母，定位星界门。0.2.13 仅记录坐标。新增十族，每族三个阶段和两套外观，共 68 族、194 个阶段。按 **P → Y** 查看个体来历，仓库可按形态筛选和搜索。V15 首次保存前保留 V14 原件。
+
+想直达新内容，进入旅行后按 **F2 → 0** 测试贝灯港，再按一次 **F2 → 0** 直达神殿。**F2 → Backspace** 恢复正式档。选角页 **R → Tab** 可直接输入 **59–68** 对照新伙伴。
+
+**往期本地试玩 0.2.12 · 珍稀精灵与野外寻踪**　[Windows 程序](build/Hailing-v0.2.12/Hailing.exe) · [压缩包](build/Hailing-v0.2.12-Windows.zip) · [实机短片](build/Hailing-v0.2.12-preview.mp4) · [玩法说明](PLAY.md) · [验证记录](docs/p19-verify.txt)
+
+58 族 164 个珍稀阶段接入正式冒险。自然遭遇基础概率统一为 1%。在探索中按 **R** 或从普通图鉴按 **H** 登记寻踪，按 **J** 找生态异动，按 **C** 查看珍稀收藏。击败后个体消失，普通伙伴不能转换。存档升级为 V14，保留 V13 原件。
+
+| 锈潮群山 · 废弃货运站 | 折锋竹螳迎战磁轨天牛 |
+| --- | --- |
+| ![车站广场与调查线索](docs/screenshots/rust-yard.png) | ![选择首领部位与预判出手顺序](docs/screenshots/rust-battle-boss.png) |
+| **深海远征 · 选择潜航路线** | **珍稀形态 · 黑曜熔核进化链** |
+| ![在六段远征中选择下一站](docs/screenshots/dive-route.png) | ![炭团獾、炭炉獾和炉脊巨獾的普通与珍稀形态](docs/screenshots/rare-compare.png) |
+
+## 星界彼端复测
+
+- [实际按键和跨界结算](tests/p21_trip.gd)从独立进度测试首领门锁、委托、首胜、再战与回城。苍穹神殿首次进入需在王城开启风门。另有[滑翔和碰撞](tests/p21_02.gd)、[普通野战自动与接管](tests/p21_00.gd)、[旧世界挑战](tests/p21_sync.gd)。
+- [V15 跨版本验证](tests/p21_04_migrate.gd)使用 0.2.13 和本版成品分别写入、升级、重启读取。存档槽、备份及恢复详见[操作说明](PLAY.md)。[本次验证](docs/p21-verify.txt)列出测试覆盖和临时素材范围。
+
+## 潮汐遗湾复测
+
+- [旅行与存档](tests/p20_00.gd)、[地图与潮位](tests/p20_02.gd)、[首领战](tests/p20_03.gd)、[战斗界面](tests/p20_03_ui.gd)、[仓库](tests/p20_04.gd)及[主线流程](tests/p20_trip.gd)纳入源码和 Windows 成品回归。流程测试设置队伍和部分站位，操作调潮、潮印、水门、战斗、领奖及再战。带 `-- --shots` 可留图。
+- [V14 迁移](tests/p20_migrate.gd)使用 0.2.12 成品写入独立样本，再分两次启动 0.2.13 检查升级与重读。[录制脚本](tests/p20_preview.gd)使用独立的临时旅行。[实测范围和校验值](docs/p20-verify.txt)。
+
+## 珍稀玩法复测
+
+- [规则与存档](tests/p19_00.gd)检查基础判定、寻踪阶梯、换族、异动、捕获、进化、入仓、奖励去重与损坏档恢复。[跨进程迁移](tests/p19_migrate.gd)在隔离目录用 0.2.11 写样本，再用 0.2.13 升级及重读，保留旧档原件。
+- [实机输入](tests/p19_trip.gd)从研究所登记到草原捕获和首发跟随。传入 `-- --shots` 输出核对画面，再加 `--film` 录制 30 帧无声短片的源帧。演示使用指定异动、可复现的投铃随机种子和队伍进化预览。
+- [全族验收](tests/p19_all.gd)在控制台临时旅行内逐族触发事件，移动到测试接触点，静观或交互后开战。首发预先升级，投铃使用固定种子。本项验证流程与标记，实际概率由独立的自然遭遇抽样检查。
 
 ## 海铃镇 · 珍稀形态展览馆
 

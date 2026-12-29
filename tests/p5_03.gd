@@ -86,8 +86,8 @@ func _skills() -> bool:
 		var skills := Growth.skills(u)
 		var species: Array = Species.DATA[id]
 		var known := ["撞击", species[4], "防御", species[5], "气浪", Growth.PROFILES[id][6], "凝能波", "破阵冲"]
-		_check(skills.size() == 9 and skills.slice(0, 8).map(func(m):return m.name) == known, id + " 原索引")
-		_check(skills.map(func(m):return m.level) == [1,1,1,1,2,3,5,8,5], id + " 等级")
+		_check(skills.size() == 10 and skills.slice(0, 8).map(func(m):return m.name) == known, id + " 原索引")
+		_check(skills.map(func(m):return m.level) == [1,1,1,1,2,3,5,8,5,25], id + " 等级")
 		var s: Dictionary = skills[8]
 		_check(s.signature and s.name.length() <= 5 and not s.info.is_empty() and not names.has(s.name), id + " 独有招式")
 		names[s.name] = true
@@ -122,7 +122,15 @@ func _signature() -> bool:
 		var before := d.snapshot()
 		var move: Dictionary = d.options(0)[3]
 		_check(move.enabled and move.signature and move.info == Growth.skills(hero)[8].info, id + " 配招与预览")
-		_check(move == d.options(0)[3] and before == d.snapshot() and move.description.ends_with(str(move.damage)), id + " 重复预览")
+		var ending := "%d" % move.damage
+		var effects := {"bud05":"震退 · 敌方行动条退25%","bud09":"追风 · 自身行动条+12%","bud11":"震退 · 敌方行动条退30%",
+			"sun02":"获得10点护盾，不叠加","sun03":"震退 · 敌方行动条退28%","sun05":"震退 · 敌方行动条退18%",
+			"sun11":"灼伤 · 敌方后2次攻击−15%","sun14":"震退 · 敌方行动条退25%","sun15":"震退 · 敌方行动条退20%",
+			"sun19":"追风 · 自身行动条+12%","sun20":"破绽 · 敌方后2次受击+15%"}
+		if id in effects:
+			_check(move.get("tactic_text","") == effects[id], id + " 预览附加效果")
+			ending += " · " + effects[id]
+		_check(move == d.options(0)[3] and before == d.snapshot() and move.description.ends_with(ending), id + " 重复预览")
 		var event := d.resolve(0, 3)
 		var after := d.snapshot()
 		var user: Dictionary = after.teams[0][0]

@@ -58,7 +58,7 @@ func _adopt() -> bool:
 	var j := _read()
 	var ember: Dictionary = j.party[0]
 	var tide: Dictionary = j.party[1]
-	_check(Journey.VERSION == 13 and ember.id == "ember" and tide.id == "tide" and ember.loan and tide.loan,
+	_check(Journey.VERSION == 17 and ember.id == "ember" and tide.id == "tide" and ember.loan and tide.loan,
 			"开局原始个体为借用")
 	_check(j.seen == BOTH and j.collection().is_empty() and not j.adopt_pair(),"只记已见，不能跳过委托")
 	for key in READY:
@@ -79,7 +79,7 @@ func _adopt() -> bool:
 	_check(not j.adopt_pair() and ember.loan and tide.loan and not j.marks.has("adopted"),"拒绝重复借用个体")
 	j.storage.clear()
 	_check(j.grant(12,"fang") and j.wear(ember,"fang") and j.deposit(0),"穿戴后存入仓库")
-	Growth.award(ember,220)
+	Growth.award(ember,486) # 从 1 级成长到 10 级，触发一次自然进化。
 	Growth.refund(ember)
 	Growth.spend(ember,4)
 	ember.favorite = true
@@ -164,7 +164,7 @@ func _wild() -> bool:
 
 func _complete() -> bool:
 	var j := _read()
-	for id in Species.WILD:
+	for id in Species.WILD.slice(0,58):
 		if not BOTH.has(id): _capture(j,id)
 	_check(j.collection().size() == 56 and j.seen.size() == 58 and j.save(),"收养前 56 族获得、58 族已见")
 	var restored := _read()
@@ -174,11 +174,24 @@ func _complete() -> bool:
 	restored.marks.merge(READY)
 	_check(restored.adopt_pair() and restored.collection().size() == 58 and restored.save(),"收养补齐 58 族")
 	var all_units := _read()
-	_check(all_units.loaded and all_units.error == "" and all_units.collection().has_all(Species.WILD)
+	_check(all_units.loaded and all_units.error == "" and all_units.collection().has_all(Species.WILD.slice(0,58))
 			and all_units.party == restored.party and all_units.storage == restored.storage,"全图鉴重读保留个体")
 	_check(all_units.coins == before and Jobs.sync_rewards(all_units) != ""
 			and all_units.coins == before+Jobs.MILESTONES[58] and all_units.save()
-			and Jobs.sync_rewards(_read()) == "","总控按收养结果发全图鉴奖励且不重复")
+			and Jobs.sync_rewards(_read()) == "","总控按收养结果发58 族奖励且不重复")
+	for limit in [68,88,100,120]:
+		var prior := all_units.coins
+		for id in Species.WILD.slice(all_units.collection().size(),limit):
+			if id in preload("res://core/habitats.gd").TALES:
+				var legends=preload("res://core/legends.gd")
+				all_units.travel_to(legends.row(all_units,id).zone)
+				_check(not legends.resolve(all_units,id,id).is_empty() and legends.joined(all_units,id),id+" 列传结伴")
+			else: _capture(all_units,id)
+		_check(all_units.collection().size()==limit and all_units.seen.size()==limit,"补齐 %d 族"%limit)
+		_check(Jobs.sync_rewards(all_units)!="" and all_units.coins==prior+Jobs.MILESTONES[limit]
+				and Jobs.sync_rewards(all_units)=="" and all_units.save(),"%d 族奖励仅领一次"%limit)
+	all_units = _read()
+	_check(all_units.loaded and all_units.collection().has_all(Species.WILD) and Jobs.sync_rewards(all_units)=="","全图鉴重读不重复发奖")
 	var panel := PartyPanel.new()
 	root.add_child(panel)
 	panel.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -203,7 +216,7 @@ func _legacy() -> bool:
 	old.seen.clear()
 	old.erase("presets")
 	old.erase("positions")
-	for zone in Journey.ISLAND_ZONES+Journey.RIDGE_ZONES: old.cooldowns.erase(zone)
+	for zone in Journey.ISLAND_ZONES+Journey.RIDGE_ZONES+Journey.BAY_ZONES+Journey.SKY_ZONES+Journey.AMBER_ZONES: old.cooldowns.erase(zone)
 	for unit in old.party+old.storage: unit.erase("loan")
 	_check(old.cooldowns.size()==5 and old.bag.size()==4,"V7 原档仅五区和四种道具")
 	var backup := JSON.stringify(old)
@@ -231,7 +244,7 @@ func _damaged() -> bool:
 	var j := _read()
 	_capture(j,"reed")
 	j.deposit(1)
-	_check(j.save(),"V13 健康样本")
+	_check(j.save(),"V14 健康样本")
 	var healthy := FileAccess.get_file_as_string(path)
 	_write(healthy,".bak")
 	for fault in ["missing","type","duplicate","foreign","signed","version"]:
@@ -318,7 +331,7 @@ func _key(panel, code: Key) -> void:
 func _panels() -> bool:
 	var j := _read()
 	var ember: Dictionary = j.party[0]
-	Growth.award(ember,220)
+	Growth.award(ember,486) # 从 1 级成长到 10 级，触发一次自然进化。
 	ember.nickname = "落日海风里的星光"
 	ember.favorite = true
 	var wild := _capture(j,"ember")
@@ -328,7 +341,7 @@ func _panels() -> bool:
 	party.browse(j)
 	var words := await _labels(party,true,"出战队伍")
 	_check(words.contains(ember.nickname) and words.contains(ember.name) and words.contains("· 借用")
-			and words.contains("已收集  1 / 58"),"队员昵称、进化名与获得数")
+			and words.contains("已收集  1 / 120"),"队员昵称、进化名与获得数")
 	_key(party,KEY_3)
 	words = await _labels(party,false,"同族野生")
 	_check(words.contains("炭团獾") and words.contains(wild.name),"队员列表显示初形，详情保留当前形态")
@@ -355,6 +368,6 @@ func _panels() -> bool:
 	panel.free()
 	party.queue_redraw()
 	words = await _labels(party,false,"收养后仓库")
-	_check(not words.contains("借用") and words.contains("已收集  2 / 58"),"正式收养后刷新仓库与获得计数")
+	_check(not words.contains("借用") and words.contains("已收集  2 / 120"),"正式收养后刷新仓库与获得计数")
 	party.free()
 	return true

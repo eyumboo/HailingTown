@@ -189,6 +189,8 @@ func interact(c,id:String) -> void:
 			if m.has("isle_post") and not m.has("isle_letter") and t.grant(90):
 				m.isle_letter=true
 				msg="值班员   ·   靠窗挥手的就是我！收下这 90 金币吧，伙伴们也都恢复了。"
+			elif m.has("story_bread"): msg="值班员　·　那两个面包收到了！它们只肯吃一个，另一个给你留着。全队已恢复。"
+			elif m.has("rt_hangar_boss"): msg="值班员　·　两张叶子票拼好了。现在它们每天都一起等车。全队已恢复。"
 			elif m.has("isle_boss"): msg="值班员   ·   锈潮专线通车了！按 B 进山，也可去磁砂海岸登潜艇。伙伴已恢复。"
 			else: msg="值班员   ·   电流正从铁路倒灌进海底。顺着东边的检修线去看看吧。全队已恢复。"
 		"switch":
@@ -262,5 +264,6 @@ func draw(c) -> void:
 	if station(c): c.life._key(c,STATION_PASS,"T","跨海列车 · 雾礁岛" if c.journey.vault.boss else "雾礁线 · 查开放条件")
 	elif can_buy(c): c.life._key(c,SHOP,"O","海铃药店")
 	if c.testing.original!=null:
-		c.plaque(Rect2(27,215,181,38),Color("863317e8"),9)
-		c.caption("F2  测试中 · 不保存",Vector2(117,234),16,Hud.LIGHT)
+		var badge:=Rect2(545,83,190,36) if c.life.room=="" else Rect2(27,215,181,38)
+		c.plaque(badge,Color("863317e8"),9)
+		c.caption("F2  测试中 · 不保存",badge.get_center(),16,Hud.LIGHT)

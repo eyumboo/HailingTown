@@ -1,5 +1,5 @@
 extends SceneTree
-## 海铃杯队伍管理与 V1–V9 升级至 V13。只使用本次生成的路径。
+## 海铃杯队伍管理与 V1–V9 升级至 V14。只使用本次生成的路径。
 const Journey := preload("res://core/journey.gd")
 const Collection := preload("res://core/collection.gd")
 const Relay := preload("res://battle/relay.gd")
@@ -67,7 +67,7 @@ func _lineups() -> bool:
 	var box := j.storage
 	var ember: Dictionary = team[0]
 	var tide: Dictionary = team[1]
-	_check(j.presets == [[],[],[]] and Journey.VERSION == 13 and not j.apply_preset(0),"新档三个空槽")
+	_check(j.presets == [[],[],[]] and Journey.VERSION == 17 and not j.apply_preset(0),"新档三个空槽")
 	for i in [-1,3,99]:
 		_check(not j.save_preset(i) and not j.apply_preset(i),"槽位越界 "+str(i))
 	_check(j.save_preset(0) and j.deposit(0) and j.save_preset(1),"保存后换仓不改原顺序")
@@ -76,7 +76,7 @@ func _lineups() -> bool:
 	tide.nickname = "海风"
 	tide.favorite = true
 	ember.relay = Relay.pool("ember").back()
-	Growth.award(ember,220)
+	Growth.award(ember,486) # 10 级初次进化。
 	j.collect_evolutions()
 	ember.moves.assign([5,1,2,8])
 	ember.hp = 7
@@ -143,7 +143,7 @@ func _rotate() -> bool:
 func _filters() -> bool:
 	var j := _read()
 	for id in Species.WILD:
-		var u := _member(id,6)
+		var u := _member(id,10)
 		Growth.equip(u,3,8)
 		j.storage.append(u)
 		var keys := Relay.pool(id)
@@ -163,7 +163,7 @@ func _filters() -> bool:
 		u.relay = keys[0]
 		_check(not filter.matches(u),id+" 改接力后移出结果")
 		u.relay = keys.back()
-	_check(j.save() and _read().storage == j.storage,"58 族接力和主动配招互不干扰")
+	_check(j.save() and _read().storage == j.storage,"120 族接力和主动配招互不干扰")
 	var tide: Dictionary = j.storage[Species.WILD.find("tide")]
 	var second := tide.duplicate(true)
 	Growth.equip(second,3,3)
@@ -172,7 +172,7 @@ func _filters() -> bool:
 	var list := [second,tide,first]
 	var before := list.duplicate(true)
 	var c := Collection.new()
-	c.filters = {"effect":"回复生命","element":"水","level":6,"stage":1,"id":"tide"}
+	c.filters = {"effect":"回复生命","element":"水","level":10,"stage":1,"id":"tide"}
 	_check(c.slots(list) == [1,2],"已装备专属的条件效果可以筛选")
 	c.favorites = true
 	_check(c.slots(list) == [2] and list == before,"叠加收藏且不修改个体或仓库顺序")
@@ -253,7 +253,7 @@ func _versions() -> bool:
 		_check(saved.version == Journey.VERSION and FileAccess.get_file_as_string(archive) == old,label+" 升级版本与原件")
 		_check(saved.positions=={"meadow":[211.0,142.0]} and saved.cooldowns.has_all(Journey.ZONES)
 				and saved.bag.size()==4,label+" 迁移后保留旧位置和原四键背包")
-		for area in Journey.ISLAND_ZONES+Journey.RIDGE_ZONES:
+		for area in Journey.ISLAND_ZONES+Journey.RIDGE_ZONES+Journey.BAY_ZONES+Journey.SKY_ZONES+Journey.AMBER_ZONES:
 			_check(saved.cooldowns[area]=={},label+" 新分区无旧计时 "+area)
 		var copy := _read()
 		_check(copy.loaded and copy.error == "" and copy.apply_preset(0) and copy.party[0].id == "tide"
@@ -273,7 +273,7 @@ func _recover() -> bool:
 	j.storage[0].relay = Relay.pool("ray")[1]
 	j.marks.cup_win_11 = true
 	j.bag.revive = 9007199254740993
-	_check(j.save_preset(0) and j.save(),"健康 V13")
+	_check(j.save_preset(0) and j.save(),"健康 V14")
 	var good := FileAccess.get_file_as_string(path)
 	_write(good,".bak")
 	for bad in [null, [], [[],[]], [[],[],[],[]], [[],{},[]], [[0,0],[],[]], [[3],[],[]],
@@ -298,7 +298,7 @@ func _recover() -> bool:
 	old.version = 8
 	old.erase("presets")
 	old.erase("positions")
-	for zone in Journey.ISLAND_ZONES+Journey.RIDGE_ZONES: old.cooldowns.erase(zone)
+	for zone in Journey.ISLAND_ZONES+Journey.RIDGE_ZONES+Journey.BAY_ZONES+Journey.SKY_ZONES+Journey.AMBER_ZONES: old.cooldowns.erase(zone)
 	old.marks.erase("cup_win_11")
 	old.storage[0].erase("relay")
 	var original := JSON.stringify(old)

@@ -5,6 +5,8 @@ const Review := preload("res://ui/rare_review.gd")
 const Forms := preload("res://core/forms.gd")
 const FIRST := ["ember","tide","ex26","ex44","ex50"]
 const THEMES := ["黑曜熔核","珊瑚花园","兰花隐刃","深海古钟","栗壳堡垒"]
+const FAMILIES := 120
+const STAGES := 344
 var checks := 0
 var errors := 0
 var total := 0
@@ -25,7 +27,7 @@ class Probe extends "res://ui/rare_room.gd":
 
 	func badge(box: Rect2, label: String, tone := GLASS, px := 16, ink := TEXT) -> void:
 		super(box,label,tone,px,ink)
-		if label.ends_with("段进化") and tone==MINT: evolution_badge = label
+		if (label.ends_with("段进化") or label in ["单形态","剧情觉醒"]) and tone==MINT: evolution_badge = label
 
 	func _get_form(id: String, at: int) -> Dictionary:
 		var item := super(id,at)
@@ -116,8 +118,12 @@ func _run() -> void:
 func _controls() -> bool:
 	_build("",0)
 	await process_frame
-	_check(ui.ids.size()==58 and ui.ids.slice(0,5)==FIRST and ui.stage==2 and ui.form.title==THEMES[0],"58 族，首族终形")
-	_check(ui.mode=="compare" and ui.review.counts()==[164,0,0] and ui.size==Vector2(1280,720),"独立展馆初态")
+	_check(ui.ids.size()==FAMILIES and ui.ids.slice(0,5)==FIRST and ui.stage==2 and ui.form.title==THEMES[0],"120 族，首族终形")
+	_check(ui.mode=="compare" and ui.review.counts()==[STAGES,0,0] and ui.size==Vector2(1280,720),"独立展馆初态")
+	for n in 20:
+		_check(ui.ids[68+n]=="sky%02d"%(n+1) and Forms.count_for(ui.ids[68+n])==3,"新族按编号追加 "+str(n+1))
+	for n in 12:
+		_check(ui.ids[88+n]=="bud%02d"%(n+1) and Forms.count_for(ui.ids[88+n])==3,"腹地按编号追加 "+str(n+1))
 	_press(KEY_E,true)
 	_press(KEY_E,false,false)
 	_check(ui.family==0,"忽略自动重复和抬键")
@@ -191,7 +197,7 @@ func _controls() -> bool:
 	_check(ui.mode=="compare" and not ui.playing and not ui._screens[0].visible and exits==0,"退回后停止演出")
 	ui.select_family(0)
 	_press(KEY_Q)
-	_check(ui.family==57,"首族回绕末族")
+	_check(ui.family==119 and ui.form.id=="sun20","首族回绕末族")
 	_click(Room.BACK)
 	_press(KEY_ESCAPE)
 	_check(exits==1,"仅关闭一次")
@@ -205,9 +211,24 @@ func _selection() -> bool:
 	_check(ui.mode=="pick" and ui.picker.page.size()==24,"选族第一页")
 	_press(KEY_E)
 	_press(KEY_E)
-	_check(ui.picker.page.size()==10 and ui.picker.cursor==48,"末页十族")
-	_click(ui.picker._cell(57))
-	_check(ui.family==57 and ui.mode=="compare","鼠标跳转末族")
+	_check(ui.picker.page.size()==24 and ui.picker.cursor==48,"第三页保留旧族再追加四族")
+	_click(ui.picker._cell(67))
+	_check(ui.family==67 and ui.form.id=="bay10" and ui.mode=="compare","鼠标跳转旧版末族")
+	_press(KEY_E)
+	_check(ui.family==68 and ui.form.id=="sky01" and ui.stage==2,"旧版末族进入浮空首族")
+	_press(KEY_TAB)
+	_press(KEY_HOME)
+	_press(KEY_Q)
+	_check(ui.picker.page.size()==24 and ui.picker.cursor==96,"第五页二十四族")
+	_press(KEY_Q)
+	_check(ui.picker.page.size()==24 and ui.picker.cursor==72,"第四页二十四族")
+	_click(ui.picker._cell(87))
+	_check(ui.family==87 and ui.form.id=="sky20" and ui.mode=="compare","鼠标跳转浮空末族")
+	_press(KEY_TAB)
+	_press(KEY_HOME)
+	_press(KEY_Q)
+	_click(ui.picker._cell(99))
+	_check(ui.family==99 and ui.form.id=="bud12" and ui.mode=="compare","鼠标跳转腹地末族")
 	_press(KEY_TAB)
 	_press(KEY_0)
 	_press(KEY_3)
@@ -218,7 +239,7 @@ func _selection() -> bool:
 	_press(KEY_TAB)
 	_press(KEY_HOME)
 	_press(KEY_UP)
-	_check(ui.picker.cursor==54,"第一列向上环绕同列末尾")
+	_check(ui.picker.cursor==114,"第一列向上环绕同列末尾")
 	_press(KEY_DOWN)
 	_check(ui.picker.cursor==0,"末行向下环绕同列开头")
 	_click(ui.picker._pill(2))
@@ -253,7 +274,7 @@ func _records() -> bool:
 	cfg.set_value("notes","ex02_1",false)
 	if cfg.save(path)!=OK: return false
 	_build(path,1)
-	_check(ui.review.counts()==[164,0,0] and ui.review.notes.is_empty(),"忽略无效记录")
+	_check(ui.review.counts()==[STAGES,0,0] and ui.review.notes.is_empty(),"忽略无效记录")
 	_click(Room.TOOLS[2])
 	_press(KEY_LEFT)
 	_click(Room.TOOLS[3])
@@ -274,7 +295,7 @@ func _records() -> bool:
 	_press(KEY_ESCAPE)
 	_check(ui.editor==null and ui.review.note("ember_1")==saved,"取消不覆盖")
 	_click(Room.COPY)
-	_check(ui.copied.contains("通过 1，待改 1，未看 162") and ui.copied.contains("ember，2/3") and ui.copied.contains(saved),
+	_check(ui.copied.contains("通过 1，待改 1，未看 342") and ui.copied.contains("ember，2/3") and ui.copied.contains(saved),
 			"汇总待改与备注，测试不使用系统剪贴板")
 	_press(KEY_0)
 	_check(ui.review.mark("ember_1")==0 and ui.review.note("ember_1")==saved,"重设标记保留意见")
@@ -284,7 +305,7 @@ func _records() -> bool:
 	_press(KEY_1)
 	_press(KEY_ESCAPE)
 	_build(path,1)
-	_check(ui.review.counts()==[161,2,1] and ui.family==1 and ui.stage==0
+	_check(ui.review.counts()==[341,2,1] and ui.family==1 and ui.stage==0
 			and ui.review.note("ember_1")==saved,"重新打开，位置和阶段意见保留")
 	_check(cfg.load(path)==OK and cfg.get_value("reserved","foreign")=="原值" and cfg.get_value("marks","ex99_9")==1,
 			"更新不动未知字段")
@@ -296,19 +317,45 @@ func _records() -> bool:
 	after.open(ui.ids,path)
 	_check(after.note("ember_1")=="" and after.mark("ember_1")==2,"删除意见不动标记")
 	_check(not after.set_mark("ember_3",1) and not after.set_mark("ember_1",7),"拒绝未知阶段和未知状态")
+	var old := Review.new()
+	old.open(ui.ids.slice(0,68),path)
+	_check(old.counts()==[191,2,1] and old.set_mark("bay10_2",2),"旧版 68 族已有选择")
+	after.open(ui.ids.slice(0,88),path)
+	_check(after.counts()==[250,2,2] and after.mark("bay10_2")==2 and after.mark("sky01_0")==0,
+			"新增 60 格待验收，不沿用旧标记")
+	_check(after.set_mark("sky01_0",1) and after.set_mark("sky20_2",2),"独立修改浮空首尾阶段")
+	old.open(ui.ids.slice(0,68),path)
+	_check(old.counts()==[190,2,2] and old.set_mark("bay10_2",1),"旧版忽略新稿，仍能保存原有格")
+	after.open(ui.ids.slice(0,88),path)
+	_check(after.counts()==[248,4,2] and after.mark("sky01_0")==1 and after.mark("sky20_2")==2
+			and after.mark("bay10_2")==1,"切回新版不丢旧版和新版意见")
+	after.open(ui.ids.slice(0,100),path)
+	_check(after.counts()==[284,4,2] and after.mark("sky20_2")==2 and after.mark("bud01_0")==0 and after.mark("bud12_2")==0,"腹地追加 36 格无误继承")
+	_check(after.set_mark("bud01_0",1) and after.set_mark("bud12_2",2),"腹地首尾独立标记")
+	old.open(ui.ids.slice(0,88),path)
+	_check(old.counts()==[248,4,2] and old.set_mark("sky20_2",1),"旧版 88 族保存不覆盖腹地")
+	after.open(ui.ids.slice(0,100),path)
+	_check(after.counts()==[282,6,2] and after.mark("bay10_2")==1 and after.mark("sky20_2")==1 and after.mark("bud01_0")==1 and after.mark("bud12_2")==2,"三版交替保存保留所有标记")
+	after.open(ui.ids,path)
+	_check(after.counts()==[336,6,2] and after.mark("bud12_2")==2 and after.mark("sun01_0")==0 and after.mark("sun20_2")==0,"追加沙海与列传 54 格")
+	_check(after.set_mark("sun16_0",1) and after.set_mark("sun20_2",2),"单形态与终形独立标记")
+	old.open(ui.ids.slice(0,100),path)
+	_check(old.counts()==[282,6,2] and old.set_mark("bud12_2",1),"旧版百族不覆盖新增意见")
+	after.open(ui.ids,path)
+	_check(after.counts()==[334,8,2] and after.mark("bud12_2")==1 and after.mark("sun16_0")==1 and after.mark("sun20_2")==2,"四版交替继承")
 	return true
 
 
 func _all_marks() -> bool:
 	_build("",1)
 	ui.select_family(0,0)
-	for i in 164:
+	for i in STAGES:
 		var k := ui._current()
 		_check(ui.review.next_pending(k)!="" and ui.review.mark(k)==0,"未看队列 "+k)
 		_press(KEY_1 if i%2==0 else KEY_2)
 		_check(ui.review.mark(k)==1+i%2,"标记 "+k)
 		_click(Room.PENDING)
-	_check(ui.review.counts()==[0,82,82] and ui.review.next_pending("")=="","164 个阶段独立")
+	_check(ui.review.counts()==[0,172,172] and ui.review.next_pending("")=="","344 个阶段独立")
 	_press(KEY_TAB)
 	_click(ui.picker._pill(1))
 	await process_frame
@@ -317,9 +364,9 @@ func _all_marks() -> bool:
 	_press(KEY_ESCAPE)
 	ui.select_family(0,0)
 	_click(Room.TOOLS[4])
-	ui.select_family(57)
+	ui.select_family(119)
 	_press(KEY_N)
-	_check(ui.family==0 and ui.stage==0 and ui.review.counts()==[1,81,82],"跨末族回绕重设格")
+	_check(ui.family==0 and ui.stage==0 and ui.review.counts()==[1,171,172],"跨末族回绕重设格")
 	return true
 
 
@@ -333,7 +380,7 @@ func _sweep() -> bool:
 		ui.mode = "compare"
 		ui._refresh()
 		await process_frame
-		_check(ui.evolution_badge==("三段进化" if count==3 else "两段进化"),"统一显示进化段数 "+ui.ids[i])
+		_check(ui.evolution_badge==("剧情觉醒" if ui.ids[i] in ["sun15","sun19"] else ["","单形态","两段进化","三段进化"][count]),"统一显示进化段数 "+ui.ids[i])
 		for at in count:
 			ui.select_stage(at)
 			total += 1
@@ -353,7 +400,7 @@ func _sweep() -> bool:
 				await process_frame
 				_check(ui.actual==item and ui.key_shown==label and ui.painted>n,"调用试映 "+label+"/"+item)
 			_check(before==ui.form,"图册只读 "+label)
-	_check(total==164 and ui.review.marks.is_empty() and ui.review.notes.is_empty(),"全览不会替玩家验收")
+	_check(total==STAGES and ui.review.marks.is_empty() and ui.review.notes.is_empty(),"全览不会替玩家验收")
 	_check(ui.clipped==0,"标题与说明完整显示")
-	if "--ready" in OS.get_cmdline_user_args(): _check(art_ready==164,"所有阶段均为正式图")
+	if "--ready" in OS.get_cmdline_user_args(): _check(art_ready==STAGES,"所有阶段均为正式图")
 	return true

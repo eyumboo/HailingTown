@@ -121,12 +121,12 @@ func _portraits() -> void:
 	ids.beacon=true
 	ids.warden=true
 	for id in ids:
-		_check(id in HUD.Portraits.PIXELS or id in HUD.Portraits.PORTRAITS,id+" 头像位置")
+		_check(id in HUD.Portraits.PIXELS or id in HUD.Portraits.PORTRAITS or ((id.begins_with("bay") or id.begins_with("sky") or id.begins_with("bud") or id.begins_with("sun")) and not preload("res://art/tidal/atlas.gd")._cuts(id.left(5)).is_empty()),id+" 头像位置")
 		var tex: Texture2D = c.BEACON if id=="beacon" else HUD.Roster.texture(id)
 		var dim := tex.get_size()
 		var r := HUD.Portraits.region(id,dim)
 		_check(r.has_area() and is_equal_approx(r.size.x,r.size.y) and Rect2(Vector2.ZERO,dim).grow(.01).encloses(r),id+" 头像范围")
-	_check(ids.size()==168,"当前形态总数 %d"%ids.size())
+	_check(ids.size()==348,"当前形态总数 %d"%ids.size())
 
 
 func _basic() -> void:

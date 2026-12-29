@@ -1,0 +1,274 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>巨兽腹地 · 海铃镇 0.2.17 选稿</title>
+<style>
+:root{color-scheme:dark;--ink:#f1f5ed;--muted:#a9c0c8;--sea:#81e3ce;--brass:#ffd28c;--line:#2a4551;--bg:#091a24;--face:#102b37;--serif:STZhongsong,"Songti SC",SimSun,serif}
+*{box-sizing:border-box}
+html{scroll-padding:18px 0 140px}
+body{background:radial-gradient(ellipse at 12% 0%,#15404b 0,transparent 655px),var(--bg);margin:0;color:var(--ink);font:15px/1.65 "Microsoft YaHei UI","PingFang SC",system-ui,sans-serif}
+h1,h2,h3,p,figure{margin:0}
+a{color:var(--sea);text-underline-offset:4px}
+button,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:1px solid #486571;background:#163a49;border-radius:6px;padding:.42em .98em;min-height:40px}
+button:hover:not(:disabled){border-color:var(--sea);background:#225362;color:white}
+button:disabled{opacity:.43;cursor:default}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var(--brass);outline-offset:3px}
+button[aria-pressed=true],button.cta{background:var(--sea);color:#072a2e;font-weight:bold;border-color:var(--sea)}
+button[aria-pressed=true]:hover,button.cta:hover:not(:disabled){background:#bdeedd;color:#083334}
+.wrap{width:min(93%,1550px);margin:auto}
+main.wrap{padding-bottom:185px}
+header,.row,nav,.dock,.tools,.minor,.opinion{display:flex;align-items:center;justify-content:space-between;gap:14px}
+header{padding:25px 0 20px;border-bottom:1px solid #39616b}
+small,.index{color:var(--sea);font:600 12px/1.5 "Microsoft YaHei UI",sans-serif;letter-spacing:.16em}
+h1{font:700 clamp(32px,3.5vw,54px)/1.28 var(--serif);letter-spacing:.1em;margin:4px 0 6px}
+h2{font:700 clamp(22px,2.2vw,30px)/1.45 var(--serif);letter-spacing:.05em}
+nav{gap:20px;flex-wrap:wrap}
+nav a{text-decoration:none;font-size:14px}
+nav a:hover{text-decoration:underline}
+p,.minor,figcaption{color:var(--muted);font-size:14px}
+section{padding:24px 0 4px}
+.row{margin-bottom:12px;align-items:baseline}
+em{font-style:normal;color:var(--brass)}
+.index{display:inline-block;font:15px ui-monospace,Consolas,monospace;letter-spacing:.06em;margin-right:12px;vertical-align:middle}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(12px,1.35vw,21px)}
+article{background:linear-gradient(155deg,var(--face),#102731);outline:1px solid var(--line);border-radius:10px;overflow:hidden;display:flex;flex-direction:column;position:relative}
+article.picked{outline:2px solid var(--sea);box-shadow:0 0 0 5px #66dfcc19}
+article.revise{outline:2px solid var(--brass)}
+.zoom{display:block;cursor:zoom-in;position:relative;background:#071923}
+.zoom img{width:100%;height:auto;aspect-ratio:1672/941;object-fit:contain;display:block}#lineage .zoom{background:#fff6e5}
+.zoom:focus-visible{outline-offset:-4px}
+.zoom:after{content:"放大  ↗";position:absolute;right:12px;bottom:12px;opacity:0;color:white;background:#06202fc9;line-height:30px;padding:1px 10px;font-size:13px;border-radius:5px}
+.zoom:hover:after,.zoom:focus-visible:after{opacity:1}
+.info{padding:14px 17px 16px;flex-grow:1;display:flex;flex-direction:column;gap:7px}
+.info .row{margin:0;align-items:center}
+h3{font-size:clamp(16px,1.45vw,21px);font-weight:600;line-height:1.5}
+h3 em{font:700 1.02em/1.3 ui-monospace,Consolas,monospace;margin-right:10px}
+.info button{flex-shrink:0;font-size:14px}
+.info .body{flex:1}
+.opinion{gap:9px;margin-top:2px;justify-content:flex-start}
+.opinion .no[aria-pressed=true]{background:var(--brass);border-color:var(--brass)}
+.opinion button{font-size:13px;padding:5px 12px;min-height:35px}
+.sub{font-size:14px;color:var(--brass)}
+#selection{font-size:15px;font-weight:600;display:block}
+footer{background:#071923f7;border-top:1px solid #426370;box-shadow:0 -8px 38px #031722aa;position:fixed;bottom:0;left:0;right:0;z-index:5}
+.dock{padding:12px 0}
+.dock>div:first-child{flex:1}
+.tools{gap:10px;flex-wrap:wrap}
+.tools button{font-size:14px}
+#help{font-size:12px}
+#reply{width:100%;border:1px solid var(--sea);padding:6px;color:white;background:transparent;resize:vertical}
+table{border-collapse:collapse;width:100%;text-align:left;font-size:14px}
+th{font-size:13px;letter-spacing:.04em;font-weight:500;color:var(--muted);background:#0e2b36}
+td,th{padding:12px 14px;border-bottom:1px solid #213c46}
+td:first-child{font:14px ui-monospace,Consolas,monospace;color:var(--brass)}
+td:nth-child(2),td:nth-child(3),td:nth-child(4){white-space:nowrap}
+td:last-child{color:#c0d2d6}
+tbody tr:hover{background:#14333f}
+.sheet{overflow:auto;border-radius:9px;border:1px solid var(--line);margin:14px 0}
+details{border:1px solid var(--line);border-radius:9px;background:#102a36;margin-top:20px;padding:14px 18px}
+details p{margin-top:10px}
+summary{cursor:pointer;color:var(--sea);font-weight:600}
+dialog{background:#081a25;border:1px solid #395869;border-radius:10px;padding:15px;width:96vw;max-width:1800px;color:var(--ink);max-height:97vh}
+dialog::backdrop{background:#020c12ed}
+#stage{display:flex;justify-content:center;gap:18px;align-items:center;overflow:auto}
+#stage figure{min-width:0;flex:1;text-align:center}
+#stage img{width:auto;height:auto;max-width:100%;max-height:calc(96vh - 155px);object-fit:contain;display:block;margin:auto}
+#stage figure:only-child img{cursor:zoom-in}
+#stage.full{max-height:calc(96vh - 116px);display:block}
+#stage.full img{max-width:none;max-height:none;cursor:zoom-out!important}
+#stage figcaption{padding:9px 0}
+#viewHead{align-items:center}
+#viewHead h3{color:var(--brass)}
+dialog .tools{justify-content:flex-end}
+dialog button{font-size:14px;padding:6px 12px}
+@media(max-width:1020px){.info .row,header{flex-wrap:wrap}.info{padding:12px}.grid{gap:12px}.row p{max-width:62%}nav{gap:14px}h3{font-size:16px}}
+@media(max-width:830px){.grid{grid-template-columns:1fr}.wrap{width:94%}header,.row,.dock{align-items:flex-start;flex-direction:column;gap:8px}.info .row{flex-direction:row}.row p{max-width:none}main.wrap{padding-bottom:220px}nav{font-size:14px}.dock .tools{width:100%;gap:6px}.dock button{flex:1;padding:5px 9px}#stage{flex-direction:column}#stage figure:not(:only-child) img{max-height:31vh}#stage img{max-height:63vh}#viewHead .tools{gap:6px}.tools button{padding:4px 9px;font-size:13px}.sheet table,.sheet tbody,.sheet tr,.sheet td{display:block}.sheet thead{display:none}.sheet tr{padding:11px 13px;border-bottom:1px solid var(--line)}.sheet td{display:inline-block;white-space:normal;padding:0 10px 0 0;border:0}.sheet td:nth-child(4){display:block}.sheet td:last-child{display:block;margin-top:4px}h3{font-size:18px}.opinion button{flex:1}}
+</style>
+</head>
+<body>
+<main class="wrap">
+<header><div><small>海铃镇　/　0.2.17　·　美术选稿</small><h1>巨兽腹地</h1>
+<p>场景与 Boss 各选一稿，字母可以不同。点击图片放大，按 ← → 比较同组原图。</p></div>
+<nav aria-label="选稿导航"><a href="#world">副本场景</a><a href="#boss">终点 Boss</a><a href="#lineage">进化样板</a><a href="#roster">十二族对照</a></nav></header>
+<section id="world"><div class="row"><h2><span class="index">01</span>副本场景</h2><p>三种探索路线，图中旅人仅供比较尺度。</p></div><div class="grid">
+<article data-group="world" data-id="A" data-title="琥珀鳃廊">
+<a class="zoom" href="场景A.png" aria-label="放大场景A 琥珀鳃廊"><img src="场景A.png" alt="场景 A · 琥珀鳃廊"></a>
+<div class="info"><div class="row"><h3><em>A</em>琥珀鳃廊</h3><button aria-pressed="false" data-intent="选中" aria-label="选择场景A 琥珀鳃廊">选择 A</button></div>
+<p class="body">珍珠色肋弓下，金色鳃片将海水分成一帘帘瀑布。转动鳃阀，沿露出的扇贝踏石绕过漩涡。</p>
+</div></article>
+<article data-group="world" data-id="B" data-title="萤菌共生林">
+<a class="zoom" href="场景B.png" aria-label="放大场景B 萤菌共生林"><img src="场景B.png" alt="场景 B · 萤菌共生林"></a>
+<div class="info"><div class="row"><h3><em>B</em>萤菌共生林</h3><button aria-pressed="false" data-intent="选中" aria-label="选择场景B 萤菌共生林">选择 B</button></div>
+<p class="body">叶脉岔路悬在发光气囊之间。顺着金色孢子的飘向观察呼吸，让两端的嫩芽搭成桥。</p>
+</div></article>
+<article data-group="world" data-id="C" data-title="晶心脉轮">
+<a class="zoom" href="场景C.png" aria-label="放大场景C 晶心脉轮"><img src="场景C.png" alt="场景 C · 晶心脉轮"></a>
+<div class="info"><div class="row"><h3><em>C</em>晶心脉轮</h3><button aria-pressed="false" data-intent="选中" aria-label="选择场景C 晶心脉轮">选择 C</button></div>
+<p class="body">红蓝脉冲沿环道回流。分别走到左右两处晶瓣，把节律调到一致，合拢通往心脏的桥。</p>
+</div></article>
+</div></section>
+<section id="boss"><div class="row"><h2><span class="index">02</span>最终 Boss</h2><p>三位守巢者任选一位。下方招式为玩法提案。</p></div><div class="grid">
+<article data-group="boss" data-id="A" data-title="镇潮珠盾贝">
+<a class="zoom" href="BossA.png" aria-label="放大BossA 镇潮珠盾贝"><img src="BossA.png" alt="Boss A · 镇潮珠盾贝"></a>
+<div class="info"><div class="row"><h3><em>A</em>镇潮珠盾贝</h3><button aria-pressed="false" data-intent="选中" aria-label="选择BossA 镇潮珠盾贝">选择 A</button></div>
+<p class="body">贝钳合拢护住虹彩巨珠。挡下重砸，趁钳尖陷地攻击软腹，也可以先击破盾钳。</p>
+</div></article>
+<article data-group="boss" data-id="B" data-title="悬蜜双生兰">
+<a class="zoom" href="BossB.png" aria-label="放大BossB 悬蜜双生兰"><img src="BossB.png" alt="Boss B · 悬蜜双生兰"></a>
+<div class="info"><div class="row"><h3><em>B</em>悬蜜双生兰</h3><button aria-pressed="false" data-intent="选中" aria-label="选择BossB 悬蜜双生兰">选择 B</button></div>
+<p class="body">花冠从出战精灵身上吸取 EP，沿蜜脉供给伴体。提前防御，或击破花冠截断供能。</p>
+</div></article>
+<article data-group="boss" data-id="C" data-title="逐脉晶环虫">
+<a class="zoom" href="BossC.png" aria-label="放大BossC 逐脉晶环虫"><img src="BossC.png" alt="Boss C · 逐脉晶环虫"></a>
+<div class="info"><div class="row"><h3><em>C</em>逐脉晶环虫</h3><button aria-pressed="false" data-intent="选中" aria-label="选择BossC 逐脉晶环虫">选择 C</button></div>
+<p class="body">前环和尾环交替蓄力。盯住先亮的那一端，赶在震击前破环，来不及就防御。</p>
+</div></article>
+</div></section>
+<details><summary>副本故事候选　·　消失的第三声</summary>
+<p>珊瑚墓园的残碑说，鲸歌总要绕礁三圈。今天海面只传来两声。循着一枚星贝走到岸边，你看见巨兽把侧鳃贴在了干礁上。</p>
+<p>你沿水线以上的硬脊走进它的身体。壁上的旧水痕越来越高，脚下却越来越干。一张兜满碎壳的旧网堵住了进水口，首领守在最后一汪水里。等它让开，你才看见水里还有一窝卵。</p>
+<p>解开网结，水刚好托起那窝卵。回到岸上，你终于听见第三声。</p>
+<p>这段故事可搭配任意一组场景与首领。两位主角都能步行进出。战败回到星贝旁，可再挑战。</p></details>
+<section id="lineage"><div class="row"><h2><span class="index">03</span>进化样板</h2><p>每族从左至右为幼体、成长体、终阶。可逐族标记。</p></div><div class="grid">
+<article data-group="lineage" data-id="01" data-title="回晷琴鸟">
+<a class="zoom" href="样板01.png" aria-label="放大样板01 回晷琴鸟"><img src="样板01.png" alt="样板 01 · 点金雏 → 卷刻鸟 → 回晷琴鸟"></a>
+<div class="info"><div class="row"><h3><em>01</em>回晷琴鸟</h3><span class="sub">艾克</span></div>
+<div class="sub">点金雏 → 卷刻鸟 → 回晷琴鸟</div><p class="body">中央金羽投下的影子扫过两列刻斑，脚边还留着上一步的残影。</p>
+<div class="opinion"><button data-intent="通过" aria-pressed="false" aria-label="回晷琴鸟通过">通过</button><button class="no" data-intent="待改" aria-pressed="false" aria-label="回晷琴鸟待改">待改</button></div></div></article>
+<article data-group="lineage" data-id="02" data-title="聚莓袋鼠">
+<a class="zoom" href="样板02.png" aria-label="放大样板02 聚莓袋鼠"><img src="样板02.png" alt="样板 02 · 莓珠仔 → 弹尾袋鼠 → 聚莓袋鼠"></a>
+<div class="info"><div class="row"><h3><em>02</em>聚莓袋鼠</h3><span class="sub">扎克</span></div>
+<div class="sub">莓珠仔 → 弹尾袋鼠 → 聚莓袋鼠</div><p class="body">后腿和尾巴由弹性莓珠组成。落地时，果丝会把散开的莓珠拉回腹袋。</p>
+<div class="opinion"><button data-intent="通过" aria-pressed="false" aria-label="聚莓袋鼠通过">通过</button><button class="no" data-intent="待改" aria-pressed="false" aria-label="聚莓袋鼠待改">待改</button></div></div></article>
+<article data-group="lineage" data-id="03" data-title="孵日翻车鱼">
+<a class="zoom" href="样板03.png" aria-label="放大样板03 孵日翻车鱼"><img src="样板03.png" alt="样板 03 · 星豆鱼 → 旋鳃鱼 → 孵日翻车鱼"></a>
+<div class="info"><div class="row"><h3><em>03</em>孵日翻车鱼</h3><span class="sub">奥瑞利安·索尔</span></div>
+<div class="sub">星豆鱼 → 旋鳃鱼 → 孵日翻车鱼</div><p class="body">每次换气，螺旋鳃褶都把星尘卷得更紧。长到最后，鳃室里亮起一颗小太阳。</p>
+<div class="opinion"><button data-intent="通过" aria-pressed="false" aria-label="孵日翻车鱼通过">通过</button><button class="no" data-intent="待改" aria-pressed="false" aria-label="孵日翻车鱼待改">待改</button></div></div></article>
+</div></section>
+<section id="roster"><div class="row"><h2><span class="index">04</span>十二族概念对照</h2><p>家族、名称和属性均待选。点击英雄名可查看官方介绍。</p></div>
+<p>现有 88 族中，80 族有英雄参考，8 族为本地原生。以下 12 位在项目旧表中均未使用。01–03 提供静态样板，04–12 只列幼体和终阶的构想。规划总计 100 族，巨兽与首领另计。</p>
+<div class="sheet"><table><thead><tr><th>序号</th><th>英雄概念参考</th><th>属性</th><th>精灵家族</th><th>核心意象与身体结构</th></tr></thead><tbody>
+<tr><td>01</td><td><a href="https://www.leagueoflegends.com/en-us/champions/ekko/" target="_blank" rel="noreferrer noopener">艾克</a></td><td>光</td><td>点金雏 → 卷刻鸟 → 回晷琴鸟</td><td><em>时间回溯</em>　中央金羽投下的影子扫过两列刻斑，脚边还留着上一步的残影。</td></tr>
+<tr><td>02</td><td><a href="https://www.leagueoflegends.com/en-us/champions/zac/" target="_blank" rel="noreferrer noopener">扎克</a></td><td>木</td><td>莓珠仔 → 弹尾袋鼠 → 聚莓袋鼠</td><td><em>弹跳与重聚</em>　后腿和尾巴由弹性莓珠组成。落地时，果丝会把散开的莓珠拉回腹袋。</td></tr>
+<tr><td>03</td><td><a href="https://www.leagueoflegends.com/en-us/champions/aurelionsol/" target="_blank" rel="noreferrer noopener">奥瑞利安·索尔</a></td><td>光</td><td>星豆鱼 → 旋鳃鱼 → 孵日翻车鱼</td><td><em>星尘与造星</em>　每次换气，螺旋鳃褶都把星尘卷得更紧。长到最后，鳃室里亮起一颗小太阳。</td></tr>
+<tr><td>04</td><td><a href="https://www.leagueoflegends.com/en-us/champions/khazix/" target="_blank" rel="noreferrer noopener">卡兹克</a></td><td>风</td><td>弓尾豆 → 逐隙弹尾虫</td><td><em>孤立与适应</em>　扇须分辨落单的脚步。每次蜕壳，腹下的弹器就长出一节。</td></tr>
+<tr><td>05</td><td><a href="https://www.leagueoflegends.com/en-us/champions/singed/" target="_blank" rel="noreferrer noopener">辛吉德</a></td><td>木</td><td>雾脚包 → 翻斗马勃</td><td><em>留雾与抛掷</em>　踩地时孢囊喷出雾带，前端菌索结成兜，把追兵掀回雾里。</td></tr>
+<tr><td>06</td><td><a href="https://www.leagueoflegends.com/en-us/champions/jinx/" target="_blank" rel="noreferrer noopener">金克丝</a></td><td>火</td><td>爆豆甲 → 焰腹步甲</td><td><em>切换火力</em>　腹端双孔交替吐出火星，合为一孔时喷出一团重火。</td></tr>
+<tr><td>07</td><td><a href="https://www.leagueoflegends.com/en-us/champions/kaisa/" target="_blank" rel="noreferrer noopener">卡莎</a></td><td>雷</td><td>锤头苗 → 追闪双髻鲨</td><td><em>共生与追击</em>　感电孔认出目标身上的电印，共生电螅合成导流鳍，沿电痕突进。</td></tr>
+<tr><td>08</td><td><a href="https://www.leagueoflegends.com/en-us/champions/kindred/" target="_blank" rel="noreferrer noopener">千珏</a></td><td>无</td><td>白帆芽 → 留息帆螅</td><td><em>双生与庇护</em>　白帆吐泡标记，黑须循泡追猎。遇险时合拢成保命的气室。</td></tr>
+<tr><td>09</td><td><a href="https://www.leagueoflegends.com/en-us/champions/ahri/" target="_blank" rel="noreferrer noopener">阿狸</a></td><td>水</td><td>映珠仔 → 回珠海蝶</td><td><em>诱引与回珠</em>　翼足水囊折射出幻影，翼缘一翻，水珠便沿原路回旋。</td></tr>
+<tr><td>10</td><td><a href="https://www.leagueoflegends.com/en-us/champions/garen/" target="_blank" rel="noreferrer noopener">盖伦</a></td><td>土</td><td>转叶芽 → 回锋露兜树</td><td><em>旋击与恢复</em>　锯齿叶绕茎心旋转，停下后石果坠地，树脂封住受损的叶缘。</td></tr>
+<tr><td>11</td><td><a href="https://www.leagueoflegends.com/en-us/champions/cassiopeia/" target="_blank" rel="noreferrer noopener">卡西奥佩娅</a></td><td>冰</td><td>雪眼芽 → 霜瞳缨鳃虫</td><td><em>正面凝视</em>　鳃冠上的眼点同时亮起，迎面看它，身上的黏液便会冻成硬壳。</td></tr>
+<tr><td>12</td><td><a href="https://www.leagueoflegends.com/en-us/champions/swain/" target="_blank" rel="noreferrer noopener">斯维因</a></td><td>暗</td><td>窥绒球 → 归瞳蒲公英</td><td><em>侦察与汲取</em>　长眼的种子随风探路，带回暗影后撑开吸热的羽状叶。</td></tr>
+</tbody></table></div>
+<p>英雄名仅作内部概念索引。形态从动物、植物和器物重新设计。上述编号仅用于本页选稿。</p></section>
+<details><summary>现有地图的四处生态提案　·　沿熟悉的路再看一眼</summary>
+<p><em>滨海草原</em>　盐穗牛背上少了一截麦穗。掀开麦芽仓鼠窝边的叶子，一排麦粒还连着牛毛。</p>
+<p><em>退潮石滩</em>　循爪印找到砾堡蟹再回来，潮纹石的浅槽里多了一捧湿沙，正护着和蟹背上一样的小芽。</p>
+<p><em>红树林沼泽</em>　沿用调潮阀。低潮在浅泥里找到籽坑，平潮看到两片芽，高潮时在苇叶间发现漂来的幼苗。</p>
+<p><em>雷暴浮岛</em>　日斑雏和晶角羔投来的两道光都停在巢沿。巢边最亮，里面睡着的小鸟却一点也不晃眼。</p>
+<p>这些细节依托原有调查点和潮位，不增加随机事件、骑乘、直接操控或移动动画。</p></details>
+</main>
+<footer><div class="wrap dock"><div><output id="selection" aria-live="polite"></output>
+<p id="help">选择只在本页暂存。复制后粘贴到对话里确认，刷新可重置。</p>
+<textarea hidden id="reply" rows="2" readonly aria-label="手动复制回复"></textarea></div>
+<div class="tools"><button id="pair" disabled>并排看组合</button><button id="clear">清空</button><button id="copy" class="cta" disabled>复制选择</button></div></div></footer>
+<dialog id="viewer" aria-labelledby="heading"><div class="row" id="viewHead"><h3 id="heading"></h3><div class="tools">
+<button id="prev" aria-label="同组上一张">← 上一张</button><button id="next" aria-label="同组下一张">下一张 →</button><button id="zoomBtn">实际大小</button><button id="close">关闭 ×</button>
+</div></div><div id="stage"></div></dialog>
+<script>
+'use strict';
+const $=id=>document.getElementById(id), all=s=>Array.from(document.querySelectorAll(s));
+const cards=all('article'), picks={world:'',boss:''}, votes=['','',''];
+const labels={world:'场景',boss:'Boss',lineage:'进化样板'};
+const viewer=$('viewer'), stage=$('stage'), help=$('help'), tip=help.textContent;
+let current=null,reply='';
+const findCard=(group,id)=>cards.find(c=>c.dataset.group===group&&c.dataset.id===id);
+function refresh(){
+  for(const c of cards){
+    const {group,id}=c.dataset, status=group==='lineage'?votes[Number(id)-1]:(picks[group]===id?'选中':'');
+    c.classList.toggle('picked',!!status&&status!=='待改');c.classList.toggle('revise',status==='待改');
+    for(const b of c.querySelectorAll('button')){
+      const active=b.dataset.intent===status;
+      b.setAttribute('aria-pressed',String(active));
+      b.textContent=group==='lineage'?(active?'✓ ':'')+b.dataset.intent:active?'✓ 已选':'选择 '+id;
+    }
+  }
+  const answers=[], counts=[];
+  for(const name of ['world','boss']){
+    const id=picks[name];
+    counts.push(labels[name]+' '+(id||'未选'));
+    if(id)answers.push(labels[name]+' '+id+'（'+findCard(name,id).dataset.title+'）');
+  }
+  const yes=[],no=[];
+  votes.forEach((v,i)=>{if(v)(v==='通过'?yes:no).push(String(i+1).padStart(2,'0'))});
+  if(yes.length===3)answers.push('三族精灵样板全部通过');
+  else if(yes.length)answers.push('精灵样板 '+yes.join('、')+' 通过');
+  if(no.length)answers.push('精灵样板 '+no.join('、')+' 待改');
+  counts.push('样板 '+(yes.length+no.length)+'/3'+(no.length?'（'+no.length+' 待改）':''));
+  $('selection').textContent=counts.join('　·　');
+  reply=answers.join('，');$('copy').disabled=!reply;$('pair').disabled=!(picks.world&&picks.boss);
+  $('reply').hidden=true;help.textContent=tip;
+}
+for(const card of cards){
+  const {group,id}=card.dataset;
+  for(const b of card.querySelectorAll('button'))b.onclick=()=>{
+    if(group==='lineage'){const i=Number(id)-1;votes[i]=votes[i]===b.dataset.intent?'':b.dataset.intent}
+    else picks[group]=picks[group]===id?'':id;
+    refresh();
+  };
+  card.querySelector('a.zoom').onclick=e=>{
+    if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
+    e.preventDefault();show([card]);
+  };
+}
+function zoom(force){
+  if(!current)return;
+  const big=typeof force==='boolean'?force:!stage.classList.contains('full');
+  stage.classList.toggle('full',big);$('zoomBtn').textContent=big?'适合窗口':'实际大小';
+  stage.scrollTop=0;stage.scrollLeft=0;
+}
+function show(list){
+  const single=list.length===1;
+  current=single?list[0]:null;stage.replaceChildren();stage.classList.remove('full');
+  $('zoomBtn').textContent='实际大小';
+  for(const id of ['prev','next','zoomBtn'])$(id).hidden=!single;
+  $('heading').textContent=single?labels[current.dataset.group]+' '+current.dataset.id+' · '+current.dataset.title:'场景与 Boss 对照';
+  for(const c of list){
+    const {group,id,title}=c.dataset, fig=document.createElement('figure'), caption=document.createElement('figcaption');
+    const img=c.querySelector('img').cloneNode(false);img.removeAttribute('loading');
+    if(single)img.onclick=()=>zoom();
+    caption.textContent=single?c.querySelector('.body').textContent:labels[group]+' '+id+' · '+title;
+    fig.append(img,caption);stage.append(fig);
+  }
+  if(!viewer.open)viewer.showModal();
+}
+function step(dir){
+  if(!current)return;
+  const group=cards.filter(c=>c.dataset.group===current.dataset.group);
+  show([group[(group.indexOf(current)+dir+group.length)%group.length]]);
+}
+$('next').onclick=()=>step(1);$('prev').onclick=()=>step(-1);
+$('zoomBtn').onclick=()=>zoom();$('close').onclick=()=>viewer.close();
+viewer.addEventListener('keydown',e=>{
+  if(!current||e.altKey||e.ctrlKey||e.metaKey)return;
+  if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();step(e.key==='ArrowLeft'?-1:1)}
+});
+$('pair').onclick=()=>show([findCard('world',picks.world),findCard('boss',picks.boss)]);
+$('clear').onclick=()=>{picks.world='';picks.boss='';votes.fill('');refresh()};
+$('copy').onclick=async()=>{
+  if(!reply)return;
+  try{
+    await navigator.clipboard.writeText(reply);
+    help.textContent='已复制，可粘贴到对话里确认。';$('reply').hidden=true;
+  }catch(err){
+    const box=$('reply');box.value=reply;box.hidden=false;box.focus();box.select();
+    help.textContent='已选中回复，按 Ctrl+C 复制后发到对话里。';
+  }
+};
+refresh();
+</script></body></html>

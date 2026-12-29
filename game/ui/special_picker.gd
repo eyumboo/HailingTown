@@ -144,7 +144,7 @@ func _tabs() -> void:
 func _relay(choice: Dictionary) -> void:
 	panel(Rect2(645,144,540,96),TILE,TEAL,false)
 	var sender: Dictionary=team[active]
-	var tex:=Roster.texture(sender.get("art",sender.id))
+	var tex:=UnitPortrait.texture(sender)
 	var dim:=tex.get_size()*minf(110.0/tex.get_width(),72.0/tex.get_height())
 	draw_texture_rect(tex,Rect2(Vector2(715,192)-dim*.5,dim),false)
 	_fit(choice.name,Vector2(872,177),197,23,GOLD)
@@ -173,7 +173,7 @@ func _draw() -> void:
 	layout.view=null
 	plaque(Rect2(645,325,540,149),TILE,10)
 	var target: Dictionary=team[index]
-	var tex:=Roster.texture(target.get("art",target.id))
+	var tex:=UnitPortrait.texture(target)
 	var dim:=tex.get_size()*minf(153.0/tex.get_width(),121.0/tex.get_height())
 	draw_texture_rect(tex,Rect2(Vector2(741,399)-dim*.5,dim),false)
 	_fit("%d  ·  %s"%[index+1,_label(index)],Vector2(994,359),330,22,WHITE)

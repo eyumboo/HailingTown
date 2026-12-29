@@ -165,7 +165,7 @@ func _manual() -> void:
 			return
 		view.set_process(false)
 		var s:Dictionary=view.state
-		_check(ui.practice and ui.testing.original==before and s.charge[0]==100 and s.teams[0][0].level==20,"单独模拟 "+str(i))
+		_check(ui.practice and ui.testing.original==before and s.charge[0]==100 and s.teams[0][0].level==40,"单独模拟 "+str(i))
 		if i==0:
 			_check(s.whale and s.teams[1][0].level==20 and "ram" in s.boons,"大师巨鲸与指定强化")
 		elif i==1: _check(s.boss and not s.beetle.is_empty(),"天牛")

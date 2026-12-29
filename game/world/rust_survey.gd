@@ -3,6 +3,7 @@ extends Node2D
 const Path=preload("res://core/rust_line.gd")
 const Roster=preload("res://art/duel/roster.gd")
 const Forms=preload("res://core/forms.gd")
+const Presence:=preload("res://world/rare_presence.gd")
 const Layout=preload("ridge_layout.gd")
 const Flyers=["ex28","ex48","ex09","ex24"]
 var t
@@ -16,9 +17,13 @@ var face:=1.0
 var reveal:=0.0
 var appear:Texture2D
 var active:=false
+var _rare:=Presence.new()
+var _hunt
 
 
 func prepare(team,world,player:Node2D)->void:
+	_rare.visible.clear()
+	_hunt=null
 	zone=team.zone
 	t=team
 	hero=player
@@ -34,12 +39,17 @@ func prepare(team,world,player:Node2D)->void:
 	queue_redraw()
 
 
+func set_hunt(hunt)->void:
+	_hunt=hunt
+
+
 func tick(delta:float,time:float)->void:
 	clock=time
 	if wild!="":
 		var dist:=hero.position.distance_to(at)
 		if dist<208 or reveal>0:
 			reveal=move_toward(reveal,1.0,delta*2.8)
+			_rare.scan(_hunt,zone,wild,reveal>.8,clock)
 			if reveal>.8: t.discover(wild)
 			if hero.position.x>at.x+40: face=1
 			elif hero.position.x<at.x-40: face=-1
@@ -51,6 +61,8 @@ func _draw()->void:
 	Path.Power.draw(self,t,sites,clock)
 	if wild=="": return
 	var a:=at
+	var card: Dictionary=_rare.visible.get(wild,{})
+	if not card.is_empty(): Presence.ground(self,card,a,clock)
 	var hover:=wild in Flyers
 	var fl:=sin(clock*2.8)
 	draw_set_transform(at,0,Vector2(1,.37))
@@ -63,12 +75,15 @@ func _draw()->void:
 			draw_circle(pos,8,Color("223346"))
 			draw_circle(pos,5,Color("ffca69"))
 	if reveal>.01:
-		var sz:=appear.get_size()
+		var tex: Texture2D=appear if card.is_empty() else card.tex
+		var sz:=tex.get_size()
 		sz*=minf(94/sz.x,84/sz.y)*(.45+.55*reveal)
 		var center:=a+Vector2(12*sin(clock*1.1),-sz.y*.5-(26+6*fl if hover else absf(sin(clock*3.7))*5))
-		draw_set_transform(center,0,Vector2(face,1))
-		draw_texture_rect(appear,Rect2(-sz/2,sz),false,Color(1,1,1,reveal))
+		var flip:=face if card.is_empty() else Presence.mirror(card,face>0)
+		draw_set_transform(center,0,Vector2(flip,1))
+		draw_texture_rect(tex,Rect2(-sz/2,sz),false,Color(1,1,1,reveal))
 		draw_set_transform_matrix(Transform2D.IDENTITY)
+		if not card.is_empty(): Presence.glimmer(self,card,center+Vector2(0,sz.y*.5),sz,clock)
 	for j in 5:
 		var pt:=a+Vector2(cos(clock+j*1.26)*48,-fposmod(clock*17+j*22,85))
 		var r:=1.8+sin(clock*3+j)

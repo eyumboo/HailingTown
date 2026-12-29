@@ -1,8 +1,9 @@
 extends "res://ui/porcelain.gd"
-## 冒险图鉴只读当前旅行记录。技能为物种基础值，不套用个体的省力词条。
+## 普通条目只读当前旅行记录。珍稀页仅在玩家登记或暂停寻踪时写入旅行档。
 
 signal closed
 signal locate(id: String)
+signal celebrate
 
 const Species = preload("res://battle/species.gd")
 const Growth = preload("res://battle/growth.gd")
@@ -12,19 +13,15 @@ const Forms = preload("res://core/forms.gd")
 const Ecology = preload("res://ui/ecology.gd")
 const Habits = preload("res://world/habits.gd")
 const Habitats = preload("res://core/habitats.gd")
-const Residents = preload("res://world/residents.gd")
+const Routes := preload("guide_route.gd")
+const Residents = Routes.Residents
 const Jobs = preload("res://core/commissions.gd")
 const Filters := preload("guide_filters.gd")
 const Powers := preload("guide_powers.gd")
-const Atlas := preload("atlas_log.gd")
+const Atlas := Routes.Atlas
 const TrainingCard := preload("training_card.gd")
-const NESTS := {
-	"meadow":preload("res://world/meadow.gd").NESTS,
-	"shore":preload("res://world/shore.gd").NESTS,
-	"forest":preload("res://world/forest.gd").NESTS,
-	"magnet":preload("res://world/magnet.gd").NESTS,
-	"rail":preload("res://world/rail.gd").NESTS,
-}
+const HuntBook := preload("hunt_book.gd")
+const NESTS := Routes.NESTS
 const REGIONS := Habitats.ZONES
 const MILESTONES := Jobs.MILESTONES
 const TYPES := ["火", "水", "木", "雷", "冰", "风", "土", "光", "暗", "无"]
@@ -34,22 +31,23 @@ const COLORS := {
 }
 const HINTS := Ecology.HINTS
 # 编号模式保留最初四页。地区模式按主栖息地分组，两个目录始终共用图鉴编号。
-const STARTS := [0, 6, 11, 16, 21, 27, 33, 38, 43, 48, 53]
+const STARTS := [0, 6, 11, 16, 21, 27, 33, 38, 43, 48, 53, 58, 63, 68, 73, 78, 83, 88, 94, 100, 105, 110, 114]
 const PREV := Rect2(48, 114, 60, 42)
 const NEXT := Rect2(304, 114, 60, 42)
-const BOOK := Rect2(475, 23, 94, 48)
-const REGIONAL := Rect2(575, 23, 135, 48)
-const FILTER := Rect2(716, 23, 110, 48)
-const PROGRESS := Rect2(832, 23, 112, 48)
-const TABLE := Rect2(950, 23, 127, 48)
-const BACK := Rect2(1085, 23, 151, 48)
+const BOOK := Rect2(419, 23, 89, 48)
+const REGIONAL := Rect2(514, 23, 114, 48)
+const FILTER := Rect2(634, 23, 96, 48)
+const PROGRESS := Rect2(736, 23, 102, 48)
+const TABLE := Rect2(844, 23, 111, 48)
+const HUNT := Rect2(961, 23, 140, 48)
+const BACK := Rect2(1107, 23, 129, 48)
 const INFO := Rect2(625, 663, 157, 40)
 const MAP := Rect2(794, 663, 158, 40)
 const OPEN := Rect2(641, 573, 161, 48)
 const NEXT_WILD := Rect2(640, 115, 162, 41)
 const CHAIN := Rect2(778,315,132,36)
 const TRAINING := Rect2(505,124,137,35)
-const COLUMNS := 10
+const COLUMNS := 12
 const GRID := Vector2(128, 184)
 const STEP := Vector2(69, 44)
 var seen := {}
@@ -75,6 +73,7 @@ var ultimate_filter := ""
 var levels := {}
 var filter_panel: Filters
 var training_card: TrainingCard
+var hunt_book: HuntBook
 var destination := ""
 var _sightings := {}
 var _loans := {}
@@ -94,6 +93,7 @@ func _ready() -> void:
 func browse(journey) -> void:
 	# 借用个体只增加已见。正式获得的同族由旅行档去重，含仓库和已收养的伙伴。
 	_trip = journey
+	if hunt_book: _close_hunt()
 	if training_card: _close_training()
 	zone = journey.zone
 	levels = Powers.levels([journey.party,journey.storage])
@@ -161,7 +161,7 @@ func _filtered() -> bool:
 
 
 func _catalog_region(id:String) -> String:
-	return region_filter if not region_filter.is_empty() else Habitats.zone(id)
+	return region_filter if region_filter in Habitats.zones(id) else Habitats.zone(id)
 
 
 func _update_page() -> bool:
@@ -178,6 +178,24 @@ func _filter() -> void:
 	filter_panel.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	filter_panel.closed.connect(_finish_filter)
 	filter_panel.setup(seen,filters,TYPES,COLORS,region_filter,ultimate_filter,levels)
+	queue_redraw()
+
+
+func _open_hunt() -> void:
+	hunt_book = HuntBook.new()
+	add_child(hunt_book)
+	hunt_book.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	hunt_book.closed.connect(_close_hunt)
+	hunt_book.celebrate.connect(celebrate.emit)
+	if locate.has_connections(): hunt_book.locate.connect(locate.emit)
+	hunt_book.browse(_trip,Species.WILD[cursor] if progress else unit.id)
+	queue_redraw()
+
+
+func _close_hunt() -> void:
+	hunt_book.hide()
+	hunt_book.queue_free()
+	hunt_book = null
 	queue_redraw()
 
 
@@ -318,6 +336,9 @@ func _alternate() -> void:
 
 func _find(path := "") -> void:
 	if chart or progress: return
+	if unit.id in Habitats.TALES:
+		locate.emit(unit.id)
+		return
 	var places := _habitats(unit.id)
 	if path.is_empty():
 		if not destination.is_empty():
@@ -331,7 +352,7 @@ func _find(path := "") -> void:
 		locate.emit(unit.id)
 		return
 	destination = path
-	_region_map = load("res://world/%s.png" % path)
+	_region_map = Routes.sheet(path)
 	queue_redraw()
 
 
@@ -375,7 +396,7 @@ func _chain_card(i: int) -> Rect2:
 
 
 func _chip(i: int) -> Rect2:
-	return Rect2(410 + (i % 3) * 160, 435 + floori(i / 3.0) * 65, 154, 59)
+	return Rect2(410 + (i % 2) * 240, 435 + floori(i / 2.0) * 38, 234, 34)
 
 
 func _habitat_box(i: int) -> Rect2:
@@ -384,7 +405,7 @@ func _habitat_box(i: int) -> Rect2:
 
 
 func _stamp(i: int) -> Rect2:
-	return Rect2(52 + (i % COLUMNS)*76, 165 + floori(float(i)/COLUMNS)*66, 72, 62)
+	return Rect2(52 + (i % COLUMNS)*63, 163 + floori(float(i)/COLUMNS)*40, 60, 37)
 
 
 func _cell(row: int, col: int) -> Rect2:
@@ -401,7 +422,7 @@ func _point(at: Vector2) -> void:
 
 func _navigate(vertical: int, horizontal: int) -> void:
 	if progress:
-		# 尾行只有八格。上下沿本列回绕，不会跳到相邻的列。
+		# 上下沿本列回绕，兼容未满的尾行。
 		if vertical:
 			var col := cursor % COLUMNS
 			var rows := ceili(float(Species.WILD.size()-col)/COLUMNS)
@@ -429,6 +450,9 @@ func _navigate(vertical: int, horizontal: int) -> void:
 
 func handle_input(event: InputEvent) -> void:
 	if unit.is_empty(): return
+	if hunt_book:
+		hunt_book.handle_input(event)
+		return
 	if training_card:
 		training_card.handle(event)
 		return
@@ -439,6 +463,7 @@ func handle_input(event: InputEvent) -> void:
 		var key: int = event.keycode if event.keycode else event.physical_keycode
 		match key:
 			KEY_F, KEY_ESCAPE, KEY_BACKSPACE: closed.emit()
+			KEY_H: _open_hunt()
 			KEY_TAB: _show_chart(not chart)
 			KEY_ENTER, KEY_KP_ENTER:
 				if progress: _open_entry(cursor)
@@ -480,6 +505,7 @@ func handle_input(event: InputEvent) -> void:
 
 func _click(at: Vector2) -> void:
 	if BACK.has_point(at): closed.emit()
+	elif HUNT.has_point(at): _open_hunt()
 	elif BOOK.has_point(at): _shelf(false)
 	elif REGIONAL.has_point(at): _shelf(true)
 	elif FILTER.has_point(at): _filter()
@@ -526,19 +552,20 @@ func _click(at: Vector2) -> void:
 
 
 func _draw() -> void:
-	if filter_panel or training_card: return
+	if filter_panel or training_card or hunt_book: return
 	wash()
 	shell(Rect2(24,10,1232,77))
-	bell(Vector2(67,47),3)
-	caption("冒险图鉴",Vector2(169,46),31,TEXT,title_face)
-	badge(Rect2(243,27,110,40),"已见  %d / %d" % [seen.size(), Species.WILD.size()],GLASS,16)
-	badge(Rect2(359,27,110,40),"已获  %d / %d" % [owned.size(), Species.WILD.size()],MINT,16)
+	bell(Vector2(58,47),2)
+	caption("冒险图鉴",Vector2(142,46),28,TEXT,title_face)
+	badge(Rect2(209,27,99,40),"已见  %d / %d" % [seen.size(), Species.WILD.size()],GLASS,16)
+	badge(Rect2(314,27,99,40),"已获  %d / %d" % [owned.size(), Species.WILD.size()],MINT,16)
 	tab_key(BOOK, "编号名录", not (chart or progress or regional), 18)
 	tab_key(REGIONAL, "B  按栖息地", regional and not (chart or progress), 18)
 	tab_key(FILTER,"G 已筛选" if _filtered() else "G 筛选",_filtered(),18)
 	tab_key(PROGRESS, "C  里程碑", progress, 18)
 	tab_key(TABLE, "属性克制表", chart, 18)
-	command(BACK,"F","返回冒险",false,BACK.has_point(_pointer))
+	command(HUNT,"H","珍稀图鉴",true,HUNT.has_point(_pointer),17)
+	command(BACK,"F","返回冒险",false,BACK.has_point(_pointer),17)
 	if unit.is_empty(): return
 	shell(Rect2(34,658,1212,52))
 	if chart:
@@ -572,7 +599,7 @@ func _draw_keys() -> void:
 	else:
 		hint("B", "按编号浏览" if regional else "按栖息地浏览", Vector2(468,684))
 		command(INFO,"C","收集进度",false,INFO.has_point(_pointer))
-	var local:bool = zone in _habitats(unit.id) and (region_filter=="" or Habitats.PARENT.get(region_filter,region_filter)==zone)
+	var local:bool = zone in _habitats(unit.id) and (region_filter in Filters.WORLDS or region_filter=="" or Habitats.PARENT.get(region_filter,region_filter)==zone)
 	var label := "收起路线" if not destination.is_empty() else ("地图定位" if local else "查栖息地")
 	command(MAP,"M",label,skills.is_empty(),MAP.has_point(_pointer))
 	if _habitats(unit.id).size()>1: hint("X","换地点",Vector2(1039,684))
@@ -609,12 +636,13 @@ func _draw_book() -> void:
 		caption(name_text, Vector2(213,y-12),fit_px(name_text,112,19),TEXT)
 		var area := _catalog_region(id)
 		var detail:String = Growth.role_name({"id":id}) if filters!=Filters.ALL else REGIONS[area]
-		if region_filter!="" and not regional:
+		if region_filter in Habitats.ZONES and not regional:
 			detail = "主栖息地" if Habitats.zone(id)==area else "次栖息地"
 		if regional:
 			if Habitats.trace_in(id,area): detail = "静观痕迹"
 			elif Habitats.zone(id) in Habitats.PARENT: detail = "靠近互动"
 			else: detail = "直接接触"
+		if id in Habitats.TALES: detail="列传限定"
 		if known and ultimate_filter:
 			detail = Powers.Ultimate.info(id).name
 			if ultimate_filter in ["待培养","已解锁"]: detail+="  Lv.%d"%levels[id]
@@ -648,6 +676,9 @@ func _field_brief() -> void:
 	var area := _local_area(id)
 	var title:String = REGIONS[area]+"  ·  "+Habitats.spot_in(id,area)
 	var action := "接触后进入战斗，削弱后按 C 捕获"
+	if id in Habitats.TALES:
+		title="列传 · "+Habitats.TALE_TITLES[id]
+		action="按 M 查看相遇故事与专属挑战"
 	if Habitats.trace_in(id,area):
 		action = "走近痕迹，停下脚步约 1 秒"
 	elif area in Habitats.PARENT:
@@ -661,7 +692,7 @@ func _field_brief() -> void:
 	elif _adopted.has(id):
 		action = "已收养同行伙伴，野外还有同族"
 	tile(Rect2(48,574,316,56),false,false,SUN if Habitats.trace_in(id,area) else PALE)
-	caption(title,Vector2(206,589),17,TIDE)
+	caption(title,Vector2(206,589),fit_px(title,299,17),TIDE)
 	caption(action,Vector2(206,614),fit_px(action,300,16,regular),TEXT,regular)
 
 
@@ -750,6 +781,7 @@ func _profile() -> void:
 		var previous := Forms.title(unit.id,stage-1)
 		var level := Forms.threshold(unit.id,stage-1)
 		var at := "%s达到 Lv.%d 时自动进化。" % [previous,level]
+		if unit.id in Forms.AWAKEN: at=previous+"在列传结局中觉醒。"
 		var goal := Forms.threshold(unit.id,stage)
 		var route := "本族最终形态" if goal == 0 else "Lv.%d 进化为%s" % [goal,Forms.title(unit.id,stage+1)]
 		caption(at,Vector2(x,222),fit_px(at,424,20,regular),TEXT,regular)
@@ -767,15 +799,15 @@ func _profile() -> void:
 		tile(box,active,box.has_point(_pointer),Color("e0f4f9") if area in ["shore","magnet"] else PALE)
 		var role := "主" if i==0 else "次"
 		var width := 28 if areas.size()>1 else 64
-		badge(Rect2(box.position+Vector2(8,4),Vector2(width,26)),role if areas.size()>1 else "栖息地",TIDE if i==0 else OCEAN,16,FOAM)
+		badge(Rect2(box.position+Vector2(8,4),Vector2(width,26)),role if areas.size()>1 else ("列传" if unit.id in Habitats.TALES else "栖息地"),TIDE if i==0 else OCEAN,16,FOAM)
 		var location:String = "%s · %s"%[REGIONS[area],Habitats.spot_in(unit.id,area)]
 		if area in Habitats.PARENT: location = REGIONS[habitats[i]]+"  ›  "+location
 		var label_box:=box.grow_individual(-width-12,0,-28,0)
 		caption(location,label_box.get_center(),fit_px(location,label_box.size.x,17),TIDE)
 		caption("›",box.end-Vector2(17,18),20,TIDE)
 	if not known:
-		caption("靠近精灵后，可查阅本族各形态与技能。",Vector2(x,353),19,SUB,regular)
-		caption("点选栖息地或按 M 寻找踪迹",Vector2(x,390),18,TIDE)
+		caption("完成专属故事即可与这位伙伴同行。" if unit.id in Habitats.TALES else "靠近精灵后，可查阅本族各形态与技能。",Vector2(x,353),19,SUB,regular)
+		caption("点选列传或按 M 查看故事" if unit.id in Habitats.TALES else "点选栖息地或按 M 寻找踪迹",Vector2(x,390),18,TIDE)
 		return
 	var talent := "天赋  %s   ·   %s" % [unit.talent.name,unit.talent.desc]
 	var active_chain := chain and destination.is_empty()
@@ -784,7 +816,7 @@ func _profile() -> void:
 	for i in Forms.count_for(unit.id):
 		var box := _form_box(i)
 		var title := Forms.title(unit.id,i)
-		var unlock := "初形" if i == 0 else "Lv.%d" % Forms.threshold(unit.id,i-1)
+		var unlock := ("单一形态" if Forms.count_for(unit.id)==1 else "初形") if i == 0 else ("列传觉醒" if unit.id in Forms.AWAKEN else "Lv.%d" % Forms.threshold(unit.id,i-1))
 		tile(box,i==stage,box.has_point(_pointer))
 		caption(unlock,box.get_center()-Vector2(0,14),15,TIDE if i==stage else SUB)
 		caption(title,box.get_center()+Vector2(0,11),fit_px(title,box.size.x-12,18),TEXT)
@@ -797,9 +829,10 @@ func _draw_chain() -> void:
 		tile(box,stage==i,box.has_point(_pointer),PALE)
 		_portrait(Forms.art(unit.id,i),Vector2(x,492),97,FOAM)
 		caption(Forms.title(unit.id,i),Vector2(x,559),21,TEXT)
-		var level := "初始形态"
+		var level := "单一形态" if Forms.count_for(unit.id)==1 else "初始形态"
 		if i>0:
 			level = "Lv.%d 自然进化   ·   Lv.%d 可用潮晶" % [Forms.threshold(unit.id,i-1),Forms.crystal_level(unit.id,i-1)]
+			if unit.id in Forms.AWAKEN: level="完成列传后觉醒"
 			caption("›",Vector2(box.position.x-12,529),27,TIDE)
 		badge(Rect2(box.position.x+10,582,box.size.x-20,30),level,MINT if stage==i else WASH,16,TIDE)
 
@@ -808,7 +841,10 @@ func _clues() -> void:
 	tile(Rect2(410,435,816,189),false,false,PALE)
 	var steps := ["寻找踪迹","记录发现","结为伙伴"]
 	var hints := ["前往标记的栖息地","靠近精灵解锁图鉴","削弱后按 C 捕获"]
-	if Habitats.trace_in(unit.id,_local_area(unit.id)):
+	if unit.id in Habitats.TALES:
+		steps=["翻开列传","循迹相遇","结为伙伴"]
+		hints=["按 M 查看列传","跟随故事寻找线索","完成约定后加入"]
+	elif Habitats.trace_in(unit.id,_local_area(unit.id)):
 		steps[1] = "静候现身"
 		hints[1] = "靠近痕迹，站定约 1 秒"
 	elif Habitats.zone(unit.id) in Habitats.PARENT:
@@ -830,14 +866,14 @@ func _moves() -> void:
 		var special: bool = skills[i].get("signature",false)
 		tile(box,i==skill,box.has_point(_pointer),SUN if special else FOAM)
 		var at := box.get_center()
-		caption("Lv.%d" % skills[i].level,at-Vector2(49,0),15,SUB,regular)
-		caption(skills[i].name,at+Vector2(19,0),fit_px(skills[i].name,101,18),TEXT)
+		caption("Lv.%d" % skills[i].level,at-Vector2(80,0),15,SUB,regular)
+		caption(skills[i].name,at+Vector2(19,0),fit_px(skills[i].name,143,18),TEXT)
 		if special: star(box.end - Vector2(11,10),5,RUST)
 	var move: Dictionary = skills[skill]
 	var special: bool = move.get("signature",false)
 	var x := 1062
 	tile(Rect2(898,435,328,189),false,false,PALE)
-	var title := ("专属 · " if special else "") + str(move.name)
+	var title := ("专属 · " if special else "高阶 · " if move.get("advanced",false) else "") + str(move.name)
 	caption(title,Vector2(x,464),fit_px(title,302,21),RUST if special else TEXT)
 	var kind := "物攻" if move.physical else "特攻"
 	var desc := "%s系  ·  %s  ·  威力 %d  ·  %d EP" % [move.element,kind,move.power,move.cost]
@@ -846,7 +882,7 @@ func _moves() -> void:
 	divider(914,525,296)
 	var info := "所有属性均为普通伤害"
 	if special: info = move.info
-	elif move.has("tactic"): info = move.description
+	elif move.has("tactic") or move.get("advanced",false): info = move.description
 	elif move.kind == "guard": info = "下次受击伤害减半，换人解除"
 	elif move.element != "无": info = "克制目标  " + _against(move.element,1.5)
 	caption(info,Vector2(x,552),fit_px(info,304,17,regular),TEXT,regular)
@@ -868,7 +904,7 @@ func _draw_notes() -> void:
 		caption(str(stats[i]),Vector2(x+133,y),19,TEXT)
 	tile(Rect2(784,435,442,189),false,false,FOAM)
 	badge(Rect2(801,448,115,29),"习性观察",GLASS,17,TIDE)
-	var field_note: String = _sightings.get(unit.id,"野外常见动作   "+Habits.RHYTHM[unit.id][3])
+	var field_note: String = _sightings.get(unit.id,("伙伴动作   " if unit.id in Habitats.TALES else "野外常见动作   ")+Habits.RHYTHM[unit.id][3])
 	caption(field_note,Vector2(1073,462),fit_px(field_note,254,17),TIDE)
 	var lines := _bio_lines(Ecology.RECORDS[unit.id][stage][2])
 	for i in lines.size():
@@ -880,48 +916,22 @@ func _draw_notes() -> void:
 	var crystal := Forms.crystal_level(unit.id,from_stage)
 	var rule := "Lv.%d 起可用 1 块潮晶提前进化" % crystal
 	if not goal: rule = "%s可在 Lv.%d 使用潮晶进化至此" % [Forms.title(unit.id,from_stage),crystal]
+	if unit.id in Forms.AWAKEN:
+		condition="列传觉醒   ·   "+Forms.title(unit.id,1) if stage==0 else "已是本族最终形态"
+		rule="完成《"+Habitats.TALE_TITLES[unit.id]+"》即可觉醒"
+	elif Forms.count_for(unit.id)==1:
+		condition="单一形态"
+		rule="只在列传中结为伙伴，无需潮晶"
 	caption(condition,Vector2(1005,567),18,TIDE)
 	caption(rule,Vector2(1005,599),fit_px(rule,414,17,regular),SUB,regular)
 
 
 func _directions() -> String:
-	if zone == destination: return "已在本区，橙色标记为目的地。"
-	if destination in Atlas.ISLAND:
-		var locked:=Atlas.blockage(_trip,destination)
-		if locked.is_empty(): return "在室外按 M → T，选择%s快速旅行。"%REGIONS[destination]
-		if not _trip.vault.boss: return "先击败普通潮钟巨龟，再从潮汐站乘车。"
-		if zone=="train": return "在车厢右端按 Enter 下车，向东出站。"
-		if zone=="depot":
-			if not _trip.marks.get("isle_power",false): return "先启动站台东侧的供电箱，出站去磁砂海岸。"
-			return "从车站向东，穿过磁砂海岸到高架铁路。" if destination=="rail" else "从站台东侧出站，到磁砂海岸。"
-		if zone=="magnet": return "从磁砂海岸东边的路口按 Enter 上高架。"
-		if zone in ["rail","pump","grid","core"]: return "沿来路返回高架铁路。" if destination=="rail" else "从高架铁路西端按 Enter 返回磁砂海岸。"
-		if Atlas.blockage(_trip,"magnet").is_empty(): return "M → T → 0 到磁砂海岸，从东口上高架。"
-		if Atlas.blockage(_trip,"depot").is_empty(): return "M → T → 9 到雾礁岛车站，再向东出站。"
-		return "M → T → 7 到潮汐站，进门按 T 乘车。"
-	if zone in Atlas.ISLAND or zone=="train":
-		if Atlas.reached(_trip,destination): return "在室外按 M → T，选择%s快速旅行。"%REGIONS[destination]
-		return "在室外按 M → T → 2 回海铃镇，沿东路出发。"
-	if zone == "vault":
-		if destination == "forest": return "在遗窟按 L 返回海岸森林。"
-		if destination == "shore": return "按 L 回到海岸森林，再从西侧林道前往石滩。"
-	if zone == "forest" and destination == "shore": return "从森林西侧的林道返回退潮石滩。"
-	if zone == "shore" and destination == "meadow": return "从石滩西侧的沙路返回滨海草原。"
-	var keys := []
-	if zone != "town" and destination == "meadow": return "在室外按 G 回镇，再按 G 前往滨海草原。"
-	if zone == "town": keys.append("G")
-	if destination != "meadow" and zone != "shore": keys.append("L")
-	if destination == "forest": keys.append("L")
-	return "回到室外后按  %s  前往%s。" % [" → ".join(keys),REGIONS[destination]]
+	return Routes.directions(_trip,zone,destination)
 
 
 func _route_point() -> Vector2:
-	var area := Habitats.zone(unit.id)
-	if area in Habitats.PARENT:
-		for site in Residents.sites(destination):
-			if site.id == area: return site.pos
-		return Vector2.INF
-	return NESTS[destination].get(unit.id,Vector2.INF)
+	return Routes.point(unit.id,destination)
 
 
 func _draw_route() -> void:
@@ -969,7 +979,7 @@ func _draw_progress() -> void:
 	shell(Rect2(34,98,792,548))
 	caption("家族收集册",Vector2(143,136),26,TEXT,title_face)
 	caption("已获 %d / %d 族" % [owned.size(),Species.WILD.size()],Vector2(297,137),18,TIDE)
-	bar(Rect2(377,129,238,15),float(owned.size())/Species.WILD.size())
+	bar(Rect2(378,129,103,15),float(owned.size())/Species.WILD.size())
 	if owned.size() < Species.WILD.size():
 		command(NEXT_WILD,"N","找未收集",false,NEXT_WILD.has_point(_pointer))
 	else:
@@ -983,23 +993,26 @@ func _draw_progress() -> void:
 		var fill := GLASS if found else (FOAM if known else WASH)
 		if i==cursor: _bevel(box.grow(2),ACCENT,9)
 		tile(box,i==cursor,box.has_point(_pointer),fill)
-		caption("%02d" % (i+1),at+Vector2(-21,-17),13,TIDE if found else SUB)
+		caption("%02d" % (i+1),at+Vector2(-16,-10),12,TIDE if found else SUB)
 		if found: star(at+Vector2(-21,2),7,TIDE)
 		elif _loans.has(id): diamond(at+Vector2(-21,2),6,ACCENT)
-		if known: _portrait(Forms.art(id,0),at+Vector2(9,-10),35,FOAM)
-		else: _unknown(at+Vector2(9,-10),14,17)
-		var title := Forms.title(id,0) if known else "未见"
-		caption(title,at+Vector2(0,18),fit_px(title,63,15),TEXT if known else SUB)
-	# 最后一行右侧留两格宽放图例。
-	star(Vector2(677,516),7,TIDE)
-	caption("已获",Vector2(704,516),15,TIDE)
-	diamond(Vector2(677,541),6,ACCENT)
-	caption("借用中",Vector2(711,541),15,SUB)
+		if known:
+			_portrait(Forms.art(id,0),at+Vector2(9,-7),25,FOAM)
+			var title := Forms.title(id,0)
+			caption(title,at+Vector2(0,9),fit_px(title,58,13),TEXT)
+		else:
+			caption("未见",at+Vector2(11,6),13,SUB)
+	# 120 族占满 12 × 10 格，图例放在进度条右侧。
+	star(Vector2(500,137),7,TIDE)
+	caption("已获",Vector2(525,137),15,TIDE)
+	diamond(Vector2(557,137),6,ACCENT)
+	caption("借用中",Vector2(591,137),15,SUB)
 	var selected: String = Species.WILD[cursor]
 	var label := Forms.title(selected,0) if seen.has(selected) else "未知精灵"
 	badge(Rect2(53,580,67,34),_status(selected),MINT if owned.has(selected) else GLASS,17,TIDE)
 	caption("No. %02d   %s" % [cursor+1,label],Vector2(230,597),20,TEXT)
-	caption(_region(selected)+"  ·  "+Habitats.spot(selected),Vector2(475,597),18,TIDE)
+	var place_text:=_region(selected)+"  ·  "+Habitats.spot(selected)
+	caption(place_text,Vector2(475,597),fit_px(place_text,280,18),TIDE)
 	command(OPEN,"Enter","查阅",true,OPEN.has_point(_pointer))
 	_rewards()
 
@@ -1007,10 +1020,10 @@ func _draw_progress() -> void:
 func _rewards() -> void:
 	shell(Rect2(840,98,406,548))
 	caption("收集里程碑",Vector2(1043,136),26,TEXT,title_face)
-	var y := 188
+	var y := 179
 	for target in MILESTONES:
 		var done: bool = owned.size() >= target
-		var body := Rect2(860,y-23,366,46)
+		var body := Rect2(860,y-17,366,34)
 		tile(body,false,false,GLASS if done else FOAM)
 		diamond(Vector2(896,y),15,DEEP if done else LINE)
 		diamond(Vector2(896,y),12,MINT if done else FOAM)
@@ -1019,10 +1032,10 @@ func _rewards() -> void:
 		badge(Rect2(1000,y-16,115,32),"%d 金币" % MILESTONES[target],SUN,18,RUST)
 		var status := "已达成" if done else "还差 %d" % (target-owned.size())
 		caption(status,Vector2(1169,y),17,TIDE if done else SUB)
-		y += 54
-	divider(866,547,352)
-	caption("首次达成后自动发放金币",Vector2(1043,571),18,TIDE)
-	caption("借用只计已见，收养或捕获后计入已获。",Vector2(1043,604),16,SUB,regular)
+		y += 38
+	divider(866,587,352)
+	caption("首次达成后自动发放金币",Vector2(1043,601),18,TIDE)
+	caption("借用只计已见，收养或捕获后计入已获。",Vector2(1043,627),16,SUB,regular)
 
 
 func _against(element: String, factor: float, incoming := false) -> String:

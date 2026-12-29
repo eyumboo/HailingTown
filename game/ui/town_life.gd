@@ -147,6 +147,9 @@ func open_map(c) -> void:
 	c._switch(c.Mode.MAP)
 	var pinned:=goal(c)
 	if not pinned.is_empty(): c.chart_index=c.places.find(pinned)
+	var active:Dictionary=c.homecoming.pin
+	if not active.is_empty() and active.zone==c.journey.zone and active.at!=Vector2.ZERO:
+		c.chart_index=c._nearest_place(active.at)
 
 
 func locate(c, id:String) -> void:
@@ -182,6 +185,14 @@ func journal(c, selected:="") -> void:
 	_attach(c,Journal.new())
 	panel.setup(c.journey,selected)
 	panel.finished.connect(_after.bind(c))
+	if not c.journey.marks.has("adopted"):
+		panel.changed.connect(_signed.bind(c))
+
+
+func _signed(c)->void:
+	if c.journey.marks.has("adopted") and panel!=null:
+		panel.changed.disconnect(_signed.bind(c))
+		c._film("adopt")
 
 
 func outfit(c, shop:=false) -> void:
@@ -239,6 +250,7 @@ func enter_room(c, id:String) -> void:
 	c.rivals_node.hide()
 	c.explorer.enter_room(world,id)
 	props=Foreground.new()
+	props.name="RoomLife"
 	world.add_child(props)
 	props.setup(id,world.points(),t)
 	c.explorer.set_companion(t.party[0],t.following,true)
@@ -372,6 +384,7 @@ func in_room(c,dt:float) -> void:
 			t.cooldowns[id]=maxf(0.0,t.cooldowns[id]-dt)
 			if t.cooldowns[id]<=0 and distance>114:
 				t.cooldowns.erase(id)
+				props.set_hunt(t.hunt,feet)
 				props.queue_redraw()
 		elif distance<=190 and not t.seen.has(id):
 			t.discover(id)
@@ -460,6 +473,7 @@ func draw(c) -> void:
 		var key:String=props.nearby(c.explorer.player.position)
 		if key!="": Hud.prompt(c,props.label(key))
 		if c.message_time>0: Hud.notice(c,c.message)
+		elif room=="lab": Hud.notice(c,"R  珍稀寻踪    ·    走近柜台按 Enter 交谈    ·    Z 调整视角")
 		elif key=="" and room=="arena": Hud.notice(c,"向北走到报名台，按 Enter 选对手    ·    P 整理队伍")
 		elif key=="": Hud.notice(c,"向前走近柜台，按 Enter 交谈    ·    Z 调整视角" if room in Jobs.STAFF else "看一看四周的动静，靠近精灵按 Enter 相遇")
 		return

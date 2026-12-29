@@ -128,7 +128,7 @@ func _run() -> void:
 	_tool(1)
 	_check(ui.journey.bag.tonic>=99 and ui.journey.coins>=10000,"测试补给")
 	_tool(2)
-	_check(ui.journey.party.size()==6 and ui.journey.party.all(func(u):return u.level==20 and u.hp==u.max_hp),"满级测试队")
+	_check(ui.journey.party.size()==6 and ui.journey.party.all(func(u):return u.level==Growth.MAX_LEVEL and u.hp==u.max_hp),"满级测试队")
 	_tool(3)
 	_check(ui.journey.vault.boss and life.room=="station","解锁列车")
 	_tool(5)
@@ -139,8 +139,8 @@ func _run() -> void:
 		_key(KEY_F2)
 		_key(KEY_3)
 		for n in (i/20): _key(KEY_E)
-		var lv:=1 if i%2==0 else 20
-		for n in 16: _key(KEY_MINUS if lv==1 else KEY_EQUAL)
+		var lv:=1 if i%2==0 else Growth.MAX_LEVEL
+		for n in Growth.MAX_LEVEL: _key(KEY_MINUS if lv==1 else KEY_EQUAL)
 		_click(ui.console._cell(i%20).get_center())
 		_check(ui.journey.party[0].id==ui.Habitats.IDS[i] and ui.journey.party[0].level==lv,"试用精灵 "+str(i))
 		_check(ui.journey.party.size()==6,"满队转仓")

@@ -264,7 +264,7 @@ func _contacts() -> void:
 			_check(land.hidden_for.has(id), "不贴脸重生 " + id)
 		_check(seen_motion.size() == land.positions.size(), "全图明雷能漫游 " + zone)
 	_check(sites == 67 and families.size() == 50 and Habitats.IDS.all(
-			func(id): return families.has(id) == Habitats.zones(id).any(func(z): return z in ZONES)), "五图共 50 族 67 处栖息地")
+			func(id): return families.has(id) == (id not in Habitats.TALES and Habitats.zones(id).any(func(z): return z in ZONES))), "五图共 50 族 67 处栖息地")
 	_place("forest", "ex42", REPRO)
 	for tick in 180: ex.town.advance(1.0 / 60, REPRO, true)
 	var caught := false

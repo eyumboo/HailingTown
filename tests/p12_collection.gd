@@ -5,6 +5,10 @@ const Journey = preload("res://core/journey.gd")
 const Growth = preload("res://battle/growth.gd")
 const Jobs = preload("res://core/commissions.gd")
 const Forms = preload("res://core/forms.gd")
+const SkyMap = preload("res://world/sky/layout.gd")
+const Bay = preload("res://world/bay/layout.gd")
+const SandMap = preload("res://world/amber/layout.gd")
+const Legends = preload("res://core/legends.gd")
 const BANK := {
 	"ex40":Vector2(768,489), "ex43":Vector2(388,482), "ex44":Vector2(1169,494), "ex45":Vector2(1018,623),
 	"ex23":Vector2(525,663), "ex24":Vector2(432,448), "ex27":Vector2(1048,719), "ex36":Vector2(831,475),
@@ -53,7 +57,11 @@ func _catch(id:String) -> void:
 	if ui.life.room=="":
 		var land=ex.town
 		if not _check(land.positions.has(id),id+" 无栖息地"): return
-		var origin:Vector2=land.NESTS[id]
+		var origin:Vector2
+		if t.zone in SkyMap.NESTS: origin=SkyMap.NESTS[t.zone][id]
+		elif t.zone in Bay.NESTS: origin=Bay.NESTS[t.zone][id]
+		elif t.zone in SandMap.NESTS: origin=SandMap.NESTS[t.zone][id]
+		else: origin=land.NESTS[id]
 		_check(ex._can_stand(origin),id+" 不可达")
 		if Regions.trace_in(id,t.zone):
 			ex.player.position=origin
@@ -111,9 +119,18 @@ func _run() -> void:
 	ex.set_physics_process(false)
 	t=ui.journey
 	_check(t.collection().is_empty() and t.party.size()==2,"借用与野生分开")
-	for region in Regions.ZONES:
+	var arrivals := {"meadow":Vector2(130,440),"shore":Vector2(184,512),"forest":Vector2(184,474),"magnet":Vector2(184,512),"rail":Vector2(184,512)}
+	arrivals.merge(Bay.SPAWN)
+	arrivals.merge(SkyMap.SPAWN)
+	arrivals.merge(SandMap.SPAWN)
+	# 114 族在实际栖息点接触，6 族走列传结算。
+	var regions := Regions.ZONES.keys().filter(func(z): return z not in SandMap.NAMES and not Regions.members(z).is_empty() and z not in Bay.NAMES and z not in SkyMap.NAMES)
+	regions.append_array(Regions.ZONES.keys().filter(func(z): return z in Bay.NAMES))
+	regions.append_array(Regions.ZONES.keys().filter(func(z): return z in SkyMap.NAMES))
+	regions.append_array(Regions.ZONES.keys().filter(func(z): return z in SandMap.NAMES))
+	for region in regions:
 		var parent:String=Regions.PARENT.get(region,region)
-		ui._go(parent,{"meadow":Vector2(130,440),"shore":Vector2(184,512),"forest":Vector2(184,474),"magnet":Vector2(184,512),"rail":Vector2(184,512)}[parent])
+		ui._go(parent,arrivals[parent])
 		if region in Regions.PARENT:
 			t.marks.rune3=true
 			ui.life.enter_room(ui,region)
@@ -131,14 +148,19 @@ func _run() -> void:
 			for id in Regions.members(region):
 				_check(ui.life.props.offered("wild_"+id),id+" 隐藏区可再遇")
 			_key(KEY_ESCAPE)
-	_check(caught==58 and t.collection().size()==58 and t.storage.size()==54,"全图鉴与自动入仓")
+	_check(caught==114 and t.collection().size()==114 and t.storage.size()==110 and not t.marks.has("catalog_120"),"全野生图鉴及自动入仓")
+	for id in Regions.TALES:
+		_check(not t.collection().has(id) and id not in Regions.members(Regions.zone(id)),id+" 未在野外获得")
+		t.travel_to(Legends.row(t,id).zone)
+		_check(not Legends.resolve(t,id,id).is_empty() and Legends.joined(t,id) and t.storage.back().id==id,id+" 列传结伴入仓")
+	_check(t.collection().size()==120 and t.storage.size()==116 and not Jobs.sync_rewards(t).is_empty(),"全图鉴与最后一档奖励")
 	_check(t.party[0].loan and t.party[1].loan and not t.marks.has("adopted"),"野捕未替代借用")
 	for k in Jobs.MILESTONES: _check(t.marks.has("catalog_"+str(k)),"里程碑 "+str(k))
 	_check(Jobs.sync_rewards(t).is_empty(),"不重复发奖")
 	ui._save()
 	var read:=Journey.new()
 	read.restore(t.file_path)
-	_check(read.loaded and read.collection().size()==58 and read.seen.size()==58,"全图鉴重读")
+	_check(read.loaded and read.collection().size()==120 and read.seen.size()==120,"全图鉴重读")
 	_check(read.coins==t.coins,"货币重读")
 	_check(read.marks==t.marks,"委托重读")
 	_check(read.cooldowns.size()==t.cooldowns.size(),"刷新数量 %s vs %s"%[read.cooldowns,t.cooldowns])

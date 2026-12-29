@@ -1,0 +1,59 @@
+海铃镇 0.2.13  潮汐遗湾
+Godot 4.5.1.stable.official.f62fdbde1  Windows x64  Windows Desktop  内嵌 PCK
+
+结果
+源码全部 139 组通过。Windows 成品全部 135 组通过。按 tools/demo.ps1 的用例、参数和成功标志在各自的 APPDATA、LOCALAPPDATA 中分组运行。主线测试、录制和迁移均未使用玩家存档。
+首次成品回归有一处旧测试 p8_travel.gd 仍按 58 族和 164 阶段检查。已把该断言更新为 68 族和 194 阶段，用同一成品补跑通过。下列组数按用例名去重，源码随后完整重跑。
+压缩包解压后逐文件核对 Hailing.exe、PLAY.md、COPYRIGHT.txt、LICENSE.txt 的 SHA-256。解压后的程序另跑以下七组和两条迁移流程。
+
+P20_00 checks=234 errors=0
+P20-02 7657 checks 0 failures 0 screens
+P20_03 checks=311 errors=0
+P20_03_UI checks=119 errors=0 frames=36 shots=false
+P20_04 checks=216 errors=0
+P20_TRIP checks=287 errors=0 frames=0
+P19_ALL checks=772 errors=0
+P19_MIGRATE --write checks=2 errors=0
+P19_MIGRATE --upgrade checks=35 errors=0
+P19_MIGRATE --read checks=7 errors=0
+P20_MIGRATE --write checks=2 errors=0
+P20_MIGRATE --upgrade checks=66 errors=0
+P20_MIGRATE --read checks=66 errors=0
+
+覆盖范围
+p20_trip 以女主、预置天牛首胜和六只 20 级伙伴复测航图、七个区域、潮路收回、四枚潮印、宝箱只发一次、守礁人、水门、灯母两档、星界门与调查。脚本将人物放到交互点或出口，走游戏按键和战斗判定。地图步行可达性另由 p20_02 检查。
+解压程序实测守礁人 37 回合、普通灯母 25 回合、狂潮 59 回合、普通再战 25 回合，首胜奖励未重复发放。该固定测试队的回合数不代表一般玩家的通关时间。
+p19_all 通过临时旅行和固定投铃随机种子逐族捕获 68 族珍稀个体。自然遭遇独立抽样 P19_CHANCES 678 / 68000，配置基础值 1%。P17_CAST 为 68 族终极技试映，359 项检查，15861 帧。
+p19_migrate 用 0.2.11 写 V13，p20_migrate 用 0.2.12 写 V14。各由解压后的 0.2.13 分两次启动升级和重读。样本包含旧伙伴、昵称、预设和地图标记。V14 另含 58 族珍稀收藏、寻踪与异动，升级后检查收藏锁定、潮位计时和原件备份。原件与 .p18.bak、.p19.bak 分别逐字节相同。
+首领采用 A 碧阙悬灯。实机短片由 tests/p20_preview.gd 在成品中分镜录制，使用控制台临时队伍和站点跳转，1280×720，30 帧每秒，836 帧，无声。第二世界本版只记录星界门位置。
+
+复跑（项目根目录 PowerShell 7）
+$godot = (Resolve-Path '.tools/godot/Godot_v4.5.1-stable_win64_console.exe').Path
+./tools/demo.ps1 -TestOnly -Godot $godot
+安装相同版本的 Windows 导出模板后去掉 -TestOnly，执行导入、源码测试、导出和成品回归。
+单独复跑旅程或迁移时新开终端，将以下环境变量仅用于该测试进程。
+$env:APPDATA = (New-Item -ItemType Directory -Path (Join-Path $env:TEMP ([guid]::NewGuid().ToString()))).FullName
+$env:LOCALAPPDATA = $env:APPDATA
+& $godot --headless --path game --quit-after 2400 --script ../tests/p20_trip.gd
+$id = [DateTime]::UtcNow.Ticks.ToString()
+$scriptFile = (Resolve-Path 'tests/p20_migrate.gd').Path
+foreach ($step in '--write','--upgrade','--read') {
+    $version = if ($step -eq '--write') {'0.2.12'} else {'0.2.13'}
+    $exe = (Resolve-Path "build/Hailing-v$version/Hailing.exe").Path
+    $log = Join-Path $env:APPDATA ("migration"+$step+".log")
+    $proc = Start-Process -FilePath $exe -ArgumentList @('--headless','--quit-after','120','--script',$scriptFile,'--log-file',$log,'--',$step,$id) -WindowStyle Hidden -Wait -PassThru
+    Get-Content -LiteralPath $log -Tail 3
+    if ($proc.ExitCode -or !(Select-String -LiteralPath $log -Pattern 'P20_MIGRATE .* errors=0')) { throw $step }
+}
+V13 的复跑把脚本换成 p19_migrate.gd，旧版号改成 0.2.11，成功标记换成 P19_MIGRATE。
+
+SHA-256
+0A8C155227758A79B103DD6EACFC3183A09D3553345C6A1A170C279CE75A4A99  build/Hailing-v0.2.13/Hailing.exe  445751200 bytes
+C5BB1F87A688E2A3D664F06F9735B9277280C0473DCB81A4F98E3B3F817344C2  build/Hailing-v0.2.13-Windows.zip  382941995 bytes
+28762A2630DF77705AA8926D17DC60C7A67A11E90987A84362CDEDCC84D728EB  build/Hailing-v0.2.13-preview.mp4  21640472 bytes
+
+源码通过清单
+awake-01 awake-02 awake-03 awake-04 awake-bui awake-chart awake-guide awake-inspect awake-run awake-sky awake-tour battle battle-speed bay-adventure bay-medusa bay-medusa-hud bay-route bay-warehouse bay-world care-01 care-03 care-04 care-balance care-tour coast-combat coast-save coast-trip coast-world cup-02 cup-03 cup-04 cup-cup cup-filter cup-lab cup-ladder cup-paths cup-tour cup-ui dive-01 dive-02 dive-03 dive-04 dive-audio dive-bui dive-chart dive-run dive-tour duel-art duel-motion duel-playtest duel-rules glass-coast_moves glass-crest glass-families glass-panels glass-travel habitat-01 habitat-02 habitat-03 habitat-04 habitat-collection habitat-guide habitat-hidden habitat-tour hunt-all hunt-battle hunt-field hunt-guide hunt-natural hunt-rules hunt-trip isle-02 isle-03 isle-03_balance isle-04 isle-atlas isle-bui isle-console isle-isle isle-tour lamps life-01 life-02 life-03 life-04 life-guide life-hud life-jobs life-rooms life-tour motion-room movement p4-art p4-gallery p4-growth p4-integration p4-rules playtest prairie rare-integration rare-performance rare-room rare-trails rare-trip runner rust-01 rust-02 rust-03 rust-04 rust-bui rust-bui-art rust-cast rust-field rust-guide rust-map rust-route skill-ink sliding tactics-01 tactics-02 tactics-03 tactics-04 tactics-difficulty tactics-field tactics-tour trial-feedback vault-combat vault-menus vault-save vault-trip vault-world wave-art wave-gallery wave-reviews wave-rules wave-trip wave2-rules wild-turns world
+
+Windows 成品通过清单
+release-awake-01 release-awake-02 release-awake-03 release-awake-04 release-awake-bui release-awake-chart release-awake-guide release-awake-inspect release-awake-run release-awake-sky release-awake-tour release-battle-speed release-bay-adventure release-bay-medusa release-bay-medusa-hud release-bay-route release-bay-warehouse release-bay-world release-care-01 release-care-03 release-care-04 release-care-balance release-care-tour release-coast-combat release-coast-read release-coast-save release-coast-world release-coast-write release-cup-02 release-cup-03 release-cup-04 release-cup-cup release-cup-filter release-cup-lab release-cup-ladder release-cup-paths release-cup-tour release-cup-ui release-dive-01 release-dive-02 release-dive-03 release-dive-04 release-dive-audio release-dive-bui release-dive-chart release-dive-run release-dive-tour release-duel release-glass-coast_moves release-glass-crest release-glass-families release-glass-panels release-glass-travel release-habitat-01 release-habitat-02 release-habitat-03 release-habitat-04 release-habitat-collection release-habitat-guide release-habitat-hidden release-habitat-tour release-hunt-all release-hunt-battle release-hunt-field release-hunt-guide release-hunt-natural release-hunt-rules release-hunt-trip release-isle-02 release-isle-03 release-isle-03_balance release-isle-04 release-isle-atlas release-isle-bui release-isle-console release-isle-isle release-isle-tour release-life-01 release-life-02 release-life-03 release-life-04 release-life-guide release-life-hud release-life-jobs release-life-rooms release-life-tour release-motion release-motion-room release-p4 release-p4-read release-prairie release-rare-integration release-rare-performance release-rare-read release-rare-room release-rare-trails release-rare-write release-resume release-reviews-read release-reviews-write release-rust-01 release-rust-02 release-rust-03 release-rust-04 release-rust-bui release-rust-bui-art release-rust-cast release-rust-field release-rust-guide release-rust-map release-rust-route release-skill-ink release-sliding release-tactics-01 release-tactics-02 release-tactics-03 release-tactics-04 release-tactics-difficulty release-tactics-field release-tactics-tour release-test release-trial-feedback release-vault-combat release-vault-menus-read release-vault-menus-write release-vault-save release-vault-trip-read release-vault-trip-write release-vault-world release-wave release-wave-art release-wave-gallery release-wave-rules release-wave2-rules release-wild-turns

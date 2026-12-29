@@ -1,5 +1,5 @@
 extends SceneTree
-## 远征规则回归。-- --audit 追加 58 组同阵容的路线和鲸战对照，全部数据只在内存中。
+## 远征规则回归。-- --audit 追加 88 组同阵容的路线和鲸战对照，全部数据只在内存中。
 const Duel = preload("res://battle/duel.gd")
 const Runner = preload("res://battle/runner.gd")
 const Whale = preload("res://battle/whale.gd")

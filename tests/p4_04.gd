@@ -91,7 +91,7 @@ func _growth() -> bool:
 	u.hp = 0
 	Growth.award(u, 999999)
 	Growth.award(u, 10)
-	_check(u.level == 20 and u.xp == 0 and u.hp == 0 and Growth.free_points(u) == 6, "满级封顶，保留洗点所得且不复活")
+	_check(u.level == 40 and u.xp == 0 and u.hp == 0 and Growth.free_points(u) == 6, "满级封顶，保留洗点所得且不复活")
 	_check(Growth.equip(u, 1, 7), "高级技能可用")
 	return true
 
@@ -148,10 +148,10 @@ func _roster() -> bool:
 	var j := Journey.new()
 	for id in ["reed", "lamp", "crag", "oat"]: j.party.append(_unit(id))
 	var rival := _unit("ray")
-	Growth.award(rival, 210)
+	Growth.award(rival, 486)
 	Growth.refund(rival)
 	Growth.equip(rival, 0, 4)
-	for i in 15: _check(Growth.spend(rival, 1 if i==0 else 2), "高等级捕获样本加点")
+	for i in 27: _check(Growth.spend(rival, 1 if i==0 else 2), "高等级捕获样本加点")
 	rival.hp = 17
 	# 捕获时已过首个进化等级。比较进化后的派生数值，同时逐项核对原始成长记录。
 	var original := rival.duplicate(true)
@@ -162,6 +162,7 @@ func _roster() -> bool:
 	_check(j.finish(state).contains("仓库") and j.party.size() == 6 and j.storage.size() == 1, "满队捕获送入仓库")
 	var stored: Dictionary = j.storage[0]
 	expected.loan = false
+	expected.captured = {"zone":j.zone,"level":original.level,"date":Time.get_date_string_from_system()}
 	_check(stored == expected and stored.stage == 1 and stored.art == "ray_1" and stored.max_hp > original.max_hp,
 			"按进化后形态重算面板")
 	for key in ["id", "level", "xp", "iv", "points", "trait", "moves", "hp"]:
@@ -255,7 +256,7 @@ func _migration() -> bool:
 	restored.restore(path)
 	_check(restored.loaded and restored.party == j.party and restored.storage == j.storage, "全量读回成长，个体和词条不重抽")
 	var healthy := FileAccess.get_file_as_string(path)
-	u.points[0] = 100
+	u.points[0] = 118
 	_check(not j.save() and FileAccess.get_file_as_string(path) == healthy, "非法新数据不能覆盖健康存档")
 	_write("{")
 	restored.restore(path)
@@ -270,7 +271,7 @@ func _invalid() -> bool:
 	_check(j.save(), "新建测试档")
 	var data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(path))
 	var original := j.party.duplicate(true)
-	for invalid in [{"level": 21}, {"level": 1.5}, {"xp": 30}, {"hp": 101}, {"hp": 0},
+	for invalid in [{"level": 41}, {"level": 1.5}, {"xp": 30}, {"hp": 101}, {"hp": 0},
 			{"iv": [0, 0, 0, 0, 0, -1]}, {"points": [0, 0, 0, 0, 1, 0]}, {"trait": "未知"},
 			{"moves": [0, 0, 2, 3]}, {"moves": [0, 1, 2, 4]}, {"id": "beacon"},
 			{"level": 5, "moves": [1, 6, 3, 5]}, {"level": 2, "points": [1, 1, 1, 1, 0, 0]}]:

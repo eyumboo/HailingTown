@@ -1,14 +1,20 @@
 extends RefCounted
 ## 只读场上公开信息。玩家自动行动不会消耗道具、捕获或逃跑。
 const Ultimate = preload("ultimate.gd")
+const Battle = preload("battle.gd")
 const Whale = preload("whale.gd")
 const Reactor = preload("reactor.gd")
 const Beetle = preload("beetle.gd")
+const Medusa = preload("medusa.gd")
+const SkyBoss = preload("sky_boss.gd")
+const OrchidBoss = preload("orchid_boss.gd")
+const HourBoss = preload("hour_boss.gd")
 
 var changes := 0
 var cooldown := 0
 var heals := [0,0]
 var _exchange := 0
+var _player_auto := false
 
 
 func _init(size: int) -> void:
@@ -20,6 +26,7 @@ func record(event: Dictionary) -> void:
 	if event.get("ultimate",false) and event.kind == "support":
 		heals[event.side] += 1
 	if event.side != 0: return
+	_player_auto = false
 	if event.kind in ["switch","relay"]:
 		changes -= 1
 		cooldown = 2
@@ -27,22 +34,45 @@ func record(event: Dictionary) -> void:
 		cooldown = maxi(0,cooldown-1)
 
 
-## 双方久战时，不再按治疗量给招式加分。尤其在只有防御免费的镜像对阵中，
-## 反复护盾与吸血会抵消全部输出。仍按原费用出招，若均不可用就正常回能。
+## 镜像长局中，双方若都选回血攻击，实际减少的总血量等于伤害减去回血。
+## 能直接击倒时仍按伤害优先。仅用于自动选招，不改变任何招式或费用。
+func _progress(move: Dictionary, hp: int, duel: bool) -> int:
+	if not duel or move.damage >= hp: return move.damage
+	return move.damage - move.get("heal",0)
+
+
 func _pressure(d, side: int) -> Dictionary:
 	var options: Array = d._choices(side)
+	# 只处理普通训练师的双自动长局。手动选招、远征和副本沿用原有策略。
+	var duel: bool = (side == 0 or _player_auto) and not d._dive and d._vault.is_empty()
+	var state: Dictionary = d._battle.state()
+	var foe: Dictionary = d._teams[1-side][state.active[1-side]]
 	var best := -1
-	var damage := -1
+	var guard := -1
+	var cheap := -1
+	var progress := -1
 	for i in mini(4,options.size()):
 		var move: Dictionary = options[i]
-		if not move.enabled or move.kind != "attack": continue
-		if move.damage > damage or (move.damage == damage and move.cost < options[best].cost):
+		if not move.enabled: continue
+		if move.kind == "guard": guard = i
+		if move.kind != "attack": continue
+		if cheap < 0 or move.cost < options[cheap].cost: cheap = i
+		var score := _progress(move,foe.hp,duel)
+		if best < 0 or score > progress or (score == progress and move.cost < options[best].cost):
 			best = i
-			damage = move.damage
+			progress = score
 	if d._awakening.charge[side] == Ultimate.MAX_CHARGE:
 		var ult: Dictionary = d.ultimate(side)
-		if ult.get("enabled",false) and ult.kind == "attack" and ult.damage > damage:
+		if ult.get("enabled",false) and ult.kind == "attack" and _progress(ult,foe.hp,duel) > progress:
 			return d.resolve_ultimate(side)
+	if duel and guard >= 0 and progress < foe.hp:
+		# 空能时直接回防，避免退回常规策略重新选中刚排除的治疗招。
+		if best < 0: return d.resolve(side,guard)
+		# 防御只挡一击。没有免费攻击时，攒够两击再用低费招破防。
+		if foe.guard and d._teams[side][state.active[side]].guard and options[cheap].cost > 0:
+			var ep: int = state.ep[side][state.active[side]]
+			var need: int = options[cheap].cost * 2
+			if need <= Battle.MAX_EP: return d.resolve(side,guard if ep < need else cheap)
 	return d.resolve(side,best) if best >= 0 else {}
 
 
@@ -92,10 +122,14 @@ func _awaken(d, side: int, chosen: Dictionary, hp: int) -> bool:
 
 
 func _boss_target(boss) -> int:
+	if boss is HourBoss: return boss.auto_target()
+	if boss is Medusa:
+		if boss.parts[Medusa.ECHO].hp > 0: return Medusa.ECHO
+		return Medusa.ARM if boss.parts[Medusa.ARM].hp > 0 else 0
 	if boss is Whale:
 		if boss.parts[1].hp > 0: return 1
 		return 0
-	if boss is Reactor or boss is Beetle:
+	if boss is Reactor or boss is Beetle or boss is SkyBoss or boss is OrchidBoss:
 		for part in [1,2]:
 			if boss.parts[part].hp > 0: return part
 		return 0
@@ -131,6 +165,13 @@ func _trainer(d) -> Dictionary:
 
 
 func act(d, side: int) -> Dictionary:
+	var event := _act(d,side)
+	# record 也接收手动操作，只有实际通过自动入口结算后才标记本次行动。
+	if side == 0 and not event.is_empty(): _player_auto = true
+	return event
+
+
+func _act(d, side: int) -> Dictionary:
 	if _exchange >= 24 and d._mode == d.Mode.TRAINER and not d._warden:
 		var direct := _pressure(d,side)
 		if not direct.is_empty(): return direct

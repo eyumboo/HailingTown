@@ -39,8 +39,8 @@ func reset() -> void:
 	_clear()
 
 
-func start_wild(party: Array, species: String, level := 1) -> void:
-	_duel.start_wild(party, species, level)
+func start_wild(party: Array, species: String, level := 1, is_rare := false) -> void:
+	_duel.start_wild(party, species, level, is_rare)
 	_clear(true)
 
 
@@ -68,6 +68,30 @@ func start_beetle(team: Array, hard := false, weakened := false) -> void:
 	if not _duel._valid_team(team): return
 	_duel.start_beetle(team,hard,weakened)
 	_clear(true)
+
+
+func start_medusa(party: Array, hard := false, tide := 1) -> bool:
+	if not _duel.start_medusa(party,hard,tide): return false
+	_clear(true)
+	return true
+
+
+func start_hour_boss(allies: Array, hard := false) -> bool:
+	if not _duel.start_hour_boss(allies,hard): return false
+	_clear(true)
+	return true
+
+
+func start_orchid_boss(allies: Array, hard := false) -> bool:
+	if not _duel.start_orchid_boss(allies,hard): return false
+	_clear(true)
+	return true
+
+
+func start_sky_boss(allies: Array, hard := false) -> bool:
+	if not _duel.start_sky_boss(allies,hard): return false
+	_clear(true)
+	return true
 
 
 func start_dive(team: Array, rivals: Array, boons: Array = [], difficulty: int = 0) -> bool:

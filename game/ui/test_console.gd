@@ -7,8 +7,12 @@ const Roster=preload("res://art/duel/roster.gd")
 const Species=preload("res://battle/species.gd")
 const Habitats=preload("res://core/habitats.gd")
 const TABS:=["地点跳转","测试指令","精灵试用"]
+const BLOOM:=Rect2(504,585,138,38)
+const AMBER:=Rect2(650,585,138,38)
+const LEGENDS:=Rect2(796,585,138,38)
 const RIDGE:=Rect2(547,52,142,43)
 const RARE:=Rect2(697,52,133,43)
+const SEEK:=Rect2(938,488,202,38)
 const HELP:=["主线起点与补给","道岔与可驾驶矿车","风铃支路","移动升降台","打捞与守卫","冰晶支路","配电与断电","天牛与档案","直接备战","恢复全部站点","试用对应属性","开放过载挑战"]
 const NOTES:=["喷泉广场","风车与暖石坡","贝壳浅湾","青岚与花径","双钟与巨龟","乘客与委托","站台电源","黑砂与暗洞","扳道与风车","两条检修路","接地与精英","轰雷巨鹿","海铃杯","雾礁岛专列","鉴定与收养","装备选购","隐藏水道","隐秘林冠"]
 const SIM:=Rect2(653,119,167,45)
@@ -72,7 +76,8 @@ func _send(i:int) -> void:
 	taken=true
 	trip.page=page
 	trip.index=selected
-	if i<=-2: chosen.emit(1-i,0,lvl)
+	if i==-7: chosen.emit(8,selected,lvl)
+	elif i<=-2: chosen.emit(1-i,0,lvl)
 	elif i==-1: chosen.emit(1,6,lvl)
 	elif page==3: chosen.emit(6,i,lvl)
 	else: chosen.emit(page,i,lvl)
@@ -89,12 +94,22 @@ func handle(event:InputEvent) -> void:
 		var key:int=event.keycode
 		var stride:int=[3,2,4,3][page]
 		match key:
+			KEY_F1:
+				taken=true
+				chosen.emit(11,0,40)
+			KEY_F9: _send(-12)
+			KEY_F6: _send(-13)
+			KEY_F7: _send(-11)
+			KEY_F4: _send(-9)
+			KEY_0,KEY_KP_0: _send(-8)
 			KEY_F2,KEY_ESCAPE: closed.emit()
 			KEY_4,KEY_KP_4: _send(-2)
 			KEY_5,KEY_KP_5: _send(-3)
 			KEY_6,KEY_KP_6: _send(-4)
 			KEY_7,KEY_KP_7: _choose(3)
 			KEY_8,KEY_KP_8,KEY_R: _send(-6)
+			KEY_9,KEY_KP_9:
+				if page==2: _send(-7)
 			KEY_TAB: _choose(posmod(page+(-1 if event.shift_pressed else 1),4))
 			KEY_LEFT,KEY_A: selected=posmod(selected-1,_total())
 			KEY_RIGHT,KEY_D: selected=posmod(selected+1,_total())
@@ -107,7 +122,7 @@ func handle(event:InputEvent) -> void:
 			KEY_E,KEY_PAGEDOWN:
 				if page==2: _family_page(1)
 			KEY_MINUS,KEY_KP_SUBTRACT: lvl=maxi(1,lvl-1)
-			KEY_EQUAL,KEY_PLUS,KEY_KP_ADD: lvl=mini(20,lvl+1)
+			KEY_EQUAL,KEY_PLUS,KEY_KP_ADD: lvl=mini(Trip.Growth.MAX_LEVEL,lvl+1)
 			_:
 				if key>=KEY_1 and key<=KEY_3: _choose(key-KEY_1)
 		cursor=Vector2(-1,-1)
@@ -119,7 +134,11 @@ func handle(event:InputEvent) -> void:
 			if BACK.has_point(cursor): closed.emit()
 			elif RIDGE.has_point(cursor): _choose(3)
 			elif RARE.has_point(cursor): _send(-6)
+			elif page==2 and SEEK.has_point(cursor): _send(-7)
 			elif EXIT.has_point(cursor): _send(-1)
+			elif AMBER.has_point(cursor): _send(-12)
+			elif LEGENDS.has_point(cursor): _send(-13)
+			elif BLOOM.has_point(cursor): _send(-11)
 			elif APPLY.has_point(cursor): _send(selected)
 			elif page!=2 and SIM.has_point(cursor): _send(-2)
 			elif page!=2 and SCREENING.has_point(cursor): _send(-3)
@@ -127,7 +146,7 @@ func handle(event:InputEvent) -> void:
 			elif page==2 and PREV.has_point(cursor): _family_page(-1)
 			elif page==2 and NEXT.has_point(cursor): _family_page(1)
 			elif page==2 and LESS.has_point(cursor): lvl=maxi(1,lvl-1)
-			elif page==2 and MORE.has_point(cursor): lvl=mini(20,lvl+1)
+			elif page==2 and MORE.has_point(cursor): lvl=mini(Trip.Growth.MAX_LEVEL,lvl+1)
 			else:
 				for i in 3:
 					if _tab(i).has_point(cursor):
@@ -161,7 +180,7 @@ func _draw() -> void:
 	if page==2:
 		command(PREV,"Q","‹",false,PREV.has_point(cursor))
 		command(NEXT,"E","›",false,NEXT.has_point(cursor))
-		caption("图鉴   %d / 3"%(base/20+1),Vector2(970,144),18,TIDE)
+		caption("图鉴   %d / %d"%[base/20+1,ceili(_total()/20.)],Vector2(970,144),18,TIDE)
 		tile(Rect2(908,181,262,356),false,false,GLASS)
 		tab_key(LESS,"−",false)
 		tab_key(MORE,"+",false)
@@ -169,13 +188,11 @@ func _draw() -> void:
 		var id:String=Habitats.IDS[selected]
 		var sample:=Species.make(id)
 		sample.level=lvl
-		sample.stage=0
-		for step in Trip.Forms.sequence(id):
-			if lvl>=Trip.Forms.threshold(id,step.from): sample.stage=step.to
+		sample.stage=Trip.sample_stage(id,lvl)
 		Trip.Growth.ensure(sample)
 		CoastHud.icon(self,sample,Vector2(1039,340),Vector2(219,166))
 		caption(sample.name,Vector2(1039,453),23,TEXT)
-		caption("− / +  调整试用等级",Vector2(1039,498),17,SUB)
+		command(SEEK,"9","专属列传" if id in Habitats.TALES else "珍稀遭遇",true,SEEK.has_point(cursor),17)
 	else:
 		tab_key(SIM,"4    模拟对战",false)
 		tab_key(SCREENING,"5    终极技试映",false)
@@ -203,6 +220,10 @@ func _draw() -> void:
 	divider(92,568,1080)
 	var line:String="跳转至 "+Trip.LABELS[selected]+"   ·   忽略解锁条件" if page==0 else Trip.DESCRIPTIONS[selected] if page==1 else "临时加入首发，满队时最后一位转入测试仓库。"
 	if page==3: line="跳转会补齐前置条件。重置只影响测试副本中的群山与能力点。"
-	caption(line,Vector2(500,606),fit_px(line,770,19),TEXT)
-	caption(location+"    ·    测试仅在内存中进行，Backspace 还原正式档",Vector2(503,640),16,SUB)
+	if page==2: line="Enter 普通试用，9 打开列传体验" if Habitats.IDS[selected] in Habitats.TALES else "− / + 调级，Enter 试用，9 体验珍稀"
+	caption(line,Vector2(286,604),fit_px(line,398,18),TEXT)
+	caption(location+"    ·    0 遗湾  /  F4 群岛  /  F1 重逢全开   ·   Backspace 还原",Vector2(503,640),16,SUB)
+	command(BLOOM,"F7","巨兽腹地",false,BLOOM.has_point(cursor),15)
+	command(AMBER,"F9","琥珀沙海",false,AMBER.has_point(cursor),15)
+	command(LEGENDS,"F6","精灵列传",false,LEGENDS.has_point(cursor),15)
 	command(APPLY,"Enter",["跳转","执行","试用","执行"][page],true,APPLY.has_point(cursor),20)

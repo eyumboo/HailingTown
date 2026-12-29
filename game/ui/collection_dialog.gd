@@ -7,7 +7,8 @@ const Collection := preload("../core/collection.gd")
 const Journey := preload("../core/journey.gd")
 const Growth := preload("../battle/growth.gd")
 const Roster := preload("../art/duel/roster.gd")
-enum Kind { ORGANIZE, RENAME, COMPARE }
+const Catalog := preload("../art/rare/catalog.gd")
+enum Kind { ORGANIZE, RENAME, COMPARE, SEARCH, APPEARANCE }
 const APPLY := Rect2(770,553,214,52)
 const CANCEL := Rect2(562,553,184,52)
 const RESET := Rect2(295,553,196,52)
@@ -15,26 +16,32 @@ const SAVE_NAME := Rect2(656,412,213,51)
 const CANCEL_NAME := Rect2(411,412,213,51)
 const COMPARE_BACK := Rect2(949,59,174,46)
 const ROWS := ["排列方式", "排列方向", "等级", "属性", "种族", "进化阶段", "收藏状态",
-	"定位", "天赋", "词条", "技能效果", "接力技能"]
+	"定位", "天赋", "词条", "技能效果", "接力技能", "普通与珍稀"]
 const ADVANCED := 7
 var kind: Kind
 var draft := Collection.new()
 var cursor := 0
 var choices := {}
 var storage: Array
+var duplicate_counts := {}
 var unit: Dictionary
 var other: Dictionary
 var edit: LineEdit
 var problem := ""
+var form := {}
+var revealed := false
 
 
-func organize(source: Array, current: Collection) -> void:
+func organize(source: Array, current: Collection, duplicates := {}) -> void:
 	kind = Kind.ORGANIZE
 	storage = source
+	duplicate_counts = duplicates
 	draft.sort_by = current.sort_by
 	draft.descending = current.descending
 	draft.filters = current.filters.duplicate()
 	draft.favorites = current.favorites
+	draft.appearance = current.appearance
+	draft.query = current.query
 	for field in Collection.FIELDS:
 		var values := {}
 		for member in storage:
@@ -55,14 +62,23 @@ func organize(source: Array, current: Collection) -> void:
 func rename_unit(member: Dictionary) -> void:
 	kind = Kind.RENAME
 	unit = member
+	_text_box(member.name,member.get("nickname",""),Journey.NICK_LIMIT)
+
+
+func search(current: String) -> void:
+	kind = Kind.SEARCH
+	_text_box("输入原名、家族名或昵称",current,24)
+
+
+func _text_box(placeholder: String, initial: String, limit: int) -> void:
 	edit = LineEdit.new()
 	add_child(edit)
 	edit.position = Vector2(430,306)
 	edit.size = Vector2(420,50)
-	edit.max_length = Journey.NICK_LIMIT
+	edit.max_length = limit
 	edit.alignment = HORIZONTAL_ALIGNMENT_CENTER
-	edit.placeholder_text = member.name
-	edit.text = member.get("nickname","")
+	edit.placeholder_text = placeholder
+	edit.text = initial
 	edit.clear_button_enabled = true
 	edit.add_theme_stylebox_override("normal", StyleBoxEmpty.new())
 	edit.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
@@ -81,7 +97,7 @@ func rename_unit(member: Dictionary) -> void:
 func _save_name() -> void:
 	if is_queued_for_deletion(): return
 	var value := edit.text.strip_edges()
-	if not Journey.valid_nickname(value):
+	if kind == Kind.RENAME and not Journey.valid_nickname(value):
 		problem = "请使用单行文字，最多 %d 字。" % Journey.NICK_LIMIT
 		queue_redraw()
 		return
@@ -92,6 +108,17 @@ func compare(a: Dictionary, b: Dictionary) -> void:
 	kind = Kind.COMPARE
 	unit = a
 	other = b
+	queue_redraw()
+
+
+func appearance(member: Dictionary, hunt) -> void:
+	kind = Kind.APPEARANCE
+	unit = member
+	var stage: int = member.get("stage",0)
+	form = Catalog.get_form(member.id,stage)
+	# 沿用珍稀图鉴逐阶段公开的范围，查看外观不登记发现。
+	revealed = member.get("rare",false) or hunt.caught.get(member.id,-1) >= stage \
+		or (stage == 0 and hunt.seen.has(member.id))
 	queue_redraw()
 
 
@@ -106,6 +133,7 @@ func _step(direction: int) -> void:
 			draft.descending = draft.sort_by == 1
 		1: draft.descending = not draft.descending
 		6: draft.favorites = not draft.favorites
+		12: draft.appearance = posmod(draft.appearance + direction, Collection.FORMS.size())
 		_:
 			var field: String = Collection.FIELDS[cursor-2 if cursor < ADVANCED else cursor-3]
 			var keys: Array = choices[field]
@@ -118,14 +146,14 @@ func _step(direction: int) -> void:
 func handle(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo:
 		var key: Key = event.keycode
-		if kind == Kind.RENAME and edit.has_ime_text(): return
+		if edit and edit.has_ime_text(): return
 		if key == KEY_ESCAPE:
 			closed.emit(false)
 			return
-		if kind == Kind.RENAME:
+		if edit:
 			if key in [KEY_ENTER,KEY_KP_ENTER]: _save_name()
 			return
-		if key in [KEY_ENTER,KEY_KP_ENTER,KEY_SPACE] or (kind == Kind.COMPARE and key == KEY_C):
+		if key in [KEY_ENTER,KEY_KP_ENTER,KEY_SPACE] or (kind == Kind.COMPARE and key == KEY_C) or (kind == Kind.APPEARANCE and key == KEY_Y):
 			closed.emit(true)
 			return
 		if kind != Kind.ORGANIZE: return
@@ -147,10 +175,10 @@ func handle(event: InputEvent) -> void:
 					_step(1 if event.button_index == MOUSE_BUTTON_WHEEL_DOWN else -1)
 		return
 	match kind:
-		Kind.RENAME:
+		Kind.RENAME, Kind.SEARCH:
 			if SAVE_NAME.has_point(pos): _save_name()
 			elif CANCEL_NAME.has_point(pos): closed.emit(false)
-		Kind.COMPARE:
+		Kind.COMPARE, Kind.APPEARANCE:
 			if COMPARE_BACK.has_point(pos): closed.emit(false)
 		Kind.ORGANIZE:
 			if APPLY.has_point(pos): closed.emit(true)
@@ -170,14 +198,17 @@ func _draw() -> void:
 	draw_rect(VIEW,SCRIM)
 	match kind:
 		Kind.ORGANIZE: _draw_filters()
-		Kind.RENAME:
+		Kind.RENAME, Kind.SEARCH:
 			shell(Rect2(365,214,550,292))
-			caption("为%s取昵称" % unit.name,Vector2(640,263),26,TEXT)
+			var searching := kind == Kind.SEARCH
+			caption("搜索仓库" if searching else "为%s取昵称" % unit.name,Vector2(640,263),26,TEXT)
 			tile(Rect2(410,301,460,60),true)
-			caption(problem if problem else "最多 %d 字，留空恢复原名" % Journey.NICK_LIMIT,Vector2(640,384),17,RUST if problem else SUB)
+			var help := "可搜任一进化阶段的名字，留空清除搜索。" if searching else "最多 %d 字，留空恢复原名" % Journey.NICK_LIMIT
+			caption(problem if problem else help,Vector2(640,384),17,RUST if problem else SUB)
 			command(CANCEL_NAME,"Esc","取消")
-			command(SAVE_NAME,"Enter","保存",true)
+			command(SAVE_NAME,"Enter","搜索" if searching else "保存",true)
 		Kind.COMPARE: _draw_comparison()
+		Kind.APPEARANCE: _draw_appearance()
 
 
 func _draw_filters() -> void:
@@ -185,6 +216,7 @@ func _draw_filters() -> void:
 	caption("整理仓库",Vector2(212,91),26,TEXT)
 	var count := 0
 	for member in storage:
+		if not duplicate_counts.is_empty() and duplicate_counts.get(member.id,0)<2: continue
 		if draft.matches(member): count += 1
 	caption("↑ ↓ 选项     ← → 切换     Q / E 换列",Vector2(633,91),17,SUB)
 	badge(Rect2(945,73,198,36),"符合  %d / %d" % [count,storage.size()],MINT,17)
@@ -198,6 +230,7 @@ func _draw_filters() -> void:
 			if last != label: label += "  →  "+last
 		values.append(label)
 	values.insert(6,"仅收藏" if draft.favorites else "全部")
+	values.append(Collection.FORMS[draft.appearance])
 	for i in ROWS.size():
 		var rect := _row(i)
 		tile(rect,cursor == i)
@@ -207,12 +240,56 @@ func _draw_filters() -> void:
 		cap(Rect2(x+130,y-15,36,30),"‹",false,21)
 		caption(values[i],Vector2(x+301,y),fit_px(values[i],256,18),TIDE)
 		cap(Rect2(x+438,y-15,36,30),"›",false,21)
-	plaque(Rect2(655,427,488,99),WASH,8)
-	caption("技能效果只看已装备的四招。",Vector2(899,458),17,TIDE)
-	caption("接力按当前选择筛选，未选时使用本族默认招式。",Vector2(899,492),16,SUB)
+	plaque(Rect2(655,481,488,46),WASH,8)
+	caption("按已装备招式和当前接力筛选，未选接力时使用默认招式。",Vector2(899,504),15,SUB)
 	command(RESET,"R","全部重置")
 	command(CANCEL,"Esc","取消")
 	command(APPLY,"Enter","应用",true)
+
+
+func _draw_appearance() -> void:
+	shell(Rect2(119,35,1042,645))
+	caption("外观与来历",Vector2(246,82),26,TEXT)
+	var title := "%s  ·  %s  ·  Lv.%d" % [Collection.label(unit),unit.name,unit.level] if unit.get("nickname","") else "%s  ·  Lv.%d" % [unit.name,unit.level]
+	caption(title,Vector2(640,82),fit_px(title,525,22),TIDE)
+	command(COMPARE_BACK,"Esc","返回")
+	if form.is_empty():
+		caption("暂无同族外观记录",Vector2(640,301),21,SUB)
+	else:
+		for side in 2:
+			var rare := side == 1
+			var chosen := rare == bool(unit.get("rare",false))
+			var tint := SUN if rare else MINT
+			var ink := RUST if rare else TIDE
+			var x := 393 + side*494
+			tile(Rect2(x-235,123,470,323),chosen,false,PALE)
+			var label := "普通形态"
+			if rare: label = "珍稀 · " + str(form.title) if revealed else "珍稀形态"
+			caption(label,Vector2(x,156),fit_px(label,285,20),ink)
+			if chosen: badge(Rect2(x+142,142,74,28),"当前",tint,15,ink)
+			var portrait: Texture2D = form.rare if rare else form.normal
+			var size := portrait.get_size()
+			size *= minf(380.0/size.x,229.0/size.y)
+			var at := Vector2(x,304)
+			medallion(at,105,tint)
+			var color := TEXT if rare and not revealed else Color.WHITE
+			draw_texture_rect(portrait,Rect2(at-size/2,size),false,color)
+			if rare and not revealed: caption("?",at,46,FOAM)
+		var tip := str(form.story) if revealed else "与珍稀伙伴相遇可见初形，捕获并进化后可查看后续形态。"
+		caption(tip,Vector2(640,474),fit_px(tip,940,18,regular),SUB,regular)
+	divider(161,504,958)
+	var record: Dictionary = unit.get("captured",{})
+	if record.is_empty():
+		var reason := "研究所借用伙伴，没有野外捕获记录。" if unit.get("loan",false) else "这位伙伴没有留下野外捕获记录。"
+		caption(reason,Vector2(640,580),19,SUB)
+	else:
+		var labels := ["捕获地点","捕获日期","捕获等级"]
+		var values := [Collection.capture_place(record.zone),record.date,"Lv.%d" % record.level]
+		for i in 3:
+			var x := 317 + i*323
+			plaque(Rect2(x-151,532,302,109),WASH,8)
+			caption(labels[i],Vector2(x,561),17,SUB)
+			caption(values[i],Vector2(x,606),fit_px(values[i],277,24),TIDE)
 
 
 func _draw_comparison() -> void:
@@ -225,7 +302,7 @@ func _draw_comparison() -> void:
 		var x := 354 if side == 0 else 926
 		var ink := TIDE if side == 0 else RUST
 		var tint := MINT if side == 0 else SUN
-		var portrait := Roster.texture(member.art)
+		var portrait := preload("unit_portrait.gd").texture(member)
 		var size := portrait.get_size()
 		size *= minf(134.0/size.x,107.0/size.y)
 		medallion(Vector2(x-115,174),51,tint)
@@ -245,6 +322,8 @@ func _draw_comparison() -> void:
 		for i in 2:
 			var item: Dictionary = member.talent if i == 0 else member["trait"]
 			var y := 548 + i*58
-			badge(Rect2(x-181,y-16,66,32),"天赋" if i == 0 else "词条",tint,16,ink)
+			var enhanced: bool = i == 0 and item.get("enhanced",false)
+			var tag := ("天赋+" if enhanced else "天赋") if i == 0 else "词条"
+			badge(Rect2(x-181,y-16,66,32),tag,SUN if enhanced else tint,16,RUST if enhanced else ink)
 			var text := "%s  ·  %s" % [item.name,item.desc]
 			caption(text,Vector2(x+43,y),fit_px(text,277,17),TEXT)

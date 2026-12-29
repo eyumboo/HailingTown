@@ -172,6 +172,11 @@ const PORTRAITS := {
 
 static func region(art: String, dim: Vector2) -> Rect2:
 	if art in PIXELS: return PIXELS[art]
+	if (art.begins_with("bay") or art.begins_with("sky") or (art.length() >= 5 and (art.begins_with("bud") or art.begins_with("sun")))):
+		var stage := int(art.get_slice("_",1)) if art.contains("_") else 2
+		var eye := preload("res://art/tidal/atlas.gd").eye(art.left(5),stage)
+		var edge := Vector2.ONE*minf(dim.x,dim.y)*(.64 if stage==0 else .52)
+		return Rect2((dim*eye-edge*.5).clamp(Vector2.ZERO,dim-edge),edge)
 	var frame: Vector3 = PORTRAITS.get(art,Vector3(50,50,100))
 	var center := dim*Vector2(frame.x,frame.y)*.01
 	var size := Vector2.ONE*minf(dim.x,dim.y)*frame.z*.01

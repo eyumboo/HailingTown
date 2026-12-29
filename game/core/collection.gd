@@ -3,6 +3,9 @@ extends RefCounted
 const Forms := preload("forms.gd")
 const Growth := preload("../battle/growth.gd")
 const Relay := preload("../battle/relay.gd")
+const Habitats := preload("habitats.gd")
+const Ridge := preload("rust_line.gd")
+const FORMS := ["全部", "普通", "珍稀"]
 const ORDER := ["入库", "等级", "属性", "种族", "阶段"]
 const FIELDS := ["level", "element", "id", "stage", "role", "talent", "trait", "effect", "relay"]
 const STAGES := ["初形", "中形", "终形"]
@@ -18,10 +21,44 @@ var sort_by := 0
 var descending := false
 var filters := {}
 var favorites := false
+var appearance := 0
+var query := ""
 
 
 static func label(unit: Dictionary) -> String:
 	return unit.nickname if unit.get("nickname", "") != "" else unit.name
+
+
+static func toggle_favorite(unit: Dictionary) -> bool:
+	if unit.get("locked",false) and unit.get("favorite",false):
+		return false
+	unit.favorite = not unit.get("favorite",false)
+	return true
+
+
+static func toggle_lock(unit: Dictionary) -> void:
+	unit.locked = not unit.get("locked",false)
+	if unit.locked: unit.favorite = true
+
+
+static func capture_place(zone: String) -> String:
+	const Sky=preload("res://world/sky/layout.gd")
+	const Amber=preload("res://world/amber/layout.gd")
+	if zone in Amber.NAMES: return Amber.NAMES[zone]
+	if zone in Sky.NAMES: return Sky.NAMES[zone]
+	if zone in Habitats.ZONES: return Habitats.ZONES[zone]
+	if zone in Ridge.IDS: return Ridge.NAMES[Ridge.IDS.find(zone)]
+	return {"town":"海铃镇", "vault":"潮钟遗窟", "train":"跨海列车", "depot":"雾礁岛车站",
+		"pump":"发电所泵房", "grid":"配电层", "core":"深海机组", "port":"贝灯港"}.get(zone,"未记录")
+
+
+static func _name_matches(unit: Dictionary, text: String) -> bool:
+	if str(unit.get("nickname","")).containsn(text) or str(unit.name).containsn(text):
+		return true
+	# 进化和改昵称后，仍可用原来的物种名找回伙伴。
+	for i in Forms.count_for(unit.id):
+		if Forms.title(unit.id,i).containsn(text): return true
+	return false
 
 
 static func stage(unit: Dictionary) -> int:
@@ -71,10 +108,14 @@ func reset() -> void:
 	descending = false
 	filters.clear()
 	favorites = false
+	appearance = 0
+	query = ""
 
 
 func matches(unit: Dictionary) -> bool:
 	if favorites and not unit.get("favorite", false): return false
+	if appearance != 0 and unit.get("rare",false) != (appearance == 2): return false
+	if not query.is_empty() and not _name_matches(unit,query): return false
 	for key in filters:
 		if key == "effect":
 			if filters[key] not in effects(unit): return false

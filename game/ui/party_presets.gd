@@ -98,7 +98,7 @@ func _location(unit: Dictionary) -> String:
 func _member(box: Rect2, member: Dictionary, i: int) -> void:
 	var p := box.position
 	tile(box,false,false,FOAM)
-	var art := Roster.texture(member.art)
+	var art := preload("unit_portrait.gd").texture(member)
 	var size_px := art.get_size()
 	size_px *= minf(88.0/size_px.x,77.0/size_px.y)
 	var at := p+Vector2(56,66)

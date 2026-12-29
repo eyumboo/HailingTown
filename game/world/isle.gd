@@ -151,3 +151,4 @@ func _grid(id: String) -> String:
 func _draw() -> void:
 	draw_texture(ground_texture,Vector2.ZERO)
 	_effects.paint(self,zone,flags,_clock)
+	if zone=="depot": preload("leaf_ticket.gd").platform(self,flags)

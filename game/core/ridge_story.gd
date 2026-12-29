@@ -249,7 +249,7 @@ static func interact(t, id: String) -> Dictionary:
 		return {"text":data[1],"game":game}
 	var text := ""
 	match id:
-		"chief": text = "站长  ·  每晚空车出站，就少一截铁轨。查查货单，替我找回第七节的尾灯。"
+		"chief": text = "站长  ·  空车每跑一趟，就少一截轨。先查货单，留意第七节的尾灯。"
 		"cargo": text = "第七节，铁轨二十根，送往海底机库。签收处是个爪印。背面画着上、下、上三支箭。"
 		"bell": text = "风铃轻响。巢里探出一张有齿孔的小纸片。"
 		"nest":
@@ -264,7 +264,7 @@ static func interact(t, id: String) -> Dictionary:
 		"power":
 			if not m.has("rt_works_relay"): return {"text":"先修复配电盘，才能分离装甲电源。"}
 			text = "装甲线已断开。磁轨天牛的开场装甲减弱，救援灯仍亮着。"
-		"log": text = "末班日志  ·  塌方那晚，天牛铺轨接回了所有人。可第七节的灯还在喊“这里有人”。"
+		"log": text = "末班日志  ·  天牛铺轨救回全车人。第七节早已空了，尾灯还在喊“这里有人”。"
 		_: return {"text":""}
 	m[key] = true
 	return {"text":text}
@@ -272,7 +272,7 @@ static func interact(t, id: String) -> Dictionary:
 
 static func _again(t, id: String) -> String:
 	match id:
-		"chief": return "站长  ·  灯还亮着，这里就有人等你回来。" if t.marks.has("rt_yard_lamp") else "站长  ·  尾灯上刻着七，沿铁轨找找。"
+		"chief": return "站长  ·  今早它俩又来买票了。我给剪了一张双人票。" if t.marks.has("rt_yard_lamp") else "站长  ·  尾灯上刻着七，沿铁轨找找。"
 		"foreman": return "矿工  ·  小家伙抱着灯睡着了。" if t.marks.has("rt_mine_light") else "矿工  ·  赤铜矿样做壳，霜晶洞窟的冰晶做灯芯。"
 		"lever": return "赤铜线已接通。支线暗道通往风鸣栈桥。"
 		"winch": return "旧车厢已吊起。侧舱通往霜晶洞窟。"

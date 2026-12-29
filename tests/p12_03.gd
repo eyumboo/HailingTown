@@ -75,10 +75,18 @@ func _ready(d: Duel) -> int:
 
 
 func _roster() -> bool:
-	_check(Species.WILD == Habitats.IDS and Species.WILD == FIRST + ["ember","tide"] + PATHS.keys(), "图鉴原编号和追加顺序")
-	_check(Forms.IN_FIELD == FIRST.slice(6) + PATHS.keys() and PATHS.size() == 35, "50 族正式投放")
-	_check(Species.DATA.size() == 60 and Growth.ROLES.size() == 60 and Growth.PROFILES.size() == 60, "练习伙伴独立保留")
-	_check(Growth.FIELD_INFO.size() == 50 and Tactics.FAMILY.size() == 58, "专属及战术覆盖")
+	var tidal := []
+	for i in range(1,11): tidal.append("bay%02d"%i)
+	var sky := []
+	for i in range(1,21): sky.append("sky%02d"%i)
+	var bloom := []
+	for i in range(1,13): bloom.append("bud%02d"%i)
+	var amber:=[]
+	for i in range(1,21): amber.append("sun%02d"%i)
+	_check(Species.WILD == Habitats.IDS and Species.WILD == FIRST + ["ember","tide"] + PATHS.keys() + tidal + sky + bloom + amber, "图鉴原编号和追加顺序")
+	_check(Forms.IN_FIELD == FIRST.slice(6) + PATHS.keys()+tidal+sky+bloom+amber and PATHS.size() == 35, "50 族、遗湾 10 族与浮岛 20 族、腹地 12 族、沙海与列传 20 族正式入册")
+	_check(Species.DATA.size() == 122 and Growth.ROLES.size() == 122 and Growth.PROFILES.size() == 122, "练习伙伴独立保留")
+	_check(Growth.FIELD_INFO.size() == 50 and Tactics.FAMILY.size() == 120, "专属及战术覆盖")
 	var names := {}
 	var art := {}
 	var skills := {}
@@ -88,10 +96,10 @@ func _roster() -> bool:
 		_check(row.size() == 7 and row[0] == Forms.title(id,0) and row[6] != "" and not row[6].contains("借用"), id+" 物种资料")
 		var learned := Growth.skills(u)
 		var signature: Dictionary = learned[8]
-		_check(learned.size() == 9 and learned[1].cost == 2 and learned[1].tactic == Tactics.FAMILY[id],id+" 2EP 战术")
+		_check(learned.size() == 10 and learned[1].cost == 2 and learned[1].tactic == Tactics.FAMILY[id],id+" 2EP 战术")
 		_check(signature.signature and signature.level == 5 and signature.info != "" and not skills.has(signature.name), id+" 专属唯一")
 		skills[signature.name] = true
-		if id in Forms.IN_FIELD:
+		if id.begins_with("ex"):
 			var sample := Showcase.sample(int(id.substr(2))-1)
 			_check(sample.element == row[1] and sample.trial_moves[3].name == signature.name and sample.name == Forms.title(id,99), id+" 原属性与终形")
 		_check(not Growth.equip(u,1,8) and u.moves == [0,1,2,3],id+" 4级未开放")
@@ -105,14 +113,20 @@ func _roster() -> bool:
 			_check(u.name == Forms.title(id,stage) and u.art == Forms.art(id,stage) and not names.has(u.name) and not art.has(u.art),id+" 形态独立")
 			names[u.name] = true
 			art[u.art] = true
-	_check(names.size() == 164 and art.size() == 164 and skills.size() == 58, "形态与招式不重名")
+	_check(names.size() == 344 and art.size() == 344 and skills.size() == 120, "形态与招式不重名")
 	return true
 
 
 func _captures() -> bool:
-	const LEVELS := {"meadow":1,"shore":2,"forest":3,"grotto":4,"grove":4,"magnet":7,"rail":9}
+	const LEVELS := {"meadow":1,"shore":2,"forest":3,"grotto":4,"grove":4,"magnet":7,"rail":9,
+		"flats":11,"mangrove":12,"coral":13,"belfry":14,"arcade":15,"sanctum":16,
+		"cloudfield":18,"invertwood":21,"windgorge":24,"boltisle":27,"skytemple":32,
+		"sands":33,"bonefield":34,"jadepool":35,"sandrift":36,"sunken":37,"hourtemple":38}
 	var visited := {}
 	for id in Species.WILD:
+		if id in Habitats.TALES:
+			_check(id not in Habitats.members(Habitats.zone(id)),id+" 列传不在野外")
+			continue
 		var trip := Journey.new()
 		trip.file_path = ""
 		trip.zone = Habitats.route(id)
@@ -139,6 +153,8 @@ func _captures() -> bool:
 		_check(joined.level == level,id+" 捕获后保留遭遇等级")
 		_check(Growth.free_points(joined) == 0 and not joined.has("status_labels") and not joined.has("ep"),id+" 战斗状态清理")
 	_check(visited.has("magnet") and visited.has("rail"),"已实际覆盖磁砂海岸和高架铁路")
+	_check(visited.has_all(["cloudfield","invertwood","windgorge","boltisle","skytemple"]),"已捕获浮岛五地伙伴")
+	_check(visited.has_all(["sands","bonefield","jadepool","sandrift","sunken","hourtemple"]),"已捕获沙海六地伙伴")
 	return true
 
 
@@ -452,6 +468,9 @@ func _motion() -> bool:
 		var m: Dictionary = r.options()[1]
 		if not r.submit(1): return false
 		var e := r.event
-		_check(e.trial_number == int(id.substr(2)) and e.trial_hits == m.hits and e.cue == m.cue and e.name == m.name, id+" 家族与演出段数")
+		if id.begins_with("ex"):
+			_check(e.trial_number == int(id.substr(2)) and e.trial_hits == m.hits and e.cue == m.cue and e.name == m.name, id+" 家族与演出段数")
+		else:
+			_check((id.begins_with("bay") or id.begins_with("sky") or id.begins_with("bud") or id.begins_with("sun")) and not e.has("trial_number") and e.hits==m.hits and e.cue==m.cue and e.name==m.name,id+" 遗湾、浮岛、腹地及沙海专属演出段数")
 		_check(r.before.teams[0][0].art == id and e.damage == m.damage, id+" 终形索引与实伤")
 	return true

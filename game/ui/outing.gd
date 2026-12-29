@@ -34,11 +34,31 @@ const MAP_BOX := Rect2(82, 97, 792, 528)
 const Line=preload("res://core/railway.gd")
 var rail:=preload("rail_trip.gd").new()
 const RangeMap:=preload("res://core/rust_line.gd")
+const BloomRoute:=preload("bloom_route.gd")
+var bloom:=preload("bloom_trip.gd").new()
+var amber:=preload("amber_trip.gd").new()
+var legend:=preload("legend_trip.gd").new()
+var sky:=preload("sky_trip.gd").new()
+var bay:=preload("bay_trip.gd").new()
 var ridge:=preload("rust_trip.gd").new()
 var testing:=preload("res://core/test_trip.gd").new()
 var console
 var theater
+var film
+const RoadScene=preload("road_scene.gd")
+var roadside:RoadScene
+# 可用旧版对白流程运行既有的按帧回放。三个已经存在的任务片段仍按原方式触发。
+var compact_story:=lab_mode or "--compact-story" in OS.get_cmdline_user_args()
+var field:=preload("field_trip.gd").new()
+var homecoming:=preload("return_trip.gd").new()
+var course:=preload("story_course.gd").new()
+const STORY_KEY:=Rect2(282,89,168,46)
 var rare_room
+var constellation
+var hunt_notice := 0.0
+var hunt_news := ""
+var _respawning:=""
+const RareCatalog = preload("res://art/rare/catalog.gd")
 var tuning:=false
 const SCREENING_KEY:=Rect2(282,28,168,46)
 const RARE_KEY:=Rect2(826,28,132,46)
@@ -47,10 +67,16 @@ const ROUTES := Rect2(660,630,208,34)
 const CLOSE_MAP := Rect2(907, 553, 266, 66)
 const PAUSE_ITEMS := ["继续漫步", "重新选角", "退出游戏"]
 
-const ZONE_NAMES := {"town":"海铃镇", "meadow":"滨海草原", "shore":"退潮石滩", "forest":"海岸森林","vault":"潮钟遗窟",
+const ZONE_NAMES := {"sands":"落金沙丘","moonwell":"月泉镇","bonefield":"白骨荒原","jadepool":"翡翠绿洲","sandrift":"流沙峡谷","mirage":"万镜王城","sunken":"沉没古都","hourtemple":"永恒沙漏神殿",
+	"skydock":"星落平台","plumetown":"风羽镇","cloudfield":"云牧草原","invertwood":"倒悬森林","windgorge":"逐风峡谷","boltisle":"雷暴浮岛","skycity":"天空王城","skytemple":"苍穹神殿",
+	"port":"贝灯港","flats":"镜盐滩","mangrove":"红树林沼泽","coral":"珊瑚墓园","belfry":"沉没钟楼","arcade":"海底回廊","sanctum":"潮汐神殿",
+	"town":"海铃镇", "meadow":"滨海草原", "shore":"退潮石滩", "forest":"海岸森林","vault":"潮钟遗窟",
 	"train":"跨海列车","depot":"雾礁岛车站","magnet":"磁砂海岸","rail":"高架铁路","pump":"发电所泵房","grid":"配电层","core":"深海机组",
 	"yard":"废弃货运站","rust":"锈轨峡谷","loft":"风鸣栈桥","mine":"赤铜矿场","dock":"沉船坞","cold":"霜晶洞窟","works":"地下维修区","hangar":"海底轨道机库"}
-const ZONE_TAGS := {"town":"小镇","meadow":"草原","shore":"石滩","forest":"森林","vault":"遗窟",
+const ZONE_TAGS := {"sands":"金沙丘","moonwell":"月泉镇","bonefield":"白骨原","jadepool":"绿洲","sandrift":"流沙谷","mirage":"王城","sunken":"古都","hourtemple":"沙漏殿",
+	"skydock":"星落平台","plumetown":"风羽镇","cloudfield":"云牧草原","invertwood":"倒悬森林","windgorge":"逐风峡谷","boltisle":"雷暴浮岛","skycity":"天空王城","skytemple":"苍穹神殿",
+	"port":"贝灯港","flats":"盐滩","mangrove":"红树林","coral":"墓园","belfry":"钟楼","arcade":"回廊","sanctum":"神殿",
+	"town":"小镇","meadow":"草原","shore":"石滩","forest":"森林","vault":"遗窟",
 	"train":"列车","depot":"车站","magnet":"海岸","rail":"高架","pump":"泵房","grid":"配电层","core":"机组",
 	"yard":"货运站","rust":"峡谷","loft":"栈桥","mine":"矿场","dock":"船坞","cold":"洞窟","works":"维修区","hangar":"机库"}
 const WILD_LEVEL := {"meadow":1, "shore":2, "forest":3,"magnet":7,"rail":9}
@@ -83,6 +109,11 @@ var marks := {}
 var folio_at := 0
 var portraits_ready := 0
 var journey := Journey.new()
+const Slots = preload("res://core/save_slots.gd")
+const SAVE_KEY := Rect2(939,89,187,46)
+var slot_view
+var save_base:String = Journey.DEFAULT_FILE
+var selected_slot:=1
 var team_panel
 var grace := 0.0
 var save_time := 0.0
@@ -241,11 +272,44 @@ func _inspect_catch() -> void:
 func _retry() -> void:
 	# 使用已经结算、恢复并保存的真实队伍。野外遭遇和遗窟入口的惩罚照旧。
 	if duel.runner.phase!="result" or duel.state.outcome!="lost": return
+	if bloom.active and bloom.pending!="":
+		var id_bloom:String=bloom.pending
+		duel.hide()
+		duel.queue_free()
+		duel=null
+		if not _bloom_fight(id_bloom): bloom.settle(self,false)
+		return
+	if homecoming.desk!=null:
+		_back_to_town()
+		homecoming.desk._start()
+		return
 	if desk!=null:
 		duel.hide()
 		duel.queue_free()
 		duel=null
 		_cup_start()
+		return
+	if amber.battle!="" or legend.battle!="":
+		var controller=amber if amber.battle!="" else legend
+		var which:String=controller.battle
+		duel.hide()
+		duel.queue_free()
+		duel=null
+		controller.fight(self,which)
+		return
+	if sky.battle!="":
+		var retry_sky:=sky.battle
+		duel.hide()
+		duel.queue_free()
+		duel=null
+		sky.fight(self,retry_sky)
+		return
+	if bay.battle!="":
+		var retry_bay:=bay.battle
+		duel.hide()
+		duel.queue_free()
+		duel=null
+		bay.fight(self,retry_bay)
 		return
 	if ridge.battle!="":
 		var challenge_id:=ridge.battle
@@ -284,17 +348,64 @@ func _refresh_rivals() -> void:
 func _ready() -> void:
 	super()
 	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
-	get_window().title = "海铃镇  ·  珍稀形态展览馆  0.2.11"
+	get_window().title = "海铃镇  ·  琥珀沙海  0.2.18"
 	if ResourceLoader.exists("res://audio/soundscape.gd"):
 		sound=load("res://audio/soundscape.gd").new()
 		add_child(sound)
 		if sound.audible: get_tree().auto_accept_quit=false
 	cursor.fit_window(get_window())
 	get_window().size_changed.connect(cursor.fit_window.bind(get_window()))
-	journey.restore(get_tree().root.get_meta("journey_file",Journey.DEFAULT_FILE))
+	save_base=get_tree().root.get_meta("journey_file",Journey.DEFAULT_FILE)
+	selected_slot=Slots.active_slot(save_base)
+	journey.restore(Slots.active_path(save_base))
 	choice = HEROES.find(journey.hero)
 	wide_view = journey.wide
 	if "--rare" in OS.get_cmdline_user_args(): _open_rare()
+
+
+func _browse_slots()->void:
+	if slot_view!=null or mode not in [Mode.WALK,Mode.SELECT]: return
+	if testing.original!=null:
+		_notice("临时旅行不写存档，F2 → 退格还原后再备份。")
+		return
+	if mode==Mode.WALK:
+		_save()
+		explorer.set_active(false)
+	slot_view=load("res://ui/save_slots.gd").new()
+	add_child(slot_view)
+	slot_view.closed.connect(_close_slots)
+	slot_view.chosen.connect(_choose_slot)
+	slot_view.browse(journey,mode==Mode.WALK,false)
+
+
+func _close_slots()->void:
+	slot_view.queue_free()
+	slot_view=null
+	if explorer!=null and mode==Mode.WALK:
+		explorer.set_active(true)
+		grace=1.0
+	queue_redraw()
+
+
+func _choose_slot(slot:int,path:String)->void:
+	if mode!=Mode.SELECT: return
+	_close_slots()
+	if explorer!=null:
+		explorer.set_active(false)
+		explorer.queue_free()
+		explorer=null
+	journey=Journey.new()
+	journey.restore(path)
+	selected_slot=slot
+	course.reset()
+	choice=HEROES.find(journey.hero)
+	wide_view=journey.wide
+	message_time=0
+	places.clear()
+	gates.clear()
+	life.room=""
+	chart_index=0
+	queue_redraw()
 
 
 func _save() -> void:
@@ -344,20 +455,67 @@ func _cue(key:String) -> void:
 	if sound!=null: sound.play_cue(key)
 
 
+func _road_scene(show_scene:bool)->void:
+	if is_instance_valid(roadside):
+		roadside.finish()
+		roadside=null
+	if not show_scene or not RoadScene.available(journey.zone): return
+	roadside=RoadScene.new()
+	explorer.town.add_child(roadside)
+	roadside.cue.connect(_cue)
+	roadside.begin(journey.zone,explorer.player.position,HEROES[choice])
+
+
+func _play_chapter()->bool:
+	if bloom.active or course.pending=="" or compact_story or testing.original!=null: return false
+	if mode not in [Mode.WALK,Mode.BRIEF] or life.room!="" or duel!=null: return false
+	var id:=course.take_film()
+	if id=="": return false
+	_film(id)
+	return true
+
+
+func _film(scene:="",after:=Callable())->void:
+	if film!=null: return
+	if explorer!=null: explorer.set_active(false)
+	film=preload("story_screen.gd").new()
+	add_child(film)
+	film.cue.connect(_cue)
+	film.finished.connect(_end_film.bind(after),CONNECT_ONE_SHOT)
+	film.setup(HEROES[choice],scene)
+
+
+func _end_film(after:Callable)->void:
+	if film.completed and testing.original==null and mode!=Mode.SELECT:
+		journey.marks["view16_"+film.IDS[film.reel]]=true
+		_save()
+	film.hide()
+	film.queue_free()
+	film=null
+	if sound!=null: sound._apply()
+	if mode==Mode.WALK:
+		explorer.set_active(true)
+		grace=1.4
+	if after.is_valid(): after.call()
+	queue_redraw()
+
+
 func _music() -> String:
+	if film!=null: return film.theme()
 	if theater!=null: return "battle" if theater.screen!=null else "town"
 	if mode==Mode.DUEL and duel!=null:
 		return "boss" if duel.state.get("boss",false) or duel.state.get("vault","")=="boss" else "battle"
+	if bloom.active: return "forest" if bloom.room==1 else "dive"
 	if dive.chart!=null: return "dive"
 	if mode==Mode.SELECT: return "town"
 	if life.room in ["cavern","grotto"]: return "dive"
 	if life.room=="grove": return "forest"
 	match journey.zone:
-		"town","depot","yard": return "town"
-		"forest","loft": return "forest"
-		"magnet","shore","dock": return "coast"
+		"town","depot","yard","port": return "town"
+		"forest","loft","mangrove": return "forest"
+		"magnet","shore","dock","flats","coral": return "coast"
 		"train","rail","rust": return "train"
-		"pump","grid","core","vault","mine","works","hangar","cold": return "dive"
+		"pump","grid","core","vault","mine","works","hangar","cold","belfry","arcade","sanctum": return "dive"
 	return "wild"
 
 
@@ -366,7 +524,7 @@ func _open_mixer() -> void:
 	track=_music()
 	sound.scene(track)
 	if mode==Mode.WALK: explorer.set_active(false)
-	for item in [duel,comic,dive.site,theater,rare_room]:
+	for item in [duel,comic,dive.site,theater,rare_room,field.page]:
 		if item!=null:
 			held.append([item,item.process_mode])
 			item.process_mode=Node.PROCESS_MODE_DISABLED
@@ -385,7 +543,7 @@ func _close_mixer() -> void:
 	for pair in held:
 		if is_instance_valid(pair[0]): pair[0].process_mode=pair[1]
 	held.clear()
-	if mode==Mode.WALK and comic==null and rare_room==null: explorer.set_active(true)
+	if mode==Mode.WALK and comic==null and rare_room==null and not bloom.active: explorer.set_active(true)
 	queue_redraw()
 
 
@@ -422,8 +580,14 @@ func _process(delta: float) -> void:
 		if next!=track:
 			track=next
 			sound.scene(track)
-	if mixer!=null: return
+	if film!=null and sound!=null:
+		for channel in sound.themes.values():
+			var gain:float=channel.mix*sound.gain(channel.channel)
+			channel.player.volume_linear=gain*film.sound_level()
+	if mixer!=null or slot_view!=null or film!=null or homecoming.panel!=null: return
 	if comic != null or console!=null or simulator!=null or theater!=null or rare_room!=null: return
+	# 等结算、进化和地图切换全部结束。灯塔战返回挑战页，其他首胜返回地图。
+	if _play_chapter(): return
 	clock += delta
 	life.route_time = maxf(0,life.route_time-delta)
 	elapsed += delta
@@ -432,6 +596,12 @@ func _process(delta: float) -> void:
 		Roster.texture(Showcase.id_for(portraits_ready))
 		portraits_ready += 1
 	if mode == Mode.WALK:
+		if bloom.active:
+			bloom.tick(self,delta)
+			queue_redraw()
+			return
+		explorer.set_hunt(journey.hunt)
+		_hunt_tick(delta)
 		explorer.companion.animate(explorer,delta)
 		queue_redraw()
 		grace = maxf(0,grace-delta)
@@ -443,7 +613,12 @@ func _process(delta: float) -> void:
 		if life.room!="":
 			life.in_room(self,delta)
 			return
+		if is_instance_valid(roadside) and not roadside.is_queued_for_deletion(): roadside.tick(delta,explorer.player.position)
+		if _caption_visible(): course.tick(journey,delta)
 		if ridge.survey!=null: ridge.survey.tick(delta,clock)
+		bay.advance(self,delta)
+		field.tick(self,delta)
+		homecoming.tick(self,delta)
 		if _walk_world(delta): return
 		var location: String = explorer.town.area_at(explorer.player.position)
 		if area != location or (show_help and elapsed > 9.0):
@@ -470,12 +645,15 @@ func _switch(next: Mode) -> void:
 	mode = next
 	show_help = false
 	if explorer != null:
-		explorer.set_active(mode == Mode.WALK and comic == null)
-		explorer.visible = mode in [Mode.WALK,Mode.MAP,Mode.PAUSE,Mode.PARTY,Mode.BAG,Mode.BOOK,Mode.LIFE]
+		explorer.set_active(mode == Mode.WALK and comic == null and not bloom.active)
+		explorer.visible = not bloom.active and mode in [Mode.WALK,Mode.MAP,Mode.PAUSE,Mode.PARTY,Mode.BAG,Mode.BOOK,Mode.LIFE]
 	if mode == Mode.WALK:
+		explorer.set_hunt(journey.hunt)
+		cursor.set_rare(get_window(),journey.hunt.caught.size()>=10)
 		explorer.set_companion(journey.party[0],journey.following)
-		if life.room=="": hud.prepare(self)
+		if life.room=="" and not bloom.active: hud.prepare(self)
 	if mode == Mode.MAP:
+		homecoming._refresh(self)
 		chart_index = _nearest_place()
 	elif mode == Mode.PAUSE:
 		pause_choice = 0
@@ -484,6 +662,8 @@ func _switch(next: Mode) -> void:
 
 func _embark() -> void:
 	var resume: bool = journey.loaded and explorer == null and (HEROES[choice] == journey.hero or not journey.dive.is_empty())
+	var fresh:=explorer==null and not journey.loaded
+	course.reset()
 	if explorer == null:
 		explorer = Explorer.new()
 		explorer.name = "Explorer"
@@ -496,6 +676,7 @@ func _embark() -> void:
 	_visit(journey.feet)
 	_set_view(wide_view)
 	_enter_map()
+	if fresh: course._start("prologue")
 	show_help = true
 	if not journey.error.is_empty(): _notice(journey.error)
 	elif extras!="": _notice(extras)
@@ -518,9 +699,15 @@ func _enter_map() -> void:
 	life.refresh(self)
 	rail.refresh(self)
 	ridge.refresh(self)
+	bay.refresh(self)
+	sky.battle=""
+	amber.battle=""
+	legend.battle=""
+	field.bind(self)
 	if journey.zone == "forest":
 		places.append({"pos": Route.TRAINER,"title":"巡林人青岚", "tag":"已胜" if journey.trainer_won else "邀战"})
 		places.append({"pos": Route.GARDEN,"title":"听潮花径", "tag":"遗窟" if journey.trainer_won else "未开"})
+	homecoming.bind(self)
 	grace = 1.5
 	_switch(Mode.WALK)
 	_save()
@@ -543,7 +730,10 @@ func _walk_world(delta: float) -> bool:
 			_notice("听潮花径   ·   深处传来两声钟鸣")
 	for gate in gates:
 		if feet.distance_to(gate.pos) < 25 and grace <= 0:
-			_go(gate.to, gate.arrival)
+			if amber.active(self): amber.go(self,gate)
+			elif sky.active(self): sky.go(self,gate)
+			elif bay.active(self): bay.go(self,gate)
+			else: _go(gate.to, gate.arrival)
 			return true
 	if journey.meadow or feet.distance_to(EAST) < 740: queue_redraw()
 	return false
@@ -584,12 +774,24 @@ func _ride(zone:String,at:Vector2) -> void:
 
 
 func _visit(at: Vector2) -> void:
+	var first:bool=not journey.positions.has(journey.zone) and not journey.marks.has(("rt_visit_" if journey.zone in RangeMap.IDS else "visit_")+journey.zone)
+	course.travel(journey,first)
 	if journey.zone in RangeMap.IDS: journey.marks["rt_visit_"+journey.zone]=true
 	elif journey.meadow:
 		journey.marks["visit_"+journey.zone]=true
 	explorer.visit_zone(journey.zone,at,journey.cooldowns,journey.trainer_won,journey.vault,journey.marks)
 	explorer.set_companion(journey.party[0],journey.following,true)
-	gates = Route.gates(journey.zone)
+	_road_scene(first and testing.original==null and not compact_story)
+	if journey.zone in Journey.AMBER_ZONES:
+		journey.marks.erase(amber.PIN+journey.zone)
+		gates=amber.Layout.gates(journey.zone)
+	elif journey.zone in Journey.SKY_ZONES:
+		journey.marks.erase(sky.PIN+journey.zone)
+		gates=sky.Layout.gates(journey.zone)
+	elif journey.zone in Journey.BAY_ZONES:
+		bay.apply(self,at)
+		gates=bay.Layout.gates(journey.zone)
+	else: gates = Route.gates(journey.zone)
 
 
 func _go(zone: String, arrival: Vector2) -> void:
@@ -613,6 +815,12 @@ func _travel() -> void:
 
 
 func _east() -> void:
+	if sky.active(self) or amber.active(self):
+		sky.open(self)
+		return
+	if bay.active(self):
+		bay.open(self)
+		return
 	if ridge.active(self):
 		life.focus=""
 		life.open_map(self)
@@ -631,7 +839,7 @@ func _east() -> void:
 		_go(gates[0].to,gates[0].arrival)
 	elif journey.zone == "forest":
 		_switch(Mode.MAP)
-		chart_index = places.size() - (1 if journey.trainer_won else 2)
+		chart_index = _nearest_place(Route.GARDEN if journey.trainer_won else Route.TRAINER)
 	elif journey.zone != "town":
 		_go(gates[-1].to,gates[-1].arrival)
 
@@ -696,6 +904,7 @@ func _settle_trainer(state: Dictionary, lineup: Array) -> void:
 
 
 func _settlement(lineup: Array) -> void:
+	course.battle_end(journey)
 	# 开战时只复制队列顺序，结算后仍能逐槽配对原实例。首发倒下或同种伙伴不影响比对。
 	if not duel.summary.is_empty():
 		# 未结算的比赛只消耗临时库存，返回或关闭时保留开战前的进度。
@@ -756,12 +965,31 @@ func _end_comic() -> void:
 	comic = null
 	if mode == Mode.WALK:
 		grace = 1.4
-		explorer.set_active(true)
+		explorer.set_active(not bloom.active)
 	if bag_panel != null: bag_panel.queue_redraw()
 	queue_redraw()
 
 
 func _context() -> String:
+	if life.room=="" and legend.near(self)!="": return "legend"
+	if life.room=="" and not homecoming.near(self).is_empty(): return "return16"
+	var regular:=_old_site()
+	if regular!="" or life.room!="": return regular
+	var n:=field.near(self)
+	if n<0: return ""
+	var feet:=explorer.player.position
+	var distance:=feet.distance_to(field._row(self,n)[1])
+	if _near_trainer() and distance>36: return ""
+	if life.residents!=null:
+		var site:Dictionary=life.residents.nearby(feet)
+		if not site.is_empty() and feet.distance_to(site.pos)<distance: return ""
+	return "field"
+
+
+func _old_site() -> String:
+	if amber.active(self): return amber.near(self)
+	if sky.active(self): return sky.near(self)
+	if bay.active(self): return bay.near(self)
 	var site:=ridge.near(self)
 	if site!="": return site
 	if rail.active(self): return rail.closest(self)
@@ -773,6 +1001,24 @@ func _context() -> String:
 
 func _interact() -> void:
 	var which := _context()
+	if which=="legend":
+		legend.interact(self)
+		return
+	if which=="return16":
+		homecoming.interact(self)
+		return
+	if which=="field":
+		field.use(self,field.near(self))
+		return
+	if amber.active(self):
+		amber.interact(self,which)
+		return
+	if sky.active(self):
+		sky.interact(self,which)
+		return
+	if bay.active(self):
+		bay.interact(self,which)
+		return
 	if which!="" and ridge.sites.has(which):
 		ridge.interact(self,which)
 		return
@@ -811,15 +1057,49 @@ func _objective() -> String:
 func _field_guide() -> void:
 	_switch(Mode.GUIDE)
 	guide = preload("res://ui/field_guide.gd").new()
+	_bind_guide()
+	guide.browse(journey)
+
+
+func _hunt_guide() -> void:
+	if mode!=Mode.WALK or guide!=null: return
+	_save()
+	_switch(Mode.GUIDE)
+	guide = load("res://ui/hunt_book.gd").new()
+	_bind_guide()
+	var selected:String=journey.hunt.event.get("id",journey.hunt.target)
+	guide.browse(journey,selected,life.room=="lab")
+
+
+func _bind_guide() -> void:
 	add_child(guide)
 	guide.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	guide.closed.connect(_close_guide)
 	if guide.has_signal("locate"): guide.connect("locate",_guide_route)
-	guide.browse(journey)
+	if guide.has_signal("celebrate"): guide.connect("celebrate",_celebrate)
+
+
+func _celebrate() -> void:
+	if constellation!=null or journey.hunt.caught.size()<58: return
+	constellation=load("res://ui/constellation.gd").new()
+	add_child(constellation)
+	constellation.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	constellation.display(journey.hunt.caught)
+	constellation.closed.connect(_end_celebration)
+	_cue("win")
+
+
+func _end_celebration() -> void:
+	constellation.queue_free()
+	constellation=null
 
 
 func _guide_route(id:String) -> void:
 	_close_guide()
+	if id in Habitats.TALES:
+		if life.room!="": life.exit_room(self)
+		legend.open(self,id)
+		return
 	life.locate(self,id)
 
 
@@ -935,11 +1215,14 @@ func _settle_boss(state: Dictionary, lineup: Array) -> void:
 
 
 func _create_duel() -> void:
+	course.before=course.victories(journey)
 	life.after_battle=""
 	_switch(Mode.DUEL)
 	duel = load("res://ui/duel_view.gd").new()
+	duel.rare_skin = journey.hunt.caught.size()>=30
 	duel.arena = journey.zone
 	duel.region=journey.zone
+	duel.sync_challenge=journey.marks.has("legacy_sync") and preload("res://core/sync_challenge.gd").unlocked(journey.marks)
 	stock_start=journey.bag.duplicate()
 	duel.item_bag=stock_start.duplicate()
 	add_child(duel)
@@ -983,21 +1266,33 @@ func _close_party() -> void:
 func _start_match(species := "") -> void:
 	if mode != Mode.WALK:
 		return
-	if not species.is_empty(): journey.discover(species)
+	var rare := false
+	if not species.is_empty():
+		hunt_notice=0.0
+		journey.discover(species)
+		var habitat:String=journey.zone if life.room=="" else life.room
+		rare=journey.hunt.is_rare(habitat,species)
+		if rare: journey.hunt.observe(habitat,species)
 	_save()
 	_create_duel()
 	if not species.is_empty():
 		var wild_level:int=WILD_LEVEL.get(journey.zone,1)
 		if journey.zone in RangeMap.IDS: wild_level=RangeMap.LEVEL[journey.zone]
 		if life.room!="": wild_level=4 if life.room=="grotto" else 5
-		duel.start_wild(journey.party,species,wild_level,journey.zone)
+		if journey.zone in bay.LEVEL: wild_level=bay.LEVEL[journey.zone]
+		if journey.zone in amber.LEVEL: wild_level=amber.LEVEL[journey.zone]
+		elif journey.zone in sky.LEVEL: wild_level=sky.LEVEL[journey.zone]
+		duel.wild_assist=journey.marks.has("wild_assist") and not rare and journey.collection().has(species)
+		duel.rare_intro_enabled=journey.rare_intro
+		duel.quick_wild=journey.fast_wild and not rare and journey.collection().has(species)
+		duel.start_wild(journey.party,species,wild_level,journey.zone,rare)
 		duel.wild_finished.connect(_settle.bind(journey.party.duplicate()))
 
 
 func _settle(state: Dictionary, lineup: Array) -> void:
 	var party_size := journey.party.size()
 	var stored := journey.storage.size()
-	duel.summary = journey.finish(state)
+	duel.summary = journey.finish(state,life.room)
 	if journey.zone in RangeMap.IDS and duel.summary!="" and state.outcome in ["won","caught"] and state.teams[1][0].id==RangeMap.PICKS[journey.zone]:
 		journey.marks[RangeMap.flag(journey.zone,"wild")]=true
 		journey.cooldowns.erase(state.teams[1][0].id)
@@ -1016,11 +1311,20 @@ func _settle(state: Dictionary, lineup: Array) -> void:
 
 
 func _back_to_town() -> void:
+	var bloom_win:bool=duel.state.get("outcome","")=="won"
 	var note: String = duel.summary
 	if life.after_battle!="": note = (note+"    ·    " if note.length()<24 else "")+life.after_battle
 	duel.hide()
 	duel.queue_free()
 	duel = null
+	if bloom.active and bloom.pending!="":
+		_switch(Mode.WALK)
+		bloom.settle(self,bloom_win)
+		_show_changes()
+		return
+	if homecoming.desk!=null:
+		homecoming.resume(self)
+		return
 	if dive.chart!=null:
 		dive.after_battle(self)
 		return
@@ -1167,7 +1471,8 @@ func _point(event: InputEventMouse, click: bool) -> void:
 					if click:
 						_embark()
 					return
-			if lab_mode and click and MOTION_ROOM.has_point(pointer): _open_motion()
+			if not lab_mode and click and SAVE_KEY.has_point(pointer): _browse_slots()
+			elif lab_mode and click and MOTION_ROOM.has_point(pointer): _open_motion()
 			elif lab_mode and click and FOLIO.has_point(pointer): _enter_gallery()
 			elif click and START.has_point(pointer):
 				_embark()
@@ -1175,10 +1480,20 @@ func _point(event: InputEventMouse, click: bool) -> void:
 				_request_quit()
 		Mode.WALK:
 			if click:
+				if _caption_visible() and course.BOX.has_point(pointer):
+					course.step(journey)
+					return
+				if life.room!="cavern" and _hunt_box().has_point(pointer):
+					_hunt_guide()
+					return
 				if life.room=="cavern":
 					if Rect2(30,22,227,52).has_point(pointer): rail.leave_cave(self)
 					elif INVITE.has_point(pointer): rail.cave_input(self,0,true)
 					return
+				if journey.marks.has("bay_portal") and sky.ticket(self).has_point(pointer) and life.room=="":
+					sky.open(self)
+					return
+				if not sky.active(self) and not amber.active(self) and bay.shortcut(self,0,pointer): return
 				if ridge.shortcut(self,0,pointer): return
 				if rail.special(self,0,pointer): return
 				if life.click(self,pointer): return
@@ -1233,6 +1548,7 @@ func _close_console() -> void:
 
 func _execute_test(tab:int,i:int,level:int) -> void:
 	_close_console()
+	hunt_notice=0.0
 	match tab:
 		0: testing.jump(self,testing.REGIONS[i])
 		1: testing.tool(self,i)
@@ -1242,6 +1558,13 @@ func _execute_test(tab:int,i:int,level:int) -> void:
 		5: _open_tuning()
 		6: testing.mountain(self,i)
 		7: _open_rare()
+		8: testing.rare_encounter(self,Habitats.IDS[i])
+		13: amber.sandbox(self)
+		14: legend.sandbox(self)
+		12: BloomRoute.sandbox(self)
+		11: homecoming.sandbox(self)
+		10: sky.sandbox(self)
+		9: bay.sandbox(self,"sanctum" if testing.original!=null and journey.marks.has("bay_trial") else "port")
 
 
 func _open_rare() -> void:
@@ -1350,10 +1673,23 @@ func _input(event: InputEvent) -> void:
 		var w := get_window()
 		w.mode = Window.MODE_WINDOWED if w.mode == Window.MODE_FULLSCREEN else Window.MODE_FULLSCREEN
 		return
+	if film!=null:
+		film.handle(event)
+		return
+	if homecoming.panel!=null:
+		if event is InputEventKey and event.pressed and not event.echo and event.keycode==KEY_ESCAPE: _cue("cancel")
+		homecoming.panel.handle(event)
+		return
+	if slot_view!=null:
+		slot_view.handle(event)
+		return
 	if simulator!=null:
 		simulator.handle(event)
 		return
 	if _sound_input(event): return
+	if constellation!=null:
+		constellation.handle_input(event)
+		return
 	if rare_room!=null:
 		rare_room.handle(event)
 		return
@@ -1361,6 +1697,9 @@ func _input(event: InputEvent) -> void:
 		theater.handle(event)
 		return
 	if mode==Mode.SELECT and not lab_mode:
+		if (event is InputEventKey and event.pressed and not event.echo and event.keycode==KEY_T) or (event is InputEventMouseButton and event.button_index==MOUSE_BUTTON_LEFT and event.pressed and STORY_KEY.has_point(event.position)):
+			_film()
+			return
 		var rare_key:bool=event is InputEventKey and event.pressed and not event.echo and event.keycode==KEY_R
 		var rare_click:bool=event is InputEventMouseButton and event.button_index==MOUSE_BUTTON_LEFT and event.pressed and RARE_KEY.has_point(event.position)
 		if rare_key or rare_click:
@@ -1419,6 +1758,30 @@ func _input(event: InputEvent) -> void:
 	if mode == Mode.PARTY:
 		team_panel.handle_input(event)
 		return
+	if mode==Mode.WALK and bloom.active:
+		bloom.input(self,event)
+		return
+	if mode in [Mode.WALK,Mode.MAP] and life.room=="":
+		var clicked:bool=event is InputEventMouseButton and event.pressed and event.button_index==MOUSE_BUTTON_LEFT
+		var pressed:bool=event is InputEventKey and event.pressed and not event.echo
+		if pressed and event.keycode==KEY_F6:
+			if mode==Mode.MAP: _switch(Mode.WALK)
+			legend.open(self)
+			return
+		if (pressed and event.keycode==KEY_F1) or (clicked and (homecoming.BUTTON if mode==Mode.WALK else homecoming.MAP_BUTTON).has_point(event.position)):
+			var from_map:=mode==Mode.MAP
+			if from_map:
+				_switch(Mode.WALK)
+				homecoming.bookmark[4]=Journey.ZONES.find(journey.zone)
+			homecoming.open(self,4 if from_map else -1)
+			return
+		if mode==Mode.WALK and ((pressed and event.keycode in [KEY_SPACE,KEY_ENTER,KEY_KP_ENTER]) or (clicked and INVITE.has_point(event.position))):
+			if legend.near(self)!="":
+				legend.interact(self)
+				return
+			if not homecoming.near(self).is_empty():
+				homecoming.interact(self)
+				return
 	if event is InputEventMouseMotion:
 		_point(event, false)
 		return
@@ -1439,18 +1802,43 @@ func _input(event: InputEvent) -> void:
 	var forward := key in [KEY_RIGHT, KEY_DOWN, KEY_D, KEY_TAB]
 	match mode:
 		Mode.SELECT:
+			if key==KEY_S or key==KEY_F5:
+				_browse_slots()
+				return
 			if backward or forward: choice = 1-choice
 			if key in [KEY_1, KEY_2]: choice = key-KEY_1
 			if lab_mode and key == KEY_V: _enter_gallery()
 			elif accept: _embark()
 			elif key == KEY_ESCAPE: _request_quit()
 		Mode.WALK:
+			if key==KEY_F5:
+				_browse_slots()
+				return
 			if key==KEY_F2:
 				_open_console()
+				return
+			if key==KEY_F8 and life.room=="":
+				if RoadScene.available(journey.zone):
+					_road_scene(true)
+					if journey.zone in RoadScene.MEETINGS:
+						message_time=0.
+						course._start(course.ARRIVAL[journey.zone],false)
+				else: _notice("这里没有沿途短演出。按 V 可以重温当地对白。")
+				return
+			if key==KEY_V and life.room=="" and not lab_mode:
+				if _caption_visible() or course.current=="": course.step(journey)
+				message_time=0.
+				return
+			if key==KEY_R and life.room!="cavern":
+				_hunt_guide()
 				return
 			if life.room=="cavern":
 				rail.cave_input(self,key,accept)
 				return
+			if key==KEY_F4 and life.room=="":
+				sky.open(self)
+				return
+			if bay.shortcut(self,key): return
 			if ridge.shortcut(self,key): return
 			if rail.special(self,key): return
 			if life.key_room(self,key,accept): return
@@ -1477,6 +1865,7 @@ func _input(event: InputEvent) -> void:
 				elapsed = 0
 		Mode.MAP:
 			if key in [KEY_ESCAPE, KEY_M, KEY_TAB] or accept: _switch(Mode.WALK)
+			elif key==KEY_F4: sky.open(self)
 			elif key==KEY_T: _travel_board()
 			elif key==KEY_B:
 				_travel_board()
@@ -1505,7 +1894,11 @@ func _draw() -> void:
 		_sound_key()
 		return
 	if mode == Mode.WALK:
+		if bloom.active:
+			bloom.draw(self)
+			return
 		_draw_walk()
+		if _caption_visible(): course.draw(self)
 	else:
 		draw_rect(VIEW, Color("081d37a8"))
 		match mode:
@@ -1577,9 +1970,13 @@ func _draw_station() -> void:
 		draw_rect(START.grow(-10), Color("fff5ce60"), 2)
 	if not lab_mode:
 		panel(Rect2(27,28,235,46),BLUE,GOLD,false)
-		caption("珍稀形态   ·   0.2.11",Vector2(145,51),18,PAPER)
+		caption("琥珀沙海   ·   0.2.18",Vector2(145,51),17,PAPER)
+		panel(STORY_KEY,SEA if STORY_KEY.has_point(pointer) else BLUE,GOLD,false)
+		key_hint("T","剧情试映",STORY_KEY.get_center(),GOLD)
 		panel(SCREENING_KEY,SEA if SCREENING_KEY.has_point(pointer) else BLUE,TEAL,false)
 		key_hint("U","终极技试映",SCREENING_KEY.get_center(),PAPER)
+		panel(SAVE_KEY,SEA if SAVE_KEY.has_point(pointer) else BLUE,TEAL,false)
+		key_hint("S","存档  %d / 3"%selected_slot,SAVE_KEY.get_center(),PAPER)
 		panel(RARE_KEY,SEA if RARE_KEY.has_point(pointer) else BLUE,GOLD,false)
 		key_hint("R","珍稀馆",RARE_KEY.get_center(),GOLD)
 	if lab_mode:
@@ -1594,11 +1991,113 @@ func _draw_station() -> void:
 	key_hint("F11", "全屏", Vector2(786,666))
 
 
+func _tracked_family()->String:
+	var h=journey.hunt
+	if life.room!="" or not journey.meadow: return ""
+	var id:String=h.event.id if h.event.get("zone","")==journey.zone else h.target
+	return id if id!="" and explorer.town.positions.has(id) else ""
+
+
+func _hunt_tick(delta: float) -> void:
+	var tracked:=_tracked_family()
+	var key:=journey.zone+"/"+tracked
+	if tracked!="" and journey.cooldowns.has(tracked):
+		_respawning=key
+	else:
+		if _respawning==key and hunt_notice<=0 and tracked!="":
+			hunt_news=Journey.Forms.title(tracked,0)+"的栖息地又有动静了"
+			hunt_notice=2.4
+		_respawning=""
+	hunt_notice=maxf(hunt_notice-delta,0.0)
+	var h=journey.hunt
+	if h.discovery!="":
+		var id:String=h.discovery
+		journey.discover(id)
+		h.discovery=""
+		var f:=RareCatalog.get_form(id,0)
+		hunt_news="发现珍稀  ·  %s  %s" % [f.name,f.title]
+		_cue("sonar")
+		hunt_notice=3.2
+		_save()
+	elif hunt_notice<=0:
+		if h.reward!="":
+			hunt_news="收藏里程碑  ·  "+h.reward
+			h.reward=""
+			_cue("chest")
+			hunt_notice=3.6
+		elif h.bulletin!="":
+			hunt_news=h.bulletin
+			h.bulletin=""
+			_cue("sonar")
+			hunt_notice=4.5
+
+
+func _hunt_box() -> Rect2:
+	return Rect2(27,202 if life.room=="" else 118,181,43)
+
+
+func _hunt_hud() -> void:
+	var h=journey.hunt
+	var box:=_hunt_box()
+	var p:=box.get_center()
+	var event:bool=not h.event.is_empty()
+	var focus:bool=event or h.target!=""
+	plaque(box,Color("eab452") if focus else Hud.RIM,9)
+	plaque(box.grow(-2),Color("125775") if box.has_point(pointer) else Color("0b384bf6"),8)
+	plaque(Rect2(p-Vector2(81,13),Vector2(27,26)),Hud.SAND if focus else Hud.MINT,5)
+	caption("R",p-Vector2(68,0),17,Hud.INK)
+	var label:="珍稀寻踪   %d/%d" % [h.caught.size(),Habitats.IDS.size()]
+	if event: label="异动 · "+Habitats.ZONES[h.event.zone]
+	elif h.target!="": label="%s  %d%%" % [Journey.Forms.title(h.target,0),h.rate(h.target)]
+	caption(label,p+Vector2(17,0),mini(16,floori(155.0/label.length())),Hud.SAND if focus else Hud.LIGHT)
+	var local:=_tracked_family()
+	if local!="":
+		var off:Vector2=explorer.town.positions[local]-explorer.player.position
+		var dir:int=posmod(roundi(off.angle()/(PI/4)),8)
+		var icon:String=["→","↘","↓","↙","←","↖","↑","↗"][dir]
+		var text:=icon+"  "+Journey.Forms.title(local,0)
+		if journey.cooldowns.has(local):
+			var secs:=ceili(journey.cooldowns[local])
+			text+="  %d 秒"%secs if secs>0 else "  走远些"
+		elif not explorer.town.is_present(local): text+="  静观"
+		else: text+="  %d 步"%ceili(off.length()/24)
+		plaque(Rect2(p+Vector2(-91,24),Vector2(182,32)),Color("08304af4"),7)
+		caption(text,p+Vector2(0,40),16,GOLD if h.is_event(journey.zone,local) else Hud.LIGHT)
+	if h.title()!="":
+		var pos:=p+Vector2(0,75 if local!="" else 39)
+		plaque(Rect2(pos-Vector2(81,15),Vector2(162,30)),Color("082b42e8"),7)
+		star(pos-Vector2(64,0),8+sin(clock*3)*2 if h.caught.size()>=58 else 7,GOLD)
+		var tone:=GOLD.lerp(Hud.MINT,0.5+0.5*sin(clock*3)) if h.caught.size()>=58 else Hud.SAND
+		caption(h.title(),pos+Vector2(5,0),16,tone)
+	if hunt_notice>0:
+		var mid:=Vector2(640,159)
+		var w:=minf(622,heavy.get_string_size(hunt_news,HORIZONTAL_ALIGNMENT_LEFT,-1,19).x+88)
+		panel(Rect2(mid-Vector2(w/2,23),Vector2(w,46)),Color("092e48f5"),GOLD,false)
+		star(mid-Vector2(w/2-24,0),10+2*sin(clock*5),GOLD)
+		caption(hunt_news,mid+Vector2(8,0),19,Hud.IVORY)
+
+
+func _caption_visible()->bool:
+	if course.current=="" or life.room!="" or journey.error!="": return false
+	# 同一地点的小演出和第一句同时出现，旅行提示移到顶部。
+	return message_time<=0 or (is_instance_valid(roadside) and roadside.visible and roadside.zone in RoadScene.MEETINGS)
+
+
+func _walk_notice(text:String)->void:
+	if not _caption_visible():
+		Hud.notice(self,text)
+	elif message_time>0:
+		var w:=clampf(heavy.get_string_size(text,HORIZONTAL_ALIGNMENT_LEFT,-1,17).x+46,268,638)
+		Hud.info(self,Rect2(640-w*.5,169,w,43),text,mini(17,floori((w-36.)/maxi(1,text.length()))))
+
+
 func _draw_walk() -> void:
 	if life.room!="":
 		if life.room!="cavern": life.draw(self)
 		rail.draw(self)
+		if life.room!="cavern": _hunt_hud()
 		return
+	homecoming.wild_labels.clear()
 	if journey.meadow and journey.zone!="vault":
 		_draw_nearby()
 	_road_signs()
@@ -1606,32 +2105,56 @@ func _draw_walk() -> void:
 	life.draw(self)
 	rail.draw(self)
 	ridge.draw(self)
+	if not sky.active(self) and not amber.active(self): bay.draw(self)
+	if amber.active(self): amber.draw(self)
+	sky.draw(self)
 	Hud.frame(self,BOOK_KEY,Hud.GLASS if BOOK_KEY.has_point(pointer) else Hud.IVORY,Hud.DEEP)
 	Hud.key(self,"N","挑战手册",BOOK_KEY.get_center())
+	_hunt_hud()
+	homecoming.draw(self)
+	if life.room=="": legend.draw(self)
 	var action := _context()
 	var prompt:=life.action_label(self)
 	if not journey.error.is_empty():
-		Hud.notice(self,journey.error)
+		_walk_notice(journey.error)
+	elif action=="legend":
+		Hud.prompt(self,legend.label(self))
+		if message_time>0: _walk_notice(message)
+	elif action=="return16":
+		Hud.prompt(self,homecoming.near(self).title)
+		if message_time>0: _walk_notice(message)
+	elif action=="field":
+		Hud.prompt(self,field.prompt(self,field.near(self)))
+		if message_time>0: _walk_notice(message)
+	elif amber.active(self):
+		if not action.is_empty(): Hud.prompt(self,amber.label(self,action))
+		_walk_notice(message if message_time>0 else amber.objective(journey))
+	elif sky.active(self):
+		if not action.is_empty(): Hud.prompt(self,sky.label(self,action))
+		_walk_notice(message if message_time>0 else sky.objective(journey))
+	elif bay.active(self):
+		if not action.is_empty(): Hud.prompt(self,bay.label(self,action))
+		_walk_notice(message if message_time>0 else bay.objective(journey))
 	elif ridge.active(self) or action in ridge.sites:
 		if not action.is_empty(): Hud.prompt(self,ridge.label(self,action))
-		if message_time>0: Hud.notice(self,message)
+		if message_time>0: _walk_notice(message)
 		elif show_help: Hud.hint_strip(self)
-		elif ridge.active(self): Hud.notice(self,RangeMap.Story.objective(journey))
+		elif ridge.active(self): _walk_notice(RangeMap.Story.objective(journey))
 	elif rail.active(self):
 		if not action.is_empty(): Hud.prompt(self,Line.title(self,action))
-		if message_time>0: Hud.notice(self,message)
+		if message_time>0: _walk_notice(message)
 		elif show_help: Hud.hint_strip(self)
-		else: Hud.notice(self,Line.objective(journey))
+		else: _walk_notice(Line.objective(journey))
 	elif not action.is_empty():
 		var label: String = {"entry":"进入潮钟遗窟","bell_a":"敲响北潮钟","bell_b":"敲响南潮钟","hidden":"拾取隐藏宝箱","elite":"迎战守桥精英","boss":"再战潮钟巨龟" if journey.vault.boss else "挑战潮钟巨龟"}[action]
 		Hud.prompt(self,label)
 	elif prompt!="":
 		Hud.prompt(self,prompt)
-		if message_time>0: Hud.notice(self,message)
+		if message_time>0: _walk_notice(message)
 	elif _near_trainer():
 		if journey.zone=="forest": Hud.prompt(self,"再战青岚" if journey.trainer_won else "接受青岚的挑战")
 		else: Hud.prompt(self,"邀战 · "+Teams.title(journey.zone))
-	elif message_time > 0: Hud.notice(self,message)
+	elif message_time > 0: _walk_notice(message)
 	elif show_help: Hud.hint_strip(self)
 
 
@@ -1640,7 +2163,13 @@ func _covers_player(center: Vector2, size_px: Vector2) -> bool:
 	var feet := screen * explorer.player.position
 	var scale_px := explorer.camera.zoom.x
 	var hero_box := Rect2(feet-Vector2(21,47)*scale_px,Vector2(42,50)*scale_px)
-	return hero_box.intersects(Rect2(center-size_px*0.5,size_px).grow(4))
+	var label:=Rect2(center-size_px*0.5,size_px).grow(4)
+	if hero_box.intersects(label): return true
+	# 入场时避开六秒演出，特别是珊瑚墓园西侧覆盖叮贝的返程路牌。
+	if is_instance_valid(roadside) and roadside.visible and roadside.get_parent()==explorer.town:
+		var action_box:=Rect2(screen*roadside.at-Vector2(110,81)*scale_px,Vector2(220,120)*scale_px)
+		return action_box.intersects(label)
+	return false
 
 
 func _road_signs() -> void:
@@ -1652,6 +2181,7 @@ func _road_signs() -> void:
 		if not VIEW.has_point(pt): continue
 		var west: bool = gate.pos.x < 768
 		var label: String = "← " + ZONE_NAMES[gate.to] if west else ZONE_NAMES[gate.to] + " →"
+		if bay.active(self) and gate.pos.y<100: label="↑ " +ZONE_NAMES[gate.to]
 		var at := Vector2(clampf(pt.x,95,1185),clampf(pt.y-57,170,620))
 		if at.x<295 and at.y<220: at.y=222
 		if not _covers_player(at,Vector2(162,40)):
@@ -1685,15 +2215,20 @@ func _draw_nearby() -> void:
 		var label: Vector2 = screen*(pos-Vector2(0,float(Meadow.SIZES.get(id,44))+(22 if id in ["ray","spark"] else 5)))
 		label.y -= 20
 		if label.y < 100 or label.x < 70 or label.x > 1210: continue
-		if (label.x < 550 and label.y < 150) or (label.x < 270 and label.y < 215): continue
-		if _covers_player(label,Vector2(112,34)): continue
+		if (label.x < 550 and label.y < 150) or (label.x < 270 and label.y < 298): continue
+		label=homecoming.wild_position(self,label)
+		if label==Vector2.ZERO: continue
 		if life.observed.has(id) and not journey.marks.has("watch_"+id) and Jobs.count(journey,"watch")<3:
 			var origin:=label+Vector2(-47,16)
 			draw_rect(Rect2(origin,Vector2(94,6)),INK)
 			draw_rect(Rect2(origin+Vector2.ONE,Vector2(92*minf(1,life.observed[id]),4)),Hud.MINT)
 		var data: Array = Meadow.Species.DATA[id]
 		var tint: Color = preload("duel_view.gd").ELEMENT_COLORS[data[1]]
-		Hud.frame(self,Rect2(label-Vector2(56,17),Vector2(112,34)),Hud.IVORY,Hud.RIM,false)
+		var rare:=journey.hunt.is_rare(journey.zone,id)
+		Hud.frame(self,Rect2(label-Vector2(56,17),Vector2(112,34)),Hud.SAND if rare else Hud.IVORY,Hud.RUST if rare else Hud.RIM,false)
+		if rare:
+			draw_circle(label+Vector2(51,-13),10,Hud.INK)
+			star(label+Vector2(51,-13),8,GOLD)
 		diamond(label+Vector2(-34,0),15,tint)
 		caption(data[1],label+Vector2(-34,0),14,INK)
 		caption(data[0],label+Vector2(12,0),mini(17,floori(78.0/data[0].length())),Hud.INK)
@@ -1710,7 +2245,18 @@ func _draw_chart() -> void:
 	for i in places.size():
 		var at := _on_chart(places[i].pos)
 		var active := i == chart_index
+		var target:bool=journey.hunt.is_event(journey.zone,places[i].get("species",""))
+		if not journey.hunt.event.is_empty() and journey.hunt.event.zone in Habitats.PARENT:
+			target=places[i].get("site","")==journey.hunt.event.zone
 		var color := Hud.ACCENT if active else (Hud.MINT if places[i].has("gate") or places[i].has("site") else Hud.IVORY)
+		if places[i].has("return16") and not active: color=GOLD
+		if not homecoming.pin.is_empty() and homecoming.pin.zone==journey.zone and homecoming.pin.at==places[i].pos:
+			star(at+Vector2(0,-28),11,INK)
+			star(at+Vector2(0,-28),8,GOLD)
+		if target:
+			color=GOLD
+			star(at+Vector2(0,-29),10,INK)
+			star(at+Vector2(0,-29),7,GOLD)
 		if active: diamond(at, 28, WHITE)
 		diamond(at, 22, INK)
 		diamond(at, 18, color)
@@ -1723,10 +2269,12 @@ func _draw_chart() -> void:
 		var name_text:String=places[i].title
 		if id!="" and not journey.seen.has(id) and not known.has(id):
 			name_text="未知痕迹" if Habitats.trace_in(id,journey.zone) else "未见精灵"
-		caption(name_text,line.get_center(),mini(18 if places.size()>=10 else 21,floori(line.size.y)-1),Hud.INK)
+		caption(name_text,line.get_center(),mini(mini(18 if places.size()>=10 else 21,floori(line.size.y)-1),floori(158./maxi(1,name_text.length()))),Hud.INK)
 		if Meadow.Species.is_scarce(journey.zone,id):
 			star(line.get_center()+Vector2(-71,0),7,GOLD)
-		if id in known:
+		if target:
+			caption("异动",line.get_center()+Vector2(99,0),15,Hud.RUST)
+		elif id in known:
 			caption("已获",line.get_center()+Vector2(99,0),15,Hud.DEEP)
 		elif id in journey.seen:
 			caption("借用" if id in ["ember","tide"] and not journey.marks.has("adopted") else "见过",line.get_center()+Vector2(99,0),15,Hud.SUB)
@@ -1744,6 +2292,27 @@ func _draw_chart() -> void:
 		caption(tip,Vector2(1040,525),16,Hud.RUST)
 	if journey.zone=="vault":
 		caption(_objective(),Vector2(1040,517),16,Hud.RUST)
+	if amber.active(self) and not places.is_empty():
+		var member:String=places[chart_index].get("species","")
+		var hint_amber:="F4  跨界航图    ·    F6  精灵列传"
+		if member!="":
+			hint_amber=explorer.town.behavior(member)+"   ·   Lv.%d"%amber.LEVEL.get(journey.zone,36)
+			if journey.cooldowns.has(member): hint_amber="约 %d 秒后再出现"%ceili(journey.cooldowns[member])
+		caption(hint_amber,Vector2(1040,531),16,Hud.RUST)
+	if sky.active(self):
+		var member:String=places[chart_index].get("species","")
+		var hint_sky:="F4   星界航图   ·   向东滑翔"
+		if member!="":
+			hint_sky=explorer.town.behavior(member)+"   ·   Lv.%d"%sky.LEVEL[journey.zone]
+			if journey.cooldowns.has(member): hint_sky="约 %d 秒后再出现"%ceili(journey.cooldowns[member])
+		caption(hint_sky,Vector2(1040,531),16,Hud.RUST)
+	if bay.active(self):
+		var spot:String=places[chart_index].get("species","")
+		var hint_bay:="K   遗湾航图    ·    调潮 / 直航"
+		if spot!="":
+			hint_bay=explorer.town.behavior(spot)+"   ·   Lv.%d"%bay.LEVEL[journey.zone]
+			if journey.cooldowns.has(spot): hint_bay="约 %d 秒后再出现"%ceili(journey.cooldowns[spot])
+		caption(hint_bay,Vector2(1040,531),16,Hud.RUST)
 	if journey.zone in WILD_LEVEL:
 		var focus: String = places[chart_index].get("species","")
 		var hint := "沿沙路向东前往海岸森林" if journey.zone=="shore" else "向东可达退潮石滩"
@@ -1770,12 +2339,22 @@ func _draw_chart() -> void:
 		caption("草原 →",east-Vector2(37,0),18,Hud.INK)
 		caption("从喷泉向东可达滨海草原",Vector2(1040,531),16,Hud.RUST)
 	var instruction:=life.route_message if life.route_time>0 else ""
+	var target16:Dictionary=homecoming.pin
+	if instruction=="" and not target16.is_empty():
+		instruction=target16.title+"    /    "+ZONE_NAMES[target16.zone]
+		if target16.zone==journey.zone: instruction+="    ·    "+target16.get("hint","跟随菱形标记")
+		if instruction.length()>42: instruction=instruction.left(41)+"…"
+	if instruction=="": instruction=legend.objective(self)
+	if instruction=="" and amber.active(self): instruction=amber.objective(journey)
+	if instruction=="" and sky.active(self): instruction=sky.objective(journey)
+	if instruction=="" and bay.active(self): instruction=bay.objective(journey)
 	if instruction=="" and ridge.active(self): instruction=RangeMap.Story.objective(journey)
 	if instruction=="" and rail.active(self): instruction=Line.objective(journey)
 	if instruction=="" and (journey.tracked=="adopt" or journey.tracked in Jobs.IDS): instruction=life.direction(self,journey.tracked)
 	if instruction!="":
 		var w:float=clampf(heavy.get_string_size(instruction,HORIZONTAL_ALIGNMENT_LEFT,-1,16).x+40,342,753)
 		Hud.info(self,Rect2(478-w*.5,568,w,45),instruction,16)
+	legend.draw_map(self)
 	var here := _on_chart(explorer.player.position)
 	draw_circle(here, 14+2*sin(clock*4), Color("fff5dbb0"))
 	draw_circle(here, 9, INK)
@@ -1788,10 +2367,16 @@ func _draw_chart() -> void:
 	Hud.frame(self,CLOSE_MAP,Hud.MINT)
 	Hud.key(self,"Esc","返回"+ZONE_TAGS[journey.zone],CLOSE_MAP.get_center(),true)
 	var path_title:="潮汐站  →  跨海列车  →  雾礁岛  →  磁砂海岸  →  高架铁路  →  深海发电所" if rail.active(self) else "海铃镇   →   滨海草原   →   退潮石滩   →   海岸森林   →   潮钟遗窟"
+	if amber.active(self): path_title="落金沙丘  →  月泉镇  →  流沙峡谷  →  万镜王城  →  永恒沙漏神殿"
+	if sky.active(self): path_title="星落平台  →  风羽镇  →  四座风标  →  天空王城  →  苍穹神殿"
+	if bay.active(self): path_title="贝灯港  →  镜盐滩  →  红树林  →  珊瑚墓园  →  沉没钟楼  →  海底回廊  →  神殿"
 	if ridge.active(self): path_title="锈潮群山    ·    货运站   →   峡谷   →   矿场   →   船坞   →   维修区   →   机库"
 	caption(path_title,Vector2(477,75),17,Hud.DEEP)
 	draw_circle(Vector2(348,647),7,WHITE)
 	draw_circle(Vector2(348,647),5,CORAL)
+	var map_key:Rect2=homecoming.MAP_BUTTON
+	plaque(map_key,Hud.MINT if map_key.has_point(pointer) else Hud.GLASS,6)
+	caption("F1   探索 "+homecoming.local_stats.state+"   ·   旅行簿",map_key.get_center(),16,Hud.DEEP)
 	caption("你的位置",Vector2(399,647),16,Hud.INK)
 	diamond(Vector2(501,647),7,Hud.ACCENT)
 	caption("所选地点",Vector2(553,647),16,Hud.INK)
@@ -1801,3 +2386,38 @@ func _draw_chart() -> void:
 
 func _draw_pause() -> void:
 	Hud.more(self)
+
+
+# 副本使用独立的室内坐标。切到队伍和背包时仅暂停室内输入。
+func _bloom_enter()->void:
+	if bloom.active or mode!=Mode.WALK or life.room!="" or journey.zone!="coral" or not journey.marks.has("sky_altar"): return
+	if homecoming.near(self).get("kind","")!="bloom": return
+	message_time=0.
+	_road_scene(false)
+	bloom.enter(self)
+	_switch(Mode.WALK)
+	_bloom_save()
+
+
+func _bloom_save()->void:
+	_save()
+	queue_redraw()
+
+
+func _bloom_party()->void:
+	if bloom.active and mode==Mode.WALK: _open_party()
+
+
+func _bloom_bag()->void:
+	if bloom.active and mode==Mode.WALK: _open_bag()
+
+
+func _bloom_fight(kind:String)->bool:
+	return BloomRoute.fight(self,kind)
+
+
+func _bloom_exit()->void:
+	if not bloom.active: return
+	bloom.leave(self)
+	_enter_map()
+	_notice("鲸歌重新响了三遍。再来时可挑战盛放的双生兰。" if journey.marks.has("bloom_net") else "已回到珊瑚墓园，巨兽腹地的探索进度已保留。")

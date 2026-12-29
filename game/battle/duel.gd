@@ -6,6 +6,10 @@ const Battle = preload("battle.gd")
 const Boss = preload("boss.gd")
 const Reactor = preload("reactor.gd")
 const Beetle = preload("beetle.gd")
+const Medusa = preload("medusa.gd")
+const SkyBoss = preload("sky_boss.gd")
+const OrchidBoss = preload("orchid_boss.gd")
+const HourBoss = preload("hour_boss.gd")
 const Whale = preload("whale.gd")
 const DiveBoons = preload("dive_boons.gd")
 const Trainer = preload("trainer.gd")
@@ -62,9 +66,10 @@ func reset() -> void:
 			[Species.make("bud"), Species.make("kiln")])
 
 
-func start_wild(party: Array, species: String, level := 1) -> void:
+func start_wild(party: Array, species: String, level := 1, is_rare := false) -> void:
 	if species not in Species.DATA or not _valid_team(party): return
 	var rival := Species.make(species)
+	if is_rare and species in Species.WILD: rival.rare = true
 	rival.level = clampi(level, 1, Growth.MAX_LEVEL)
 	_start(Mode.WILD, party.duplicate(true), [rival])
 
@@ -104,6 +109,30 @@ func start_beetle(team: Array, hard := false, weakened := false) -> void:
 	_start(Mode.BOSS,team.duplicate(true),[],"",hard,Beetle.new(hard,weakened))
 
 
+func start_medusa(party: Array, hard := false, tide := 1) -> bool:
+	if not _valid_team(party) or tide not in [0,1,2]: return false
+	_start(Mode.BOSS,party.duplicate(true),[],"",hard,Medusa.new(hard,tide))
+	return true
+
+
+func start_hour_boss(allies: Array, hard := false) -> bool:
+	if not _valid_team(allies): return false
+	_start(Mode.BOSS,allies.duplicate(true),[],"",hard,HourBoss.new(hard))
+	return true
+
+
+func start_orchid_boss(allies: Array, hard := false) -> bool:
+	if not _valid_team(allies): return false
+	_start(Mode.BOSS,allies.duplicate(true),[],"",hard,OrchidBoss.new(hard))
+	return true
+
+
+func start_sky_boss(allies: Array, hard := false) -> bool:
+	if not _valid_team(allies): return false
+	_start(Mode.BOSS,allies.duplicate(true),[],"",hard,SkyBoss.new(hard))
+	return true
+
+
 func start_dive(team: Array, rivals: Array, boons: Array = [], difficulty: int = 0) -> bool:
 	if not _valid_team(team) or not _valid_team(rivals) or difficulty not in [0,1,2]: return false
 	_start(Mode.TRAINER,team.duplicate(true),rivals.duplicate(true),"",false,null,DiveBoons.new(boons,difficulty))
@@ -129,7 +158,18 @@ func replace_with(slot: int) -> bool:
 	if not _battle.knockout(0, slot): return false
 	_pending_replacement = false
 	_record_entry(0, slot)
+	if _can_interrupt(): _ensure_response()
 	return true
+
+
+func _can_interrupt() -> bool:
+	if _boss is OrchidBoss: return _boss.charging or _boss.stored > 0
+	return (_boss is Medusa or _boss is SkyBoss or _boss is HourBoss) and _boss.charging
+
+
+func _ensure_response() -> void:
+	# 蓄力当次击倒出战者时，新队员也必须有一次应对机会。
+	if _battle.forecast(-1,false,false)[0] == 1: _battle.shift_bar(0,Battle.BAR_SIZE)
 
 
 func _can_enter(slot: int) -> bool:
@@ -144,7 +184,7 @@ func forecast(slot: int = -1, consume := true) -> Array:
 	if slot >= 0 and not _pending_replacement:
 		var speed := _dive.entry_speed(slot,_teams[0][slot],_awakening.field.regen(0)) if _dive else 0
 		return _battle.forecast_special(slot,Battle.ENTRY_BAR+_gear.entry_bonus(0,slot),0,speed)
-	return _battle.forecast(slot, _pending_replacement, consume)
+	return _battle.forecast(slot, _pending_replacement, consume, _can_interrupt())
 
 
 func start_trial(unit: Dictionary) -> void:
@@ -226,7 +266,10 @@ func _prepare_moves(side: int, unit: Dictionary) -> Array:
 		var learned := Growth.skills(unit)
 		var equipped := []
 		for index in unit.moves:
-			equipped.append(learned[index])
+			var skill: Dictionary = learned[index]
+			# 配招页列出强化后的基础威力。战斗从原值做条件变招，再对每段威力强化一次。
+			if skill.get("upgraded",false): skill.power = skill.base_power
+			equipped.append(skill)
 		unit.erase("seal")
 		unit.erase("bell_bound")
 		if unit.id in Growth.FIELD_INFO:
@@ -362,8 +405,12 @@ func snapshot() -> Dictionary:
 	state.reactor_hint = _boss.hint() if _boss is Reactor and _winner == -1 else ""
 	state.beetle = _boss.snapshot(_winner != -1) if _boss is Beetle else {}
 	state.beetle_hint = state.beetle.get("hint","")
+	state.medusa = _boss.snapshot(_winner != -1) if _boss is Medusa else {}
+	state.sky_boss = _boss.snapshot(_winner != -1) if _boss is SkyBoss else {}
+	state.orchid = _boss.snapshot(_winner != -1) if _boss is OrchidBoss else {}
+	state.hour = _boss.snapshot(_winner != -1) if _boss is HourBoss else {}
 	state.horns = _boss.horns() if _boss is Reactor or _boss is Beetle else 0
-	state.staggered = (_boss is Reactor or _boss is Whale or _boss is Beetle) and _boss.staggered
+	state.staggered = (_boss is Reactor or _boss is Whale or _boss is Beetle or _boss is Medusa or _boss is SkyBoss or _boss is OrchidBoss or _boss is HourBoss) and _boss.staggered
 	state.trial = _mode == Mode.TRIAL
 	state.trainer = _mode == Mode.TRAINER
 	state.vault = _vault
@@ -549,6 +596,13 @@ func _choices(side: int, chosen_slot := -1) -> Array:
 		elif not motif and user.get("forged",false) and candidate.name == "撞击":
 			skill = Showcase.follow_up(user,0,candidate)
 		var move := _option(skill.name, skill.element, skill.cost, skill.kind)
+		if candidate.get("upgraded",false):
+			# 两类专属预览均返回独立副本。收尾与固定伤害不依赖威力，仍按原条件结算。
+			skill.power = Growth.upgraded_power(skill.power)
+			move.upgraded = true
+		if candidate.get("advanced",false):
+			move.advanced = true
+			move.power = skill.power
 		# 先计算浪纱掠影等动态费用，再处理远征折扣。调压阀、蓄势均看实付费用。
 		if _dive and side == 0 and candidate.get("signature",false):
 			_dive.discount(slot,move)
@@ -592,6 +646,8 @@ func _choices(side: int, chosen_slot := -1) -> Array:
 			if _boss != null and skill.has("cue"):
 				move.description = _boss.parts[_boss.part].name + " " + move.description
 		_preview_action(side,state,move,skill,user,target)
+		if move.get("upgraded",false): move.description = "强化 · " + move.description
+		if move.get("advanced",false): move.description = "高阶 · " + move.description
 		choices.append(move)
 	if not boss_move:
 		var reserve := "选择一只健康队员"
@@ -723,7 +779,7 @@ func _damage(side: int, skill: Dictionary, factor: float, user: Dictionary, targ
 		if target.get("evade",false): move.evaded = true
 		damage = Showcase.incoming(target, damage)
 	damage = _tactics.absorb(side,damage,move)
-	if side == 0 and _boss is Beetle: damage = _boss.preview(damage,move)
+	if side == 0 and (_boss is Beetle or _boss is Medusa or _boss is SkyBoss or _boss is OrchidBoss): damage = _boss.preview(damage,move)
 	damage = mini(hp,damage)
 	return _gear.survive(1-side,active[1-side],move,target,damage)
 
@@ -913,7 +969,7 @@ func _commit_move(side: int, move: Dictionary, chosen_slot := -1) -> Dictionary:
 			user.guard = true
 			event.text = "%s进入防御，下次受击伤害减半。" % user.name
 		elif move.kind == "attack":
-			for key in ["wall_block","stars_boost"]:
+			for key in ["wall_block","stars_boost","mirrored","solar_absorbed","leaf_absorbed","advanced","upgraded"]:
 				if move.has(key): event[key] = move[key]
 			event.damage = move.damage
 			if move.has("magnet_absorbed"):
@@ -921,14 +977,26 @@ func _commit_move(side: int, move: Dictionary, chosen_slot := -1) -> Dictionary:
 				_boss.armor -= move.magnet_absorbed
 			if _mode == Mode.TRAINER and side == 1:
 				_switch_cooldown = maxi(0, _switch_cooldown - 1)
+			if _boss is OrchidBoss and side == 1: _boss.siphon(target,event,_battle)
 			_hit(event, user, active[1 - side])
 			_tactics.settle(side, move, event, _battle)
 			if move.get("signature", false) and not user.has("motif"):
 				Signature.apply(move, user, event)
 			if _boss != null and side == 1:
+				if _boss is OrchidBoss: event.text += _boss.report(event)
 				if _boss is Whale: _boss.settle(move,event,_battle)
+				elif _boss is HourBoss: _boss.settle(event)
 				else: _boss.finish_action()
-				if _boss is Reactor or _boss is Whale or _boss is Beetle:
+				if _can_interrupt() and _winner == -1:
+					# 慢速队员也获得一次反制机会，不消耗 EP 或替玩家选择指令。
+					if not _pending_replacement: _ensure_response()
+					if _boss is OrchidBoss or _boss is HourBoss:
+						event.text += "  " + _boss.hint()
+					elif _boss is SkyBoss:
+						event.text += "  再伤本体%d点或击破任一翼可打断日蚀。" % _boss.remaining
+					else:
+						event.text += "  蓄雷！对本体造成%d伤害或击破部位可打断。" % _boss.remaining
+				elif _boss is Reactor or _boss is Whale or _boss is Beetle:
 					if _boss.charging and _winner == -1: event.text += "  " + _boss.hint()
 				elif _boss.charging and _winner == -1:
 					# 速度 13 时三次行动最短仅回 5 EP，补足固定循环所需的第 6 点。
@@ -978,13 +1046,17 @@ func _hit(event: Dictionary, user: Dictionary, target_slot: int) -> void:
 	target.guard = false
 	event.text = "%s使出%s，造成 %d 点伤害。" % [user.name, event.name, event.damage]
 	if _boss != null and side == 1:
-		var was_charging := _boss.charging
+		var was_charging: bool = _boss.charging or (_boss is OrchidBoss and _boss.stored > 0)
 		var notice := _boss.take_hit(event.damage)
-		if (_boss is Reactor or _boss is Whale or _boss is Beetle) and event.part != Boss.BODY and _boss.parts[event.part].hp == 0:
+		if (_boss is Reactor or _boss is Whale or _boss is Beetle or _boss is Medusa or _boss is SkyBoss or _boss is OrchidBoss or _boss is HourBoss) and event.part != Boss.BODY and _boss.parts[event.part].hp == 0:
 			event.broken_part = event.part
-			event.interrupted = was_charging and not _boss.charging
+			event.interrupted = was_charging and not _can_interrupt() and not _boss.charging
+		if (_boss is Medusa or _boss is SkyBoss or _boss is OrchidBoss or _boss is HourBoss) and was_charging and _boss.staggered: event.interrupted = true
 		if not notice.is_empty():
 			event.text = notice
+		if event.has("mirrored"): event.text += "  幻象抵消%d。" % event.mirrored
+		if event.get("solar_absorbed",0)>0: event.text += "  白昼翼抵消%d。" % event.solar_absorbed
+		if event.get("leaf_absorbed",0)>0: event.text += "  护叶抵消%d。" % event.leaf_absorbed
 		if event.has("magnet_absorbed"): event.text += "  磁甲吸附%d。" % event.magnet_absorbed
 	else:
 		var changing := _warden != null and side == 1 and not _warden.furious()

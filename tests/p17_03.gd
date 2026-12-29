@@ -1,6 +1,7 @@
 extends SceneTree
 ## 从根目录运行 Godot --headless --path game --script ../tests/p17_03.gd
 ## -- --audit 追加全部家族的双向轮换、部位战及双档首领战实测。
+## -- --mirrors 追加全部家族的满级镜像及回复型终极技跨等级续航检查。
 const Duel = preload("res://battle/duel.gd")
 const Runner = preload("res://battle/runner.gd")
 const Ultimate = preload("res://battle/ultimate.gd")
@@ -10,9 +11,13 @@ const Forms = preload("res://core/forms.gd")
 const Habitats = preload("res://core/habitats.gd")
 const Gear = preload("res://core/gear.gd")
 const Beetle = preload("res://battle/beetle.gd")
-const SUPPORT := ["tide","oat","ex01","ex12","ex22","ex23","ex27","ex38","ex48","ex50"]
-const HITS := {"ex45":3,"ex26":5,"reed":3,"ray":2,"ex02":4,"ex08":2,"ex10":3,"ex16":3,
-	"ex25":3,"ex28":2,"ex29":2,"ex35":3,"ex36":2,"ex40":3,"ex41":2,"ex46":4,"ex47":2}
+const FAMILY_COUNT := 120
+const SUPPORT := ["tide","oat","ex01","ex12","ex22","ex23","ex27","ex38","ex48","ex50","bay03","bay08",
+	"sky03","sky05","sky15","sky16","sky20","bud08","sun07"]
+const HITS := {"bay01":3,"ex45":3,"ex26":5,"reed":3,"ray":2,"ex02":4,"ex08":2,"ex10":3,"ex16":3,
+	"ex25":3,"ex28":2,"ex29":2,"ex35":3,"ex36":2,"ex40":3,"ex41":2,"ex46":4,"ex47":2,
+	"sky01":3,"sky02":2,"sky07":2,"sky08":3,"sky10":2,"sky11":4,"sky17":3,"bud02":3,"bud06":3,"bud07":2,"bud09":2,"bud10":3,"bud12":2,
+	"sun02":2,"sun04":4,"sun09":3,"sun11":4,"sun12":2,"sun18":5,"sun19":2}
 var checks := 0
 var errors := 0
 var games := 0
@@ -24,8 +29,9 @@ var interrupts := 0
 
 func _initialize() -> void:
 	seed(170310)
-	var tests := [_families,_scaling,_party,_auras,_control,_beetle,_stages,_runner,_auto]
+	var tests := [_families,_sky,_scaling,_party,_auras,_control,_beetle,_stages,_runner,_auto]
 	if "--audit" in OS.get_cmdline_user_args(): tests.append(_audit)
+	if "--mirrors" in OS.get_cmdline_user_args(): tests.append(_mirrors)
 	if "--league" in OS.get_cmdline_user_args(): tests.append(_league)
 	for test: Callable in tests:
 		if test.call() != true:
@@ -93,7 +99,8 @@ func _families() -> bool:
 	var d := Duel.new()
 	var names := {}
 	var old := {}
-	_check(Ultimate.DATA.size() == 58 and Ultimate.info("bud").is_empty() and Ultimate.info("kiln").is_empty(),"只覆盖冒险58族")
+	_check(Ultimate.DATA.size()==FAMILY_COUNT and Habitats.IDS.size()==FAMILY_COUNT and Species.WILD==Habitats.IDS
+		and Ultimate.info("bud").is_empty() and Ultimate.info("kiln").is_empty(),"只覆盖冒险 120 族")
 	for id in Habitats.IDS:
 		for skill in Growth.skills(_unit(id)): old[skill.name] = true
 	for id in Habitats.IDS:
@@ -125,7 +132,65 @@ func _families() -> bool:
 			else:
 				_check(e.damage > 0 and d._teams[1-side][0].hp == foe[0].hp-e.damage,id+" 攻击生效")
 			_check(party == source and d.snapshot().used == [0],id+" 不改原队、后备不误记")
-	_check(names.size() == 58,"各族无重名")
+	_check(names.size() == FAMILY_COUNT,"各族无重名")
+	return true
+
+
+## 单独核对浮岛二十族。期望取自技能设计，各效果均在实际施放后验收。
+func _sky() -> bool:
+	const ELEMENTS := ["火","水","木","雷","土","风","冰","光","暗","无"]
+	const HEAL := {"sky03":26,"sky05":20,"sky15":18,"sky16":24,"sky20":21}
+	const BARRIER := {"sky04":38,"sky05":45,"sky09":54,"sky14":22,"sky15":60,"sky16":35}
+	const ENERGY := {"sky03":1,"sky08":1,"sky12":1,"sky20":2}
+	const ADVANCE := {"sky06":55,"sky10":40,"sky12":60,"sky14":45,"sky19":40}
+	for i in 20:
+		var id := "sky%02d"%(i+1)
+		var d := Duel.new()
+		var u := _unit(id,40)
+		var team := [u,_unit("oat",40),_unit("reed",40)]
+		u.hp -= 145
+		team[1].hp -= 153
+		team[2].hp = 0
+		var learned := Growth.skills(u)
+		_check(Habitats.IDS[68+i]==id and u.element==ELEMENTS[floori(i/2.0)] and u.stage==2,id+" 顺序与属性")
+		_check(learned.size()==10 and u.talent.enhanced and learned[8].upgraded and learned[9].level==25 and Growth.equip(u,1,9),id+" 满级十招")
+		d.start_trainer(team,[_unit("crag",40)])
+		_turn(d)
+		d.fill_ultimate()
+		var first := d.ultimate()
+		var moves := d.options(0)
+		_check(moves[1].get("advanced",false) and moves[3].get("upgraded",false) and first.enabled,id+" 觉醒独立")
+		match id:
+			"sky01":
+				d._battle.recover_ep(0,3)
+				_check(first.power==31 and d.ultimate().power==34,"烛天连星逐段累加 EP")
+			"sky02","sky07":
+				d._teams[1][0].guard = true
+				_check(first.damage>0 and d.ultimate().damage==first.damage,id+" 防御中仍为全额两击")
+			"sky18":
+				d._teams[1][0].hp = 75
+				_check(first.power==78 and d.ultimate().power==110,"暮色追袭半血以下增伤")
+			"sky19":
+				_check(first.power==78 and first.bar_gain==40,"怒潮迸发高血推进")
+		var e := _cast(d)
+		var after := d.snapshot()
+		_check(e.hits==HITS.get(id,1) and e.get("bar_gain",0)==ADVANCE.get(id,0),id+" 连击和行动条")
+		_check(e.get("ward_value",0)==BARRIER.get(id,0) and d._tactics.effects[0].get("护盾",0)==BARRIER.get(id,0),id+" 实际护盾")
+		if id in HEAL:
+			for slot in 3:
+				var original: Dictionary = team[slot]
+				var gain := mini(original.max_hp-original.hp,roundi(original.max_hp*HEAL[id]/100.0)) if original.hp else 0
+				_check(e.heals[slot]==gain and after.teams[0][slot].hp==original.hp+gain,id+" 治疗存活同伴 "+str(slot))
+		if id in ENERGY:
+			var ep: int = ENERGY[id]
+			_check(e.ep_gains==[ep,ep,0] and e.total_ep==ep*2,id+" 回能跳过倒下队员")
+		if id=="sky13": _check(e.heal==87 and after.teams[0][0].hp==u.hp+87,"冻土归脉回复缺失量的六成")
+		if id=="sky17": _check(e.heal==roundi(e.damage*0.4) and after.teams[0][0].hp==u.hp+e.heal,"夜幕万籁按总实伤吸取")
+		if id=="sky19":
+			d._teams[0][0].hp = 1
+			_turn(d)
+			d.fill_ultimate()
+			_check(d.ultimate().power==114 and _cast(d).get("bar_gain",0)==0,"怒潮迸发残血改为增伤")
 	return true
 
 
@@ -499,7 +564,7 @@ func _runner() -> bool:
 func _squad(first: int, level: int) -> Array:
 	var party := []
 	for i in 6:
-		var id: String = Habitats.IDS[(first+i*9)%58]
+		var id: String = Habitats.IDS[(first+i*9)%FAMILY_COUNT]
 		var u := _unit(id,level,Gear.IDS[(first+i*5)%Gear.IDS.size()])
 		if u.stats[1] < u.stats[3]: u.moves[0] = 4
 		party.append(u)
@@ -510,6 +575,7 @@ func _squad(first: int, level: int) -> Array:
 func _fight(d: Duel) -> int:
 	var start := d.snapshot()
 	var changes := [0,0]
+	var tail := []
 	for step in 360:
 		if d._winner != -1: break
 		var side := -1
@@ -519,6 +585,10 @@ func _fight(d: Duel) -> int:
 		if side < 0: return -1
 		var e := d.resolve_auto(side)
 		if e.is_empty() or e.side != side: return -1
+		if step>=336:
+			var state := d.snapshot()
+			tail.append([state.turns,side,e.name,e.damage,e.get("heal",0),
+				state.teams[0][state.active[0]].hp,state.teams[1][state.active[1]].hp,state.charge])
 		if e.get("ultimate",false):
 			if d._awakening.charge[side] != 0 or not Ultimate.DATA.has(e.family): return -1
 			casts[side] += 1
@@ -528,6 +598,7 @@ func _fight(d: Duel) -> int:
 		for x in d._awakening.charge:
 			if x < 0 or x > 100: return -1
 	var result := d.snapshot()
+	if result.winner < 0 and errors < 3: printerr("未在 360 动内结束 [轮次,方,招,伤,回,左HP,右HP,觉醒] ",tail)
 	if result.winner < 0 or d.tick() != -1 or not d.resolve_auto().is_empty(): return -1
 	for side in 2:
 		if changes[side] >= result.teams[side].size(): return -1
@@ -589,6 +660,46 @@ func _auto() -> bool:
 	return true
 
 
+func _mirrors() -> bool:
+	var d := Duel.new()
+	var failed := []
+	var unfinished := []
+	var added := 0
+	for id in Habitats.IDS:
+		var levels: Array = range(15,41) if id in ["sky13","bay09","ex29"] else [40]
+		for level in levels:
+			var unit := _unit(id,level)
+			unit.stage = mini(Forms.count_for(id)-1,2 if level>=20 else 1)
+			Growth.ensure(unit)
+			unit.hp = unit.max_hp
+			var sets := [[1,2,6,8]]
+			if level>=25: sets.append([1,2,9,8])
+			for moves in sets:
+				unit.moves.assign(moves)
+				if not Growth.valid_moves(unit,moves) or not d.start_trainer([unit],[unit]): return false
+				var key := "%s/Lv.%d/招%d" % [id,level,moves[2]]
+				var finished := _fight(d)>=0
+				added+=1
+				_check(finished,"自动对战镜像 "+key)
+				if not finished and d._winner<0 and d.snapshot().turns==360:
+					failed.append(key)
+					# 继续观察只为区分慢局和疑似循环，不覆盖上面的 360 动失败。
+					for j in 1080:
+						if d._winner>=0: break
+						var side := -1
+						for tick in 100:
+							side = d.tick()
+							if side>=0: break
+						if side<0 or d.resolve_auto(side).is_empty(): break
+					if d._winner<0:
+						_check(d.snapshot().turns==1440,"延长观察中途停止 "+key)
+						if d.snapshot().turns==1440: unfinished.append(key)
+	_check(added==360,"120 族两套满级配招及三族治疗跨级镜像")
+	print("MIRROR games=",added," failed=",failed.size()," ",failed)
+	print("MIRROR unfinished_1440=",unfinished.size()," ",unfinished)
+	return true
+
+
 func _league() -> bool:
 	var d := Duel.new()
 	var roster := []
@@ -605,7 +716,7 @@ func _league() -> bool:
 			var winner := _fight(d)
 			_check(winner >= 0,"全族双向对测 "+a.id+" "+b.id)
 			if winner >= 0: wins[a.id if winner == 0 else b.id] += 1
-	print("LEAGUE wins out of 114=",wins)
+	print("LEAGUE wins out of ",(FAMILY_COUNT-1)*2,"=",wins)
 	return true
 
 
@@ -614,11 +725,11 @@ func _audit() -> bool:
 	var rates := {}
 	var total := 0
 	# 固定10个不同对手，每对交换站位，按家族统计胜场。
-	for i in 58:
+	for i in FAMILY_COUNT:
 		var id: String = Habitats.IDS[i]
 		rates[id] = 0
 		for gap in [1,5,9,14,18,23,28,33,38,49]:
-			var other: String = Habitats.IDS[(i+gap)%58]
+			var other: String = Habitats.IDS[(i+gap)%FAMILY_COUNT]
 			for side in 2:
 				var a := _unit(id)
 				var b := _unit(other)
@@ -629,10 +740,10 @@ func _audit() -> bool:
 				_check(won >= 0,"单挑 "+id+" "+other+" "+str(side))
 				if won == side: rates[id] += 1
 				total += d._turns
-	print("DUELS avg=",snappedf(total/1160.0,0.1)," wins out of 20=",rates)
-	for i in 58:
+	print("DUELS avg=",snappedf(total/(FAMILY_COUNT*20.0),0.1)," wins out of 20=",rates)
+	for i in FAMILY_COUNT:
 		var a := _squad(i,17)
-		var b := _squad((i+17)%58,17)
+		var b := _squad((i+17)%FAMILY_COUNT,17)
 		d.start_trainer(a,b)
 		_check(_fight(d) >= 0,"六对六 "+str(i))
 		d.start_dive(a,b,["shelter","nerve","focus","gust","edge"],1)
@@ -644,7 +755,7 @@ func _audit() -> bool:
 				var turns := 0
 				var used := 0
 				var broken := interrupts
-				for i in 58:
+				for i in FAMILY_COUNT:
 					var party := _squad(i,level)
 					d.start_beetle(party,hard,weak)
 					var who := _fight(d)
@@ -652,5 +763,5 @@ func _audit() -> bool:
 					wins += int(who == 0)
 					turns += d._turns
 					used += d._used.size()
-				print("BEETLE lv=",level," hard=",hard," weak=",weak," win=",wins,"/58 mean=",snappedf(turns/58.0,0.1)," used=",snappedf(used/58.0,0.01)," interrupts=",interrupts-broken)
+				print("BEETLE lv=",level," hard=",hard," weak=",weak," win=",wins,"/",FAMILY_COUNT," mean=",snappedf(float(turns)/FAMILY_COUNT,0.1)," used=",snappedf(float(used)/FAMILY_COUNT,0.01)," interrupts=",interrupts-broken)
 	return true

@@ -60,7 +60,7 @@ func _sample(id: String, level: int) -> Dictionary:
 
 
 func _round_robin() -> void:
-	# 同速同条由 0 方先出手。每族两侧各 57 场，避免图鉴排序带来先手偏差。
+	# 同速同条由 0 方先出手。每族两侧各 119 场，避免图鉴排序带来先手偏差。
 	var wins := {}
 	var first_wins := 0
 	for id in IDS: wins[id] = 0
@@ -77,7 +77,7 @@ func _round_robin() -> void:
 	print("1v1 Lv.20 | first_slot_wins=%d/%d" % [first_wins,singles])
 	for id in order:
 		print("  %s %s %d/%d" % [id, _sample(id,20).name, wins[id], 2*(IDS.size()-1)])
-	_check(singles == 58 * 57 and wins.size() == 58, "家族轮赛覆盖")
+	_check(IDS.size() == 120 and singles == 120 * 119 and wins.size() == 120, "家族轮赛覆盖")
 
 
 func _probe() -> void:
@@ -93,11 +93,11 @@ func _probe() -> void:
 			wins += int(_play([rival],[unit],false).winner == 1)
 			probes += 2
 		print("  免费招换气浪 %s %d/%d" % [unit.name,wins,2*(IDS.size()-1)])
-	_check(probes == 228, "气浪配招对照覆盖")
+	_check(probes == 476, "气浪配招对照覆盖")
 
 
 func _cup(alternate: bool) -> void:
-	# 步长与 58 互质。每名对手在两种规模下各遇全图鉴一轮，最后两个座次取开头补齐。
+	# 步长与 120 互质。每名对手在两种规模下各遇全图鉴一轮，三人队和六人队均无补位。
 	var step := 31 if alternate else 17
 	var start := 9 if alternate else 0
 	print("Team rotation: step=%d start=%d" % [step,start])
@@ -122,14 +122,14 @@ func _cup(alternate: bool) -> void:
 					squads += 1
 					wins += int(result.winner == 1)
 					actions += result.actions
-				_check(tested.size() == 58, "团体赛挑战方覆盖")
+				_check(tested.size() == 120, "团体赛挑战方覆盖")
 				total_wins += wins
 				total_actions += actions
 				print("  %02d %s Lv.%d AI=%d/%d actions=%.1f relays=%d" %
 					[index,Cup.card(index).name,rivals[0].level,wins,count,float(actions)/count,relay_count-relays_before])
 			print("free=%s size=%d AI=%d/%d mean_actions=%.1f" %
 				[free,size,total_wins,12*count,float(total_actions)/(12*count)])
-	_check(squads == 720, "杯赛覆盖")
+	_check(squads == 1440, "杯赛覆盖")
 	_check(relay_count > 0, "真实 AI 至少成功接力一次")
 
 

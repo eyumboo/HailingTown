@@ -1,5 +1,5 @@
 extends SceneTree
-## 雾礁岛地图、五张野图与两个隐藏区的分布契约。独立运行，不创建旅程或写入存档。
+## 雾礁岛、五张野图、两个隐藏区与遗湾的分布契约。独立运行，不创建旅程或写入存档。
 const Explorer := preload("res://core/explorer.gd")
 const Habitats := preload("res://core/habitats.gd")
 const Habits := preload("res://world/habits.gd")
@@ -11,7 +11,10 @@ const Magnet := preload("res://world/magnet.gd")
 const Rail := preload("res://world/rail.gd")
 const ISLAND := {"magnet":Magnet,"rail":Rail}
 const LEVELS := {"meadow":1,"shore":2,"forest":3,"magnet":7,"rail":9}
-const COUNTS := {"meadow":17,"shore":13,"forest":15,"magnet":11,"rail":11,"grotto":4,"grove":4}
+const COUNTS := {"meadow":17,"shore":13,"forest":15,"magnet":11,"rail":11,"grotto":4,"grove":4,
+	"port":0,"flats":6,"mangrove":4,"coral":5,"belfry":4,"arcade":4,"sanctum":3,
+	"cloudfield":6,"invertwood":6,"windgorge":6,"boltisle":5,"skytemple":3,
+	"sands":2,"moonwell":0,"bonefield":3,"jadepool":3,"sandrift":3,"mirage":0,"sunken":2,"hourtemple":1}
 const GRID := Vector2(8,8)
 const DT := 1.0/60
 var ex := Explorer.new()
@@ -42,9 +45,12 @@ func _roster() -> void:
 	var hidden:=0
 	var moved:=0
 	var total:=0
-	_check(Habitats.IDS.size()==58 and Habitats.DATA.size()==58 and Habits.RHYTHM.has_all(Habitats.IDS),"图鉴与活动")
+	_check(Habitats.IDS.size()==120 and Habitats.DATA.size()==120 and Habits.RHYTHM.has_all(Habitats.IDS),"图鉴与活动")
 	for id: String in Habitats.IDS:
 		var places:=Habitats.zones(id)
+		if id in Habitats.TALES:
+			_check(places.size()==1 and id not in Habitats.members(places.front()) and Habitats.spot(id)=="列传·"+Habitats.TALE_TITLES[id],id+" 只属列传")
+			continue
 		_check(places.size() in [1,2] and places.front()==Habitats.zone(id) and
 				places.count(places.front())==1 and places.all(func(z):return COUNTS.has(z)),id+" 主次地区")
 		for key in COUNTS:
@@ -64,7 +70,7 @@ func _roster() -> void:
 		total+=places.size()
 	for zone in COUNTS:
 		_check(Habitats.members(zone).size()==COUNTS[zone],zone+" 地区计数")
-	_check(direct==39 and double==11 and hidden==8 and moved==16 and total==75,"分布总量")
+	_check(direct==39 and double==11 and hidden==8 and moved==16 and total==141,"分布总量")
 	_check(Habitats.zones("none").is_empty() and Habitats.members("town").is_empty(),"无效区域")
 	_check(Habitats.zones("ember")==["meadow"] and Habitats.zones("tide")==["shore"] and
 			Habitats.spot("ember")=="暖石坡" and Habitats.spot("tide")=="贝壳浅湾","收养点")
@@ -323,7 +329,7 @@ func _timers() -> void:
 		ex.visit_zone(places.front(),Vector2.ZERO,first,false)
 		_check(ex.town==land and not land.is_present(id) and is_equal_approx(first[id],2.75),id+" 重访保留冷却")
 		pairs+=1
-	_check(pairs==17,"本地六族和跨区十一族")
+	_check(pairs==27,"本地六族、跨区十一族及遗湾十族")
 	print("TIMERS independent=",pairs)
 
 

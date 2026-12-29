@@ -1,5 +1,5 @@
 extends SceneTree
-## 失落的铁轨 V13。真实旧成品的跨进程迁移另见 p17_04_transfer.gd。
+## 失落的铁轨。真实旧成品的跨进程迁移另见 p17_04_transfer.gd。
 const Journey := preload("res://core/journey.gd")
 const Power := preload("res://core/field_power.gd")
 const Run := preload("res://core/dive_run.gd")
@@ -13,6 +13,8 @@ const Residents := preload("res://world/residents.gd")
 const Rivals := preload("res://world/field_rivals.gd")
 const OLD := ["meadow","shore","forest","magnet","rail"]
 const NEW := ["yard","rust","loft","mine","dock","cold","works","hangar"]
+const SKY := ["skydock","plumetown","cloudfield","invertwood","windgorge","boltisle","skycity","skytemple"]
+const AMBER := ["sands","moonwell","bonefield","jadepool","sandrift","mirage","sunken","hourtemple"]
 const KINDS := ["火","水","木","雷","冰","风","土","光","暗","无"]
 const PLAN := {"meadow":"火无","shore":"水冰","forest":"木暗","magnet":"土光","rail":"雷风",
 	"yard":"无","rust":"风","loft":"木光","mine":"土","dock":"水","cold":"冰暗","works":"火","hangar":"雷"}
@@ -110,7 +112,9 @@ func _on_ground(z: String, at: Vector2) -> bool:
 
 
 func _placement() -> bool:
-	_check(Journey.VERSION==13 and Journey.ZONES.size()==20 and Journey.ZONES.slice(12)==NEW,"保留原区序，追加八区")
+	_check(Journey.VERSION==17 and Journey.ZONES.size()==43 and Journey.ZONES.slice(12,20)==NEW
+			and Journey.ZONES.slice(20,27)==Journey.BAY_ZONES and Journey.ZONES.slice(27,35)==SKY
+			and Journey.SKY_ZONES==SKY and Journey.AMBER_ZONES==AMBER and Journey.ZONES.slice(35)==AMBER,"保留群山八区和遗湾七区顺序，保留浮空八区并追加沙海八区")
 	_check(Power.POINTS.size()==13 and Power.ACTIONS.size()==10 and Power.ACTIONS.has_all(KINDS),"十三张图和十种能力")
 	for group in [OLD,NEW]:
 		var used := {}
@@ -165,7 +169,7 @@ func _placement() -> bool:
 
 func _helpers() -> bool:
 	var j := Journey.new()
-	_check(Species.WILD.size()==58 and Power.spots("town").is_empty() and Power.use(j,"skill")==""
+	_check(Species.WILD.size()==120 and Power.spots("town").is_empty() and Power.use(j,"skill")==""
 			and not Power.can_use(j,"skill") and Power.prompt(j,"skill").is_empty(),"无站点地区")
 	for z in NEW:
 		j.travel_to(z)
@@ -225,7 +229,7 @@ func _collect() -> bool:
 					and j.coins==expected_coins and j.bag==expected_bag,"同帧连按只发一次 "+key)
 			if not j.save(): return false
 			var data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(path))
-			_check(data.version==13 and data.cooldowns.size()==20 and not data.has("field_cast"),"只保存完成状态 "+key)
+			_check(data.version==17 and data.cooldowns.size()==43 and not data.has("field_cast"),"只保存完成状态 "+key)
 			j = _load_trip()
 			_check(j.loaded and j.error=="" and j.zone==z and j.feet==sites[id] and j.field_cast.is_empty()
 					and j.marks==flags and j.party[2].nickname=="小舟","逐点重读 "+key)
@@ -270,7 +274,9 @@ func _old_sample() -> Dictionary:
 	if not j.save(): return {}
 	var data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(path))
 	data.version = 12
-	for z in NEW: data.cooldowns.erase(z)
+	for key in ["hunt","tide_phase","tide_left","rare_intro","fast_wild"]: data.erase(key)
+	for z in NEW+Journey.BAY_ZONES+SKY+AMBER: data.cooldowns.erase(z)
+	_check(data.cooldowns.size()==12,"V12 样本保留旧地图集合")
 	# V12 也可持有 0.2.8 原航图的未完航次。
 	data.dive = {"seed":784,"step":3,"path":["fight","ruins",Run.route({"seed":784})[2][0]],"boons":["cell"],
 			"hp":[12,3],"choice":0,"coins":38,"relics":1,"bag":{"potion":2},"pick":false,"chart":0,"difficulty":0}
@@ -286,16 +292,17 @@ func _migration() -> bool:
 			and j.marks==data.marks and j.positions.size()==2,"主档损坏时回退 V12 备用")
 	_check(Run.current(j.dive)=="station" and j.dive.chart==0 and Run.route(j.dive)[3]==["station"]
 			and not FileAccess.file_exists(path+".p16.bak"),"旧航线只读不改写")
-	for z in NEW:
+	for z in NEW+Journey.BAY_ZONES+SKY+AMBER:
 		j.zone = z
-		_check(j.cooldowns.is_empty() and not j.positions.has(z) and not j.marks.has("rt_visit_"+z),"不虚构到访 "+z)
+		_check(j.cooldowns.is_empty() and not j.positions.has(z) and not j.marks.has("rt_visit_"+z)
+				and not j.marks.has("visit_"+z),"不虚构到访 "+z)
 		j.cooldowns.ray = 3
 	j.zone = "rail"
 	_check(j.save() and FileAccess.get_file_as_string(path+".bak")==v12
 			and FileAccess.get_file_as_string(path+".p16.bak")==v12,"从备用迁移也归档真实旧版")
 	j = _load_trip()
 	_check(j.loaded and j.error=="" and j.dive.chart==0 and j.dive.hp==[12,3] and j.dive.boons==["cell"]
-			and j.dive.coins==38 and Run.current(j.dive)=="station","V13 重读 0.2.8 航线")
+			and j.dive.coins==38 and Run.current(j.dive)=="station","V17 重读 0.2.8 航线")
 	j.travel_to("town")
 	for z in Journey.ZONES:
 		j.zone = z
@@ -312,10 +319,17 @@ func _migration() -> bool:
 func _damaged() -> bool:
 	var old := _old_sample()
 	var current: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(path))
-	for key in ["version","zone","unknown","point","missing","type","numeric","false","control","v12_zone","v12_point"]:
+	for key in ["version","zone","unknown","point","missing","type","numeric","false","control","v12_zone","v12_point",
+			"sky_missing","sky_point","v15_sky_zone","v15_sky_point","amber_missing","amber_point","v16_amber_zone","v16_amber_point"]:
 		var data: Dictionary = (old if key.begins_with("v12") else current).duplicate(true)
+		if key.begins_with("v15"):
+			data.version = 15
+			for z in SKY+AMBER: data.cooldowns.erase(z)
+		if key.begins_with("v16"):
+			data.version = 16
+			for z in AMBER: data.cooldowns.erase(z)
 		match key:
-			"version": data.version = 14
+			"version": data.version = Journey.VERSION + 1
 			"zone": data.zone = "unbuilt"
 			"unknown": data.positions["unbuilt"] = [100,100]
 			"point": data.positions.yard = [33,"x"]
@@ -326,6 +340,14 @@ func _damaged() -> bool:
 			"control": data.marks["rt_hangar_\nboss"] = true
 			"v12_zone": data.zone = "hangar"
 			"v12_point": data.positions.yard = [33,99]
+			"sky_missing": data.cooldowns.erase("skycity")
+			"sky_point": data.positions.skydock = [33,false]
+			"v15_sky_zone": data.zone = "skydock"
+			"v15_sky_point": data.positions.skytemple = [120,121]
+			"amber_missing": data.cooldowns.erase("sands")
+			"amber_point": data.positions.bonefield = [12,true]
+			"v16_amber_zone": data.zone = "sands"
+			"v16_amber_point": data.positions.mirage = [120,121]
 		var bad := JSON.stringify(data)
 		if not _write(bad): return false
 		var j := _load_trip()
@@ -334,7 +356,7 @@ func _damaged() -> bool:
 	if not _write(JSON.stringify(current),".bak"): return false
 	var recovered := _load_trip()
 	_check(recovered.loaded and recovered.error.contains("备用") and recovered.zone=="rail"
-			and recovered.marks==current.marks and recovered.save(),"无效主档可用 V13 备用")
+			and recovered.marks==current.marks and recovered.save(),"无效主档可用 V17 备用")
 	return true
 
 

@@ -91,7 +91,7 @@ func _event(event: Dictionary, move: Dictionary, side := 0) -> void:
 
 func _pools() -> bool:
 	var names := {}
-	_check(Species.WILD.size() == 58 and Relay.POOLS.size() == 58,"58 族")
+	_check(Species.WILD.size() == 120 and Relay.POOLS.size() == 120,"120 族")
 	_check(Relay.pool("?").is_empty() and Relay.selected({}) == "" and Relay.info("?").cost == 0,"无效接力")
 	for id: String in Species.WILD:
 		var pool := Relay.pool(id)

@@ -132,7 +132,7 @@ func _opponents() -> void:
 	var step := 588.0 / cols
 	for i in rivals.size():
 		var unit: Dictionary = rivals[i]
-		var art := Roster.texture(unit.get("art",unit.id))
+		var art := preload("unit_portrait.gd").texture(unit)
 		var tone := Color(COLORS[unit.element])
 		var box := Rect2(635 + (i%cols)*step, 168 + floori(float(i)/cols)*104, step-10, 96 if compact else 200)
 		tile(box, false, false, PALE.lerp(tone,0.16))
@@ -161,7 +161,7 @@ func _my_party() -> void:
 			continue
 		var unit: Dictionary = party[i]
 		var tone := Color.WHITE if unit.hp > 0 else Color("687e8b")
-		_fit(Roster.texture(unit.get("art",unit.id)),Rect2(at-Vector2(30,40),Vector2(60,50)),tone)
+		_fit(preload("unit_portrait.gd").texture(unit),Rect2(at-Vector2(30,40),Vector2(60,50)),tone)
 		caption("Lv.%d" % unit.level,at+Vector2(0,20),15,TEXT)
 		bar(Rect2(at+Vector2(-27,32),Vector2(54,8)),float(unit.hp)/unit.max_hp)
 

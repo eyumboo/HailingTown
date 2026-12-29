@@ -39,13 +39,18 @@ static func squad(first: int, count: int) -> Array:
 	return result
 
 
-# 家族只登记一次，演出使用出手时的形态。35 族仅能从展厅或演出页查看。
+# 保留原 58 族的演出顺序，将遗湾新伙伴追加到末尾。
 static func families() -> Array:
-	return LOCALS + Forms.NAMES.keys()
+	var out := LOCALS.duplicate()
+	for id in Forms.NAMES:
+		if not id.begins_with("bay") and not id.begins_with("sky") and not (id.begins_with("bud") or id.begins_with("sun")): out.append(id)
+	for id in Forms.NAMES:
+		if id.begins_with("bay") or id.begins_with("sky") or (id.length() >= 5 and (id.begins_with("bud") or id.begins_with("sun"))): out.append(id)
+	return out
 
 
 static func signature_name(family: String) -> String:
-	if family in Forms.LOCAL: return Growth.SIGNATURES[family][0]
+	if family in Growth.SIGNATURES: return Growth.SIGNATURES[family][0]
 	if family in Forms.NAMES: return Registry.LIST[int(family.substr(2))-1][4]
 	return ""
 

@@ -10,6 +10,10 @@ const VAULT_WEST := Vector2(172, 485)
 
 
 static func gates(zone: String) -> Array:
+	const SkyMap := preload("res://world/sky/layout.gd")
+	const Desert := preload("res://world/amber/layout.gd")
+	if zone in Desert.NAMES: return Desert.gates(zone)
+	if zone in SkyMap.NAMES: return SkyMap.gates(zone)
 	match zone:
 		"town":
 			return [{"to": "meadow", "pos": Vector2(1457, 521), "arrival": MEADOW_WEST}]

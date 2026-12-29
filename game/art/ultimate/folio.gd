@@ -63,6 +63,39 @@ const SCORE := {
 	54:[Scene.林荫,Type.破墨,Color("243531"),Color("667736"),Color("cabe43"),Color("fff298"),Vector2(30,72),Act.点头,Vector2(28,38),1.2,[[36,47,42,16,-17,24],[34,48,16,28,17,21],[72,51,91,64,19,23]]],
 	55:[Scene.潮月,Type.横卷,Color("101d50"),Color("1b82c2"),Color("77ffe6"),Color("fbbafd"),Vector2(28,83),Act.游弋,Vector2(47,56),1.6,[]],
 	56:[Scene.闪电,Type.方印,Color("1d164b"),Color("6530ba"),Color("5afdf8"),Color("ffe368"),Vector2(11,63),Act.弹跳,Vector2(62,97),3.5,[[62,32,80,27,24,27],[65,68,88,64,-17,25],[38,42,56,15,-26,22]]],
+	# 腹地 89–100 取图集眼点，各族的镜头、节奏和关节独立。
+	89:[Scene.机芯,Type.弧章,Color("191f56"),Color("2c66af"),Color("43e7da"),Color("ffe083"),Vector2.ZERO,Act.飞掠,Vector2(74,48),3.0,[[62,54,79,10,-26,25],[42,65,18,82,24,18],[55,65,88,75,21,18]]],
+	90:[Scene.林荫,Type.双列,Color("420e3c"),Color("aa2457"),Color("ff5179"),Color("ffe197"),Vector2.ZERO,Act.弹跳,Vector2(90,125),2.6,[[56,73,84,67,24,27],[34,32,45,9,-25,19],[37,63,19,77,15,16]]],
+	91:[Scene.星云,Type.花窗,Color("181643"),Color("4a49ae"),Color("37ddd4"),Color("ffd976"),Vector2.ZERO,Act.游弋,Vector2(82,52),1.8,[[55,47,74,7,-25,20],[58,58,73,94,25,26],[74,49,95,47,19,26]]],
+	92:[Scene.墨岭,Type.斜锋,Color("092e3e"),Color("087f85"),Color("b1e978"),Color("f6ffb7"),Vector2.ZERO,Act.跃起,Vector2(148,92),3.8,[[65,65,86,77,-28,26],[31,43,13,14,20,18],[55,73,25,86,13,19]]],
+	93:[Scene.帷幕,Type.破墨,Color("202745"),Color("45633c"),Color("a8d859"),Color("f7ffde"),Vector2.ZERO,Act.沉肩,Vector2(45,45),2.1,[[40,49,18,66,-26,20],[51,57,65,86,23,20],[39,49,50,14,15,28]]],
+	94:[Scene.放射,Type.方印,Color("421027"),Color("b43325"),Color("ff802e"),Color("fff1aa"),Vector2.ZERO,Act.冲撞,Vector2(82,33),3.8,[[34,68,19,82,23,21],[64,42,88,15,20,28],[59,71,79,88,-15,25]]],
+	95:[Scene.闪电,Type.横卷,Color("0d1b44"),Color("1556bb"),Color("4acffa"),Color("fff7a1"),Vector2.ZERO,Act.俯冲,Vector2(126,77),2.6,[[60,48,90,23,29,24],[54,54,45,81,-20,23],[39,41,20,23,15,19]]],
+	96:[Scene.潮月,Type.竖轴,Color("122e3c"),Color("367596"),Color("8aedd0"),Color("fffbdc"),Vector2.ZERO,Act.游弋,Vector2(45,67),1.6,[[52,42,71,9,-16,32],[44,49,21,88,18,27],[62,47,84,82,-22,23]]],
+	97:[Scene.琉璃,Type.对开,Color("161950"),Color("3e68bc"),Color("73e6ed"),Color("ffe6ff"),Vector2.ZERO,Act.飞掠,Vector2(99,55),2.4,[[49,54,69,16,-30,31],[46,54,32,18,25,26],[51,62,78,83,23,23]]],
+	98:[Scene.断层,Type.方印,Color("342318"),Color("9d5f38"),Color("fac75f"),Color("fff1cc"),Vector2.ZERO,Act.轮转,Vector2(61,32),3.3,[[53,59,76,24,-24,31],[55,49,22,37,23,24],[58,65,79,87,16,25]]],
+	99:[Scene.极光,Type.花窗,Color("152555"),Color("3872b5"),Color("84edfa"),Color("f5ffff"),Vector2.ZERO,Act.点头,Vector2(35,44),1.7,[[52,55,69,13,18,29],[48,52,20,20,-22,30],[53,66,72,84,24,23]]],
+	100:[Scene.漩涡,Type.破墨,Color("21123e"),Color("634098"),Color("c781ff"),Color("f8dbff"),Vector2.ZERO,Act.飞掠,Vector2(76,85),3.1,[[43,44,20,19,-18,29],[51,42,78,12,18,32],[54,53,75,82,28,31]]],
+	101:[Scene.放射,Type.方印,Color("39151d"),Color("b74023"),Color("ff9c26"),Color("fffeaa"),Vector2.ZERO,Act.冲撞,Vector2(86,38),2.3,[[52,38,64,13,15,28],[35,66,18,81,-20,25],[69,66,89,80,21,25]]],
+	102:[Scene.断层,Type.弧章,Color("291627"),Color("985936"),Color("f8b467"),Color("fff2ba"),Vector2.ZERO,Act.轮转,Vector2(68,56),2.0,[[52,38,64,13,15,28],[35,66,18,81,-20,25],[69,66,89,80,21,25]]],
+	103:[Scene.帷幕,Type.横卷,Color("221334"),Color("624599"),Color("dd9df4"),Color("cdfaf8"),Vector2.ZERO,Act.飞掠,Vector2(49,75),2.9,[[36,47,17,14,26,27],[60,46,86,15,-23,26],[58,65,84,81,12,27]]],
+	104:[Scene.琉璃,Type.斜锋,Color("173a50"),Color("388b9c"),Color("9dfaea"),Color("fff6cb"),Vector2.ZERO,Act.跃起,Vector2(102,82),1.8,[[52,38,64,13,15,28],[35,66,18,81,-20,25],[69,66,89,80,21,25]]],
+	105:[Scene.断层,Type.方印,Color("291924"),Color("854627"),Color("e6983e"),Color("ffe3ae"),Vector2.ZERO,Act.沉肩,Vector2(95,35),2.1,[[52,38,64,13,15,28],[35,66,18,81,-20,25],[69,66,89,80,21,25]]],
+	106:[Scene.漩涡,Type.双列,Color("0a2947"),Color("136098"),Color("3cdec3"),Color("c7ffda"),Vector2.ZERO,Act.游弋,Vector2(68,52),2.0,[[54,51,85,58,23,26],[34,55,26,80,-16,24],[49,44,56,19,-14,23]]],
+	107:[Scene.林荫,Type.花窗,Color("102e33"),Color("27865b"),Color("c4ec73"),Color("ffebe3"),Vector2.ZERO,Act.点头,Vector2(30,34),2.4,[[52,38,64,13,15,28],[35,66,18,81,-20,25],[69,66,89,80,21,25]]],
+	108:[Scene.极光,Type.破墨,Color("11294e"),Color("256baa"),Color("5dc2f0"),Color("edfffc"),Vector2.ZERO,Act.弹跳,Vector2(52,78),2.3,[[52,38,64,13,15,28],[35,66,18,81,-20,25],[69,66,89,80,21,25]]],
+	109:[Scene.潮月,Type.斜锋,Color("152854"),Color("3173a6"),Color("88fbff"),Color("f7f4ba"),Vector2.ZERO,Act.俯冲,Vector2(83,91),3.0,[[28,43,11,21,20,22],[64,42,79,11,-24,27],[55,58,85,74,18,27]]],
+	110:[Scene.闪电,Type.破墨,Color("33224e"),Color("6d5bd6"),Color("f3d539"),Color("fcffd3"),Vector2.ZERO,Act.跃起,Vector2(69,88),2.7,[[52,38,64,13,15,28],[35,66,18,81,-20,25],[69,66,89,80,21,25]]],
+	111:[Scene.放射,Type.横卷,Color("2d1616"),Color("b34828"),Color("ff8c24"),Color("fff49d"),Vector2.ZERO,Act.弹跳,Vector2(58,63),3.1,[[52,38,64,13,15,28],[35,66,18,81,-20,25],[69,66,89,80,21,25]]],
+	112:[Scene.纹章,Type.双列,Color("392d41"),Color("9c6830"),Color("ffc658"),Color("fffdec"),Vector2.ZERO,Act.飞掠,Vector2(104,70),3.4,[[36,47,17,14,26,27],[60,46,86,15,-23,26],[58,65,84,81,12,27]]],
+	113:[Scene.墨岭,Type.竖轴,Color("141535"),Color("453577"),Color("d572bf"),Color("ffdc85"),Vector2.ZERO,Act.俯冲,Vector2(86,60),3.0,[[28,43,11,21,20,22],[64,42,79,11,-24,27],[55,58,85,74,18,27]]],
+	114:[Scene.机芯,Type.花窗,Color("282144"),Color("af506c"),Color("64e6c1"),Color("fff2b5"),Vector2.ZERO,Act.横劈,Vector2(65,32),2.0,[[41,51,20,14,-38,26],[62,42,81,25,28,19],[58,61,81,85,19,22]]],
+	115:[Scene.潮月,Type.弧章,Color("071e47"),Color("11578e"),Color("42d0e7"),Color("fcf2d2"),Vector2.ZERO,Act.游弋,Vector2(70,68),2.4,[[54,51,85,58,23,26],[34,55,26,80,-16,24],[49,44,56,19,-14,23]]],
+	116:[Scene.放射,Type.斜锋,Color("451026"),Color("b3213b"),Color("ff8f37"),Color("fff5c1"),Vector2.ZERO,Act.俯冲,Vector2(88,83),2.6,[[28,43,11,21,20,22],[64,42,79,11,-24,27],[55,58,85,74,18,27]]],
+	117:[Scene.星云,Type.花窗,Color("2d1d5c"),Color("684ba2"),Color("edaacf"),Color("c0fffc"),Vector2.ZERO,Act.游弋,Vector2(73,53),2.9,[[54,51,85,58,23,26],[34,55,26,80,-16,24],[49,44,56,19,-14,23]]],
+	118:[Scene.机芯,Type.对开,Color("132544"),Color("3257aa"),Color("a08eef"),Color("fbf0ac"),Vector2.ZERO,Act.横劈,Vector2(87,47),3.5,[[41,51,20,14,-38,26],[62,42,81,25,28,19],[58,61,81,85,19,22]]],
+	119:[Scene.漩涡,Type.对开,Color("25173b"),Color("75428e"),Color("f6ad43"),Color("f9edbc"),Vector2.ZERO,Act.弹跳,Vector2(87,73),2.2,[[52,38,64,13,15,28],[35,66,18,81,-20,25],[69,66,89,80,21,25]]],
+	120:[Scene.纹章,Type.弧章,Color("361c2f"),Color("b8672e"),Color("ffcc48"),Color("fff7ce"),Vector2.ZERO,Act.轮转,Vector2(65,73),2.5,[[52,38,64,13,15,28],[35,66,18,81,-20,25],[69,66,89,80,21,25]]],
 }
 
 var n: int
@@ -85,6 +118,15 @@ static var _cache := {}
 
 
 static func number(id: String) -> int:
+	if id.length()==5 and id.begins_with("sun") and int(id.right(2)) in range(1,21):
+		return 100+int(id.right(2))
+	if id.length()==5 and id.begins_with("bud") and int(id.right(2)) in range(1,13):
+		return 88+int(id.right(2))
+	if id.begins_with("sky") and int(id.right(2)) in range(1,21):
+		return [4,2,6,8,12,14,19,17,32,33,29,30,23,24,37,38,42,41,46,50][int(id.right(2))-1]
+	if id.begins_with("bay") and int(id.right(2)) in range(1,11):
+		# 沿用对应镜头，眼位和本体取自本族终形。
+		return [4,6,12,17,21,27,32,40,42,47][int(id.right(2))-1]
 	if id.begins_with("ex"): return id.substr(2,2).to_int()
 	var local := ORIGINAL.find(id)
 	return 51+local if local>=0 else 0
@@ -98,10 +140,10 @@ static func get_film(id: String) -> Variant:
 	if spec.is_empty(): return null
 	var f := new()
 	f.n=key
-	f.art=id if key<=50 else id+"_2"
+	f.art=id+"_2" if key in range(51,57) else id
 	f.title=spec.name
 	f.support=spec.kind!="attack"
-	f.species=Showcase.LIST[key-1][0] if key<=50 else Local.NAMES[id][1]
+	f.species=preload("res://core/forms.gd").title(id,2)
 	var row: Array = SCORE[key]
 	f.scene=row[0]
 	f.layout=row[1]
@@ -114,5 +156,9 @@ static func get_film(id: String) -> Variant:
 	f.travel=row[8]
 	f.beat=row[9]
 	f.joints=row[10]
+	if id.begins_with("bay") or id.begins_with("sky") or (id.length() >= 5 and (id.begins_with("bud") or id.begins_with("sun"))):
+		f.art=id
+		f.species=preload("res://core/forms.gd").title(id,2)
+		f.eye=preload("res://art/tidal/atlas.gd").eye(id,2)
 	_cache[id]=f
 	return f

@@ -11,7 +11,7 @@ static func _copy(unit: Dictionary, row: Dictionary, from_json: bool) -> Diction
 	var moves: Array[int] = []
 	for n in row.moves:
 		if n is int: moves.append(n)
-		elif from_json and n is float and is_finite(n) and n>=0 and n<=Growth.SIGNATURE_INDEX and n==floor(n):
+		elif from_json and n is float and is_finite(n) and n>=0 and n<Growth.SKILL_COUNT and n==floor(n):
 			moves.append(int(n))
 		else: return {}
 	if not Growth.valid_moves(unit,moves): return {}

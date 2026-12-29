@@ -176,6 +176,8 @@ func _loan() -> void:
 	ex=ui.explorer
 	ex.set_physics_process(false)
 	_key(KEY_K)
+	_check(ui.mode==ui.Mode.LIFE and life.panel.tab=="map","航图开放，出海尚未解锁")
+	_key(KEY_ESCAPE)
 	_key(KEY_V)
 	_key(KEY_B)
 	_check(ui.mode==ui.Mode.WALK and ui.duel==null,"探索隐藏验收与训练")
@@ -237,6 +239,8 @@ func _stamps() -> void:
 	await _record(72,"sign")
 	_key(KEY_ENTER)
 	await _record(95,"signed")
+	_check(ui.film!=null and ui.film.reel==0,"正式签字后播放同一页上的脚印")
+	if ui.film!=null: _key(KEY_ESCAPE)
 	_check(journey.marks.has("adopted") and journey.collection().size()==2 and journey.tracked=="","正式收养")
 	_check(not journey.adopt_pair() and Jobs.count(journey,"prints")==0,"不重复，不冒充捕获")
 	for i in 2:

@@ -42,7 +42,8 @@ func _squad(setup: Array, trial: int, assign: bool) -> Array:
 	trip.collect_evolutions()
 	trip.heal()
 	for u in trip.party:
-		_check(u.stage==int(setup[1]>=6) and u.level==setup[1] and Growth.free_points(u)==(0 if assign else (u.level-1)*3),"natural team")
+		var expected_stage := int(setup[1]>=10) + int(setup[1]>=20)
+		_check(u.stage==expected_stage and u.level==setup[1] and Growth.free_points(u)==(0 if assign else (u.level-1)*3),"natural team")
 	return trip.party
 
 
@@ -104,5 +105,9 @@ func _initialize() -> void:
 			if assign:
 				_check(totals.won>0,"a legal winning route "+setup[0])
 				if setup[0]=="巨龟": _check(totals.blocks>=SAMPLES,"boss telegraph")
+	# 保留原 96 场低等级对战，另核对原三段样本队在新门槛前后的自然阶段。
+	for level in [9, 10, 19, 20]:
+		for assign in [false, true]:
+			_squad(["进化",level,CASES[3][2]],0,assign)
 	print("P9-BALANCE matches=",matches," checks=",checks," errors=",errors)
 	quit(1 if errors else 0)

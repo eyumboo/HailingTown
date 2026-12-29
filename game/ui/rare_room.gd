@@ -482,7 +482,7 @@ func _family_header() -> void:
 	_line_text("第 %02d / %02d 族" % [family+1,ids.size()],Rect2(left-216,86,124,34),17,LIGHT)
 	badge(Rect2(left-76,90,76,27),form.element+"属性",tone,15)
 	var right := roundf(center.x+w*.5+20)
-	badge(Rect2(right,90,88,27),"三段进化" if forms.size()==3 else "两段进化",MINT,15)
+	badge(Rect2(right,90,88,27),"单形态" if forms.size()==1 else ("三段进化" if forms.size()==3 else ("剧情觉醒" if form.id in ["sun15","sun19"] else "两段进化")),MINT,15)
 	for x in [left-236,right+108]:
 		diamond(Vector2(x,103),4,EDGE)
 		draw_rect(Rect2(x-74 if x<640 else x+9,103,65,1),EDGE)

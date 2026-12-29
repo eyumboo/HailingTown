@@ -256,9 +256,9 @@ func _wilds() -> void:
 				_check(spans[id] > 12, "活动 " + id)
 		print(zone, " ", ids.size(), " habitats, range ", spans)
 		await process_frame
-	_check(locations == 67 and unique.size() == 50 and Meadow.Species.WILD.size() == 58
-			and Meadow.Species.WILD.all(func(id): return unique.has(id) == Habitats.zones(id).any(func(z): return z in GROUPS)),
-			"五张野图共 50 族 67 个点，隐藏区八族另计")
+	_check(locations == 67 and unique.size() == 50 and Meadow.Species.WILD.size() == 120
+			and Meadow.Species.WILD.all(func(id): return unique.has(id) == (id not in Habitats.TALES and Habitats.zones(id).any(func(z): return z in GROUPS))),
+			"五张野图共 50 族 67 个点，隐藏区、遗湾、浮空、沙海与列传另计")
 
 
 func _run() -> void:

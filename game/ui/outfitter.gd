@@ -302,7 +302,7 @@ func _icon(i: int, at: Vector2, limit: float) -> void:
 
 func _portrait(i: int, at: Vector2, limit: float) -> void:
 	var member: Dictionary = members[i]
-	var tex := Roster.texture(member.get("art",member.id))
+	var tex := preload("unit_portrait.gd").texture(member)
 	var size := tex.get_size()
 	size *= limit/maxf(size.x,size.y)
 	draw_texture_rect(tex,Rect2(at-size/2,size),false)

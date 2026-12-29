@@ -17,6 +17,10 @@ const Supplies := preload("res://core/supplies.gd")
 
 const Storm := preload("res://ui/reactor_stage.gd")
 const Rail := preload("res://ui/beetle_stage.gd")
+const Lamp := preload("res://ui/medusa_stage.gd")
+const Eclipse := preload("res://art/sky_boss/stage.gd")
+const Orchid := preload("res://art/orchid/stage.gd")
+const Hour := preload("res://art/hourglass/stage.gd")
 const Abyss := preload("res://ui/abyss_stage.gd")
 const PLATES: Texture2D = preload("res://art/deep_sea/plates.res")
 const Roster = preload("res://art/duel/roster.gd")
@@ -32,6 +36,8 @@ const NIGHT := Color("081d31")
 const EDGE := Color("4d91a4")
 const ELEMENTS := {"水":5,"土":6,"火":7,"木":9,"雷":10,"冰":11,"风":12,"光":13,"暗":14,"无":15}
 const Portraits = preload("deep_sea_portraits.gd")
+const RareActor = preload("res://art/rare/field_actor.gd")
+const UnitPortrait = preload("unit_portrait.gd")
 const Gear = preload("res://core/gear.gd")
 
 const DEBUFFS := ["灼伤","破绽","夜幕","钟链","根笼","寂静"]
@@ -68,6 +74,7 @@ var focus: Dictionary
 var auxiliary := ""
 var numbers := SystemFont.new()
 var status_boxes: Array[Rect2] = []
+var gilded := false
 var _tip := {}
 var _items := preload("res://ui/gear_icons.gd")
 var _icons := {}
@@ -90,7 +97,21 @@ func _tile(region: Rect2, target: Rect2, tint := Color.WHITE) -> void:
 
 
 func _frame(at: Vector2, rect: Rect2, tint := Color.WHITE) -> void:
-	_tile(Rect2(at,rect.size).grow(8),rect.grow(8),tint)
+	var shade := Color(1.28,.88,1.19) if gilded else Color.WHITE
+	_tile(Rect2(at,rect.size).grow(8),rect.grow(8),tint*shade)
+	if not gilded: return
+	# 收藏主题「流金星潮」。描边不占用原状态和控件的热区。
+	for corner in [rect.position,rect.end]:
+		var signum := 1. if corner==rect.position else -1.
+		var arm := Vector2.RIGHT*signum
+		var leg := Vector2.DOWN*signum
+		var trail := PackedVector2Array([corner+arm*47.,corner+arm*12.,corner+leg*12.,corner+leg*41.])
+		view.draw_polyline(trail,Color("f8cc83"),2,true)
+		var gem: Vector2 = corner+(arm+leg)*6.
+		view.diamond(gem,6,Color("665072"))
+		view.diamond(gem,4,GOLD)
+		view.star(gem,6+2*sin(view.clock*4.+corner.x*.07),Color("fff8cc"))
+		view.diamond(corner+arm*53.,2.9,Color("ffb8a0"))
 
 
 func _icon(index: int, at: Vector2, width: float, tint := Color.WHITE) -> void:
@@ -178,15 +199,31 @@ func _title() -> String:
 		return "海铃杯 · "+view.contest_title if not view.contest_title.is_empty() else "海铃杯"
 	var title := "海滨练习赛"
 	if view.state.wild: title = "野外 · "+str(Rail.ZONES.get(view.arena,view.LOCATIONS.get(view.arena,"海岸")))
+	if view.state.wild and view.arena in view.AmberLayout.NAMES: title="野外 · "+view.AmberLayout.NAMES[view.arena]
+	if view.state.wild and view.arena in view.SkyLayout.NAMES: title="野外 · "+view.SkyLayout.NAMES[view.arena]
+	if view.state.wild and view.arena in view.Bay.NAMES: title = "野外 · "+view.Bay.NAMES[view.arena]
+	if field.wild and field.teams[1][0].get("rare",false):
+		title = "珍稀 · "+RareActor.appearance(field.teams[1][0]).title
 	if view.state.trainer: title = "样板试战" if view.audition else "巡林人 · 青岚"
 	if view.state.trial: title = "展厅试战 · %s 号" % view.trial_unit.id.substr(2)
 	if field.trainer and not view.audition:
 		if not view.contest_title.is_empty(): title = view.contest_title
+		elif view.arena in view.AmberLayout.NAMES: title=view.AmberLayout.NAMES[view.arena]+" · 邀战"
+		elif view.arena in view.SkyLayout.NAMES: title=view.SkyLayout.NAMES[view.arena]+" · 邀战"
+		elif view.arena in view.Bay.NAMES: title = view.Bay.NAMES[view.arena]+" · 训练师"
 		elif view.arena in Rail.ZONES: title = Rail.ZONES[view.arena]+" · 训练师"
 		elif view.arena in view.ISLANDS: title = view.LOCATIONS[view.arena]+" · 训练师"
 		elif not view.contest_id.is_empty() and view.contest_id in view.LOCATIONS:
 			title = view.LOCATIONS[view.contest_id]+" · 训练师"
 	if field.vault=="elite": title = "守桥精英"
+	if Eclipse.is_boss(field):
+		return ("天穹 · " if field.hard else "普通 · ")+field.sky_boss.phase+" · "+("暗" if field.sky_boss.dark else "光")
+	if Orchid.is_boss(field):
+		return ("挑战 · " if field.hard else "普通 · ")+field.orchid.phase+" · 木"
+	if Hour.is_boss(field):
+		return ("强化 · " if field.hard else "普通 · ")+field.hour.phase+" · 土"
+	if Lamp.is_boss(field):
+		return ("困难 · " if field.hard else "")+field.medusa.water+" · "+field.medusa.phase
 	if Rail.is_boss(field):
 		var mode: String=["","磁甲吸附","磁极反转","余电过载"][field.stage]
 		return ("困难 · " if field.hard else "")+mode+" · 速度 %d"%field.beetle.speed
@@ -495,8 +532,65 @@ func _health(side: int, unit: Dictionary, slot: int, x: float) -> void:
 		view.draw_line(Vector2(dx,76),Vector2(dx,89),Color("0b2f4742"),1.5)
 
 
+func _hourglass(x: float) -> void:
+	var info: Dictionary = field.hour
+	var marks := PackedStringArray()
+	for damage in info.hits: marks.append(str(damage))
+	var quota := "剩 %d 次"%info.shots if info.shots else "已停止"
+	var trace := "暂无记录" if marks.is_empty() else " + ".join(marks)
+	if field.parts[1].hp<=0: trace="沙漏已破"
+	elif info.shots==0: trace="流砂耗尽"
+	_txt("回溯",x+19,117,19,GOLD,41)
+	_txt(trace,x+140,117,20,WHITE,170)
+	_txt(quota,x+277,117,19,GOLD if info.shots else MUTE,83)
+	var hue := CORAL if field.charging else AQUA
+	var clue := "记录本体伤害" if info.shots else "无法回溯"
+	if field.staggered: clue="攻击减弱"
+	elif field.charging:
+		clue="将恢复 %d HP"%info.heal if info.step==1 else "可防御追斩"
+		if choice and _previewing() and focus.enabled and focus.kind=="attack" and focus.damage>0:
+			if field.part==0 and focus.damage>=field.parts[0].hp:
+				clue="击倒后无法反击"
+			elif field.part==info.step and focus.damage>=field.parts[field.part].hp:
+				clue="本招可打断"
+			elif info.step==1 and field.part==0:
+				var last: int = 0 if info.hits.is_empty() else info.hits.back()
+				clue="本招后可回 %d HP"%(last+focus.damage)
+	_cut(RIVAL_ULTIMATE,Color("1b485b") if auxiliary=="rival" else Color("0b2842f9"),hue,8)
+	_icon(ELEMENTS["土"],Vector2(820,169),22)
+	_txt("下招",860,169,17,FOAM,44)
+	_txt(info.next,974,169,18,hue,151)
+	_txt(clue,1152,169,17,WHITE,180)
+
+
+func _nectar(x: float) -> void:
+	var plant: Dictionary = field.orchid
+	var live: bool = field.parts[1].hp>0
+	var hue := GOLD if live else MUTE
+	_txt("储蜜",x+19,117,19,hue,41)
+	if live:
+		var gap: float = 166. / plant.limit
+		for i in plant.limit:
+			var box := Rect2(x+50+i*gap,107,gap+1,20)
+			_tile(Rect2(185 if i<plant.stored else 125,556,40,20),box)
+		_txt("%d / %d"%[plant.stored,plant.limit],x+278,117,25,GOLD,79,true)
+	else:
+		_txt("花茎断裂  ·  不再吸取 EP",x+186,117,18,MUTE,265)
+	var tone := CORAL if field.charging else (GOLD if plant.stored else AQUA)
+	var clue := "吸取后强化挥藤" if live else "无法强化挥藤"
+	if field.charging: clue="防御可阻止吸取"
+	elif plant.stored>0: clue="消耗 %d EP 强化"%plant.stored
+	var panel := Color("1b485b") if auxiliary=="rival" else Color("0b2842f9")
+	_cut(RIVAL_ULTIMATE,panel,tone,8)
+	_icon(ELEMENTS["木"],Vector2(820,169),22)
+	_txt("下招",860,169,17,FOAM,44)
+	_txt(plant.next,974,169,18,tone,151)
+	_txt(clue,1152,169,17,WHITE,179)
+
+
 func _energy(side: int, slot: int, x: float) -> void:
-	var ep: int = field.teams[side][slot].ep if view._is_ultimate() else view.state.teams[side][slot].ep
+	var on_hit: bool = view._is_ultimate() or (Orchid.is_boss(field) and phase=="action" and view.runner.event.has("orchid_drain"))
+	var ep: int = field.teams[side][slot].ep if on_hit else view.state.teams[side][slot].ep
 	var old: int = view.runner.before.teams[side][slot].ep if phase=="action" else ep
 	_txt("EP",x+13,117,21,GOLD,33,true)
 	_txt("%d / 5"%ep,x+278,117,25,GOLD,79,true)
@@ -574,12 +668,21 @@ func _status(side: int) -> void:
 	var slot: int = view._visible_slot(side)
 	_frame(Vector2(510 if side else 16,16),Rect2(x,17,464,130))
 	_icon(ELEMENTS.get(u.element,15),Vector2(sx+14,44),26)
-	_txt(u.name,sx+90,44,23,WHITE,101)
+	if u.get("rare",false):
+		UnitPortrait.mark(view,Vector2(sx+40,44))
+		_txt(u.name,sx+96,44,22,GOLD,88)
+	else: _txt(u.name,sx+90,44,23,WHITE,101)
 	var lv := "Lv.%d"%u.level if u.has("level") else str(u.element)+"系"
 	_txt(lv,sx+169,45,16,GOLD,52,u.has("level"))
 	_badges(side,u,sx)
 	_dial(side,x+(66 if side else 398))
 	_health(side,u,slot,sx)
+	if side and Orchid.is_boss(field):
+		_nectar(sx)
+		return
+	if side and Hour.is_boss(field):
+		_hourglass(sx)
+		return
 	_energy(side,slot,sx)
 	if has_ultimate(field): _ultimate_bar(side,u)
 
@@ -590,6 +693,10 @@ func _face(side: int, at: Vector2, radius: float, reserve: int) -> void:
 
 
 func _art(art: String) -> Texture2D:
+	if art=="firmament": return Eclipse.Bird.BODY
+	if art=="orchid": return Orchid.Actor.texture()
+	if art=="hour": return Hour.Actor.texture()
+	if art=="medusa": return Lamp.Body.BODY
 	if art=="beetle": return Rail.Body.texture()
 	if art=="reactor": return Storm.texture("stag")
 	if art=="whale": return Abyss.texture("whale")
@@ -598,13 +705,19 @@ func _art(art: String) -> Texture2D:
 
 func _portrait(actor: Dictionary, side: int, at: Vector2, radius: float) -> void:
 	var art: String = actor.get("art",actor.id)
-	var tex:=_art(art)
+	var form := RareActor.appearance(actor)
+	var tex: Texture2D = _art(art) if form.is_empty() else form.rare
 	var line := Color("ffbc63") if side else AQUA
 	view.draw_circle(at,radius+2,line,true,-1,true)
 	view.draw_circle(at,radius,Color("f9c477") if side else Color("99eedf"),true,-1,true)
 	if tex:
 		var rect: Rect2
-		if art=="beetle": rect=Rail.Body.FACE
+		if not form.is_empty(): rect=RareActor.portrait(form)
+		elif art=="medusa": rect=Lamp.Body.FACE
+		elif art=="firmament": rect=Eclipse.Bird.FACE
+		elif art=="orchid": rect=Orchid.Actor.FACE
+		elif art=="hour": rect=Hour.Actor.FACE
+		elif art=="beetle": rect=Rail.Body.FACE
 		elif art=="reactor": rect=Rect2(385,167,501,501)
 		elif art=="whale": rect=Abyss.portrait(tex.get_size())
 		else: rect=Portraits.region(art,tex.get_size())
@@ -615,13 +728,17 @@ func _portrait(actor: Dictionary, side: int, at: Vector2, radius: float) -> void
 		# 直接用图集 UV 画圆形肖像，无需读回图片或每帧生成缩图。
 		var points := PackedVector2Array()
 		var uvs := PackedVector2Array()
-		var mirror := -1 if view._mirror_actor(actor.id,side) else 1
+		var flip: bool = view._mirror_actor(art if view._tidal_family(art) else actor.id,side) if form.is_empty() else RareActor.facing(form,side)
+		var mirror := -1 if flip else 1
 		for i in 32:
 			var v := Vector2.from_angle(TAU*i/32)
 			points.append(at+radius*v)
 			uvs.append((rect.get_center()+v*Vector2(mirror,1)*rect.size*.5)/src.get_size())
 		view.draw_polygon(points,PackedColorArray([Color.WHITE]),uvs,src)
 	view.draw_arc(at,radius-.4,0,TAU,40,WHITE,.9,true)
+	if not form.is_empty():
+		view.draw_arc(at,radius+1,0,TAU,40,GOLD,2,true)
+		UnitPortrait.mark(view,at+Vector2(-.69,.69)*radius)
 
 
 func _lethal(move: Dictionary) -> bool:
@@ -699,7 +816,44 @@ func _targets() -> void:
 		_track(track,value,AQUA if i==0 else BRASS)
 		if on and choice and _previewing() and focus.enabled and focus.kind=="attack":
 			_forecast_bar(track,value,-float(mini(p.hp,focus.get("damage",0)))/p.max_hp)
-		_txt("%d/%d"%[p.hp,p.max_hp] if p.hp>0 else "已击破",740,y,16,tint,88,p.hp>0)
+		var dormant: bool = Lamp.is_boss(field) and i==2 and field.stage==1
+		_txt("%d/%d"%[p.hp,p.max_hp] if p.hp>0 else ("未现身" if dormant else "已击破"),740,y,16,tint,88,p.hp>0)
+	if Eclipse.is_boss(field):
+		var sky: Dictionary = field.sky_boss
+		var hue := CORAL if field.charging else (Eclipse.DUSK if sky.dark else GOLD)
+		_cut(Rect2(487,329,306,83),Color("632639f7" if field.charging else "0a273ff7"),hue)
+		_txt(sky.banner,640,350,18,hue,282)
+		view.draw_line(Vector2(500,368),Vector2(780,368),EDGE)
+		_txt(sky.hint,640,389,17,GOLD if field.charging else WHITE,282)
+		return
+	if Orchid.is_boss(field):
+		var plant: Dictionary = field.orchid
+		var hue := CORAL if field.charging else (GOLD if plant.stored > 0 else AQUA)
+		_cut(Rect2(487,329,306,83),Color("632639f7" if field.charging else "0a273ff7"),hue)
+		_txt(plant.banner,640,350,18,hue,282)
+		view.draw_line(Vector2(500,368),Vector2(780,368),EDGE)
+		_txt(plant.hint,640,389,17,GOLD if field.charging else WHITE,282)
+		return
+	if Hour.is_boss(field):
+		var info: Dictionary = field.hour
+		var hue := CORAL if field.charging else AQUA
+		_cut(Rect2(487,329,306,83),Color("632639f7" if field.charging else "0a273ff7"),hue)
+		_txt(info.banner,640,350,18,hue,282)
+		view.draw_line(Vector2(500,368),Vector2(780,368),EDGE)
+		_txt(info.hint,640,389,17,GOLD if field.charging else WHITE,282)
+		return
+	if Lamp.is_boss(field):
+		var lamp: Dictionary = field.medusa
+		var hue := CORAL if field.charging else (Lamp.VIOLET if lamp.echo else AQUA)
+		_cut(Rect2(487,329,306,83),Color("632639f7" if field.charging else "0a273ff7"),hue)
+		var banner: String = ["低潮 · 触手较脆","平潮 · 水位平稳","高潮 · 落雷增强"][lamp.tide]
+		if lamp.echo: banner="幻象护体 · 本体减伤一半"
+		if field.charging: banner="雷暴将至 · 再伤本体 %d 点"%lamp.remaining
+		if field.staggered: banner="灯芯暗淡 · 下次攻击减弱"
+		_txt(banner,640,350,18,hue,282)
+		view.draw_line(Vector2(500,368),Vector2(780,368),EDGE)
+		_txt(lamp.hint,640,389,17,GOLD if field.charging else WHITE,282)
+		return
 	if Rail.is_boss(field):
 		var b:Dictionary=field.beetle
 		var color:=CORAL if field.charging or b.overload else (AQUA if b.armor>0 else GOLD)
@@ -883,7 +1037,9 @@ func _strip() -> void:
 		view.caption(prompt,Vector2(1152,488),14,FOAM,view.heavy,3,NIGHT)
 	var left := "L  展开战报" if choice else "出战时随时间恢复 EP"
 	var span:=damage_range(view.moves) if choice and auxiliary.is_empty() else ""
+	var lethal_rare: bool=field.wild and field.teams[1][0].get("rare",false) and choice and _previewing() and _lethal(focus)
 	if view.warning_left>0 and choice and not view.warning_reason.is_empty(): left=view.warning_reason
+	elif lethal_rare: left="本招可击倒，珍稀个体将消失"
 	elif not span.is_empty(): left="可用招式伤害   "+span+" HP"
 	elif field.wild and choice: left="← → 选择    Enter 确认    L 战报"
 	elif field.trainer and field.vault!="boss" and not choice:
@@ -892,7 +1048,7 @@ func _strip() -> void:
 			for unit in field.teams[i]:
 				if unit.hp>0: alive[i]+=1
 		left = "我方 %d/%d    对手 %d/%d    ·    L 战报"%[alive[0],field.teams[0].size(),alive[1],field.teams[1].size()]
-	view.caption(left,Vector2(161,489),15,CORAL if view.warning_left>0 else FOAM,view.heavy,3,NIGHT)
+	view.caption(left,Vector2(161,489),15,CORAL if view.warning_left>0 or lethal_rare else FOAM,view.heavy,3,NIGHT)
 	_cut(STATUS,Color("082138eb"),EDGE)
 	_button(STATUS,"H","状态",FOAM,STATUS.has_point(view.tools.pointer))
 
@@ -1018,6 +1174,16 @@ func _bell_detail() -> void:
 
 
 func _ultimate_detail(side: int) -> void:
+	if side and Hour.is_boss(field):
+		_detail_head("逆刻回砂",ELEMENTS["土"],"首领招式")
+		_wrap("回溯会恢复本体最近两次受击损失的生命。部位伤害不计入，倒下后不能回溯。",210,608,346,17,WHITE,22)
+		_txt("W 破沙漏可打断，E 断镰尾可阻止追斩",210,670,17,AQUA,350)
+		return
+	if side and Orchid.is_boss(field):
+		_detail_head("花茎供能",ELEMENTS["木"],"首领招式")
+		_wrap("悬花每吸取 1 EP，下一次挥藤的威力就会提高。防御能阻止吸取。",210,609,346,18,WHITE,24)
+		_txt("击破悬花可清空储能并截断供能",210,668,17,AQUA,350)
+		return
 	var u:Dictionary=view._visible_unit(side)
 	var move:Dictionary=Ultimate.DATA.get(u.id,{}) if side else view.ultimate_move
 	var held:int=field.charge[side]
@@ -1124,7 +1290,8 @@ func _detail() -> void:
 	var info: String = m.get("info","")
 	if field.trial and special: info=Showcase.EFFECTS.get(view.trial_unit.motif,"")
 	var cue: String = m.get("cue",bonus.get("cue",""))
-	if m.has("tactic_text"): info=m.tactic_text
+	if m.has("tactic_text"):
+		info = info+" · "+m.tactic_text if special and not info.is_empty() else m.tactic_text
 	var power_text: String = m.description.get_slice("·",0).strip_edges()
 	if m.has("power") or bonus.has("power"):
 		power_text="威力 %d"%m.get("power",bonus.get("power",0))
@@ -1158,14 +1325,25 @@ func draw(c) -> void:
 	status_boxes.clear()
 	_tip.clear()
 	view=c
+	gilded=c.rare_skin
 	field=c._field_state()
 	phase=c.runner.phase
 	choice=phase=="choice" and not c.runner.paused
 	focus=c.moves[clampi(c.selected,0,4)]
 	auxiliary=_hover_action()
 	if auxiliary=="ultimate" and not view.ultimate_move.is_empty(): focus=view.ultimate_move
-	_tile(Rect2(492,400,32,278),Rect2(0,0,1280,259))
-	_tile(Rect2(422,400,32,278),Rect2(0,442,1280,278))
+	var tint := Color(1.8,.86,1.24) if gilded else Color.WHITE
+	_tile(Rect2(492,400,32,278),Rect2(0,0,1280,259),tint)
+	_tile(Rect2(422,400,32,278),Rect2(0,442,1280,278),tint)
+	if gilded:
+		# 金色潮线沿下边框汇入中央星芒。
+		for signum in [-1,1]:
+			for i in 28:
+				var x: float = 640.+signum*(i*22.+13.)
+				var y := 711.+sin(view.clock*1.5+i*.47)*2.
+				var glow := .64+.32*cos(view.clock*2.4-i*.54)
+				view.diamond(Vector2(x,y),3.8 if i%5==0 else 1.8,Color(GOLD,glow))
+		view.star(Vector2(640,711),7,GOLD)
 	for side in 2: _status(side)
 	_buttons()
 	_timeline()

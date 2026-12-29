@@ -1,7 +1,71 @@
 extends RefCounted
 ## 只在本场战斗保存的两侧状态。普通换人和倒下均清掉离场者的状态。
 const Battle = preload("battle.gd")
+const ORBITS := ["穿甲","双击","汲取","防御","追风"]
+const CHARGE_NAMES := {"sun01":"怒气","sun08":"冰酿","sun09":"散羽","sun10":"电珠","sun12":"镜羽","sun16":"蓄剪"}
 const FAMILY := {
+	"sun01":"蓄势",
+	"sun02":"坚甲",
+	"sun03":"破绽",
+	"sun04":"追风",
+	"sun05":"坚甲",
+	"sun06":"净潮",
+	"sun07":"凝神",
+	"sun08":"灼伤",
+	"sun09":"破绽",
+	"sun10":"凝神",
+	"sun11":"蓄势",
+	"sun12":"凝神",
+	"sun13":"破绽",
+	"sun14":"警戒",
+	"sun15":"坚甲",
+	"sun16":"蓄势",
+	"sun17":"追风",
+	"sun18":"警戒",
+	"sun19":"追风",
+	"sun20":"护盾",
+	"bud01":"追风",
+	"bud02":"警戒",
+	"bud03":"凝神",
+	"bud04":"震退",
+	"bud05":"灼伤",
+	"bud06":"蓄势",
+	"bud07":"破绽",
+	"bud08":"护盾",
+	"bud09":"凝神",
+	"bud10":"坚甲",
+	"bud11":"震退",
+	"bud12":"破绽",
+	"sky01":"灼伤",
+	"sky02":"震退",
+	"sky03":"净潮",
+	"sky04":"凝神",
+	"sky05":"护盾",
+	"sky06":"破绽",
+	"sky07":"破绽",
+	"sky08":"蓄势",
+	"sky09":"坚甲",
+	"sky10":"震退",
+	"sky11":"追风",
+	"sky12":"追风",
+	"sky13":"坚甲",
+	"sky14":"凝神",
+	"sky15":"蓄势",
+	"sky16":"护盾",
+	"sky17":"震退",
+	"sky18":"警戒",
+	"sky19":"警戒",
+	"sky20":"净潮",
+	"bay01":"灼伤",
+	"bay02":"护盾",
+	"bay03":"坚甲",
+	"bay04":"蓄势",
+	"bay05":"坚甲",
+	"bay06":"追风",
+	"bay07":"破绽",
+	"bay08":"凝神",
+	"bay09":"破绽",
+	"bay10":"警戒",
 	"ember":"灼伤", "tide":"净潮", "reed":"震退", "crag":"坚甲",
 	"lamp":"灼伤", "oat":"护盾", "ray":"追风", "spark":"震退",
 	"ex01":"护盾", "ex14":"警戒", "ex16":"追风", "ex29":"警戒", "ex50":"蓄势",
@@ -79,6 +143,11 @@ func enter_relay(side: int, buffs: Dictionary, debuff: String) -> void:
 func labels(side: int, unit: Dictionary, active: bool) -> Array[String]:
 	var result: Array[String] = []
 	if not active or unit.hp <= 0: return result
+	var charge: int = unit.get("amber_charge",0)
+	if unit.get("id") == "sun18" and unit.get("level",1)>=5:
+		result.append("星曜·"+ORBITS[charge%ORBITS.size()])
+	elif charge>0 and CHARGE_NAMES.has(unit.get("id")):
+		result.append(CHARGE_NAMES[unit.id]+str(charge))
 	if unit.guard: result.append("防御1")
 	if unit.get("seal","") == "night": result.append("夜幕1")
 	if unit.get("seal","") == "roots": result.append("根笼1")

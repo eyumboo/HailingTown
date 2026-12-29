@@ -346,14 +346,25 @@ func _modes() -> void:
 
 func _families() -> void:
 	var art=load("res://art/ultimate/ultimate_fx.gd")
-	_check(Ultimate.DATA.size()==58,"58 族终极技")
+	var tidal := Ultimate.DATA.keys().filter(func(id): return id.begins_with("bay"))
+	var sky := Ultimate.DATA.keys().filter(func(id): return id.begins_with("sky"))
+	var bloom := Ultimate.DATA.keys().filter(func(id): return id.begins_with("bud"))
+	var amber := Ultimate.DATA.keys().filter(func(id): return id.begins_with("sun"))
+	_check(Ultimate.DATA.size()-tidal.size()-sky.size()-bloom.size()-amber.size()==58 and tidal.size()==10 and sky.size()==20 and bloom.size()==12 and amber.size()==20,"原 58 族、遗湾 10 族与浮岛 20 族及腹地 12 族、沙海与列传 20 族终极技")
+	for i in range(1,11): _check("bay%02d"%i in tidal,"遗湾终极技 %02d"%i)
+	for i in range(1,21): _check("sky%02d"%i in sky,"浮岛终极技 %02d"%i)
+	for i in range(1,13): _check("bud%02d"%i in bloom,"腹地终极技 %02d"%i)
+	for i in range(1,21): _check("sun%02d"%i in amber,"沙海与列传终极技 %02d"%i)
 	for id in Ultimate.DATA:
-		var unit:=_unit(id)
+		var unit:=_unit(id,40 if id in sky or id in bloom or id in amber else 20)
+		if id in sky or id in bloom or id in amber: _check(Growth.equip(unit,1,9),id+" 高阶装配")
 		unit.hp-=52
 		var friend:=_unit("ember")
 		friend.hp-=32
 		c.start_trainer([unit,friend],[_unit("crag",18)])
 		_choice()
+		if id in sky or id in bloom or id in amber:
+			_check(c.moves[1].get("advanced",false) and c.moves[3].get("upgraded",false),id+" 满级出场")
 		c.fill_ultimate()
 		_hover(c.ULTIMATE)
 		var m:=c.ultimate_move

@@ -1,0 +1,15 @@
+sky11 6/6 476817 px sha256=08477c4f9f0cd86cc12497839aae7ceae78929e806e4925df637d4047392ec27
+sky12 6/6 509295 px sha256=ee234e9d3f3f9857ed6defcd9384e058d15239981c610e8977dfa8937878deee
+sky13 6/6 626542 px sha256=5bdc0f634dc8732ee6bcca0f0aee6f74245c6608e27a4e1e24ad164b6441e870
+sky14 6/6 446303 px sha256=b781bafb1cfb5662b3d280f842caa08af9cea110ea41d620bd0ea6e1fe41ccde
+sky15 6/6 504299 px sha256=f58ed46cd374a6a63fdf4cba648b07bbc85a3a35908eea746a836109ef23d6c2
+sky16 6/6 522857 px sha256=169f38c814098d44c76f11a7c36660043e618f4a60e0d0813fc32ea98644bd90
+sky17 6/6 465590 px sha256=4f71b73687abc4da53b41da02497ff601fe91400a439c668e4454ce4976a235c
+sky18 6/6 621717 px sha256=42b628d118cbc991037217ce4303fb78e9ade00fcfc10fc424cd6e3b1e188193
+sky19 6/6 530685 px sha256=970e04295d5f6f74c79371f6bbd07b67a15a3435eff3d377c7e197a1c4b4b1f9
+sky20 6/6 592132 px sha256=5178015186bbb1ac6a09d13d6e49cc6d2d7567a520aa3b50df0f22c217800a71
+STRATUS_B PASS 10 source sheets, 60 nonoverlapping cuts, 60 eye anchors and all alpha >= 16 pixels verified.
+
+Godot Engine v4.5.1.stable.official.f62fdbde1 - https://godotengine.org
+
+STRATUS_B PASS 10 families, 60 AtlasTextures, all regions distinct, all facing left, all eyes opaque, cache verified

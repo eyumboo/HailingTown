@@ -38,11 +38,9 @@ func open(trip,party:Array) -> void:
 func _sample(id:String,lvl:int) -> Dictionary:
 	var u:=Trip.Species.make(id)
 	u.level=lvl
-	u.stage=0
+	u.stage=Trip.sample_stage(id,lvl)
 	u.iv=[1,1,1,1,1,1]
 	u.trait={"name":"坚韧"}
-	for step in Trip.Forms.sequence(id):
-		if lvl>=Trip.Forms.threshold(id,step.from): u.stage=step.to
 	Trip.Growth.ensure(u)
 	Trip.Growth.auto_spend(u)
 	if lvl>=5: Trip.Growth.equip(u,3,Trip.Growth.SIGNATURE_INDEX)

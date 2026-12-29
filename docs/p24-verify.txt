@@ -1,0 +1,46 @@
+海铃镇 0.2.16 · 重逢的航线
+2026-12-29    Godot 4.5.1 stable    Windows x64    OpenGL 3.3    1280 × 720
+
+发行文件
+build/Hailing-v0.2.16/Hailing.exe    文件版本 0.2.16.0
+build/Hailing-v0.2.16-Windows.zip
+压缩包另外解出一份，四个文件与原件逐一核对。以下各行是文件名、字节数和 SHA-256。
+COPYRIGHT.txt 97253 2039020F520EBD55592070EDE2EF38DFBC28A6550140008DA004143872789E5D
+Hailing.exe 643483696 F74E3C17071D412CCF72EEA18FC204AA13A25F037E5FA557954AD3438CF8DF7B
+LICENSE.txt 1149 B0435E3B3E4E55238F05F4B306F30524A1B2E20147810D436EAA554FA6855C80
+PLAY.md 64422 446A5FE7C06B424CD6F283D98A7778974ADFE5E9363466570A8007A6549BD6B2
+Windows.zip 579454644 7CF2E8DC7980C5E7DF47C09329C211DC4BF2D0B48F28C3D91C7CC3A6FC02FA18
+
+自动回归
+tools/demo.ps1 所列的源码用例 182 项、Windows 发行用例 178 项分别执行。共 360 项通过，日志中无 ERROR / WARNING。两套测试中有重合场景。
+为缩短等待时间，分组并行执行同一批命令及预期结果检查。同组多进程读写共用隔离目录。旧实验入口与短剧情开关按原脚本限定使用。
+Windows 包由 Godot --headless --path game --import 和 --export-release "Windows Desktop" 单独导出，保留旧包。实际执行汇总在 .tools/runtime-p24-00/{check-final,release-final}.txt。
+源码与发行版联测均验证 8 条支线、3 座建筑、11 个协作点、5 组大师赛、败后重赛、回看记录、跨界导航、临时旅行还原与正式进度重读。
+发行版专项末行
+P24_ACTOR checks=2475 errors=0 draws=1440 shots=0
+P24_01 checks=212 errors=0
+P24 ninth + bread 164 frames, 0 failed
+P24_TRIP checks=250 errors=0 steps=24 fights=6
+P24_03 checks=3176 errors=0 battles=15 cleared=10 items=11
+P24_04 checks=1770 errors=0 paths=11 boards=283 casts=32
+P24_ROOMS checks=3562 errors=0 captures=0 solved=6 exits=24
+P24_02 checks=1572 errors=0 stories=8 maps=12 walks=50 restored=0 max_words=528.0 max_subtitle=621.0 proof=
+
+Windows 实机复核
+tests/p24_trip.gd 直接从 Hailing.exe 启动，274 项检查通过，24 个截图。剧情节点的第一个在常规存档里推进，另 24 个在临时旅行中接续，另测正常保存、跳过、回访与补看。实际跑了六场含败后重赛。
+解压包启动 tests/p24_02.gd 加 -- --field --roundtrip --proof=ninth,bread，2021 项通过。25 个节点全部通过对话面板交互，两个结尾进入对应短片，双主角各 25 个路径与存读节点通过。25 个场上坐标与最终策划落点一致。
+独立战斗脚本 tests/p24_03.gd 通过 10 场赛事，含受限队伍、接力未达标、借用补位及不重复发奖。机关脚本验证 11 处路径、283 个可达盘面和 32 次施放。动画脚本核对 88 族 254 阶的 508 个普通和珍稀外观及旧能力点。
+各次 GUI 测试使用自动输入和 Dummy 音频驱动。没有用玩家的真实存档，未人工从头连续通关。剧情和机关覆盖含预置的首胜、队伍和区域标记。测试数字代表脚本核对结果，不代表玩家验收。
+
+旧版本换包
+APPDATA 和 LOCALAPPDATA 指向 .tools/runtime-p24-00。0.2.15-Story 的 Hailing.exe 用 --write 生成独立样本，解压后的 0.2.16 Hailing.exe 以 --play 和 --read 分两次进程接续及复查。
+tests/p22_continue.gd    3 + 15 + 5 项通过。角色、伙伴昵称、货币、道具、首胜、车站落点、尾声补完、果树防重复。
+tests/p24_continue.gd    6 + 21 + 15 项通过。三个槽位独立，男女主、珍稀个体、收藏、昵称、跟随偏好、资金、旧首胜解锁、重逢第一段存后重读。
+两种样本各选唯一数值作为运行编号。运行参数示例为 --script <测试绝对路径> -- --write <编号>。--play 和 --read 沿用同一编号。三个槽位仍采用 V16。
+
+实机预览
+tests/p24_preview.gd 加 -- --shots=<独立输出目录> --record，由 Godot 以 1/30 秒步进输出 2130 帧，再由 tools/story_preview.py 按游戏内曲目、环境声及提示音混合。该预览使用脚本配队、镜头切换和临时旅行。
+build/Hailing-v0.2.16-preview.mp4   9 段 33 秒，990 帧，音频峰值 -7.8 dB
+build/Hailing-v0.2.16-stories.mp4   2 段 38 秒，1140 帧，音频峰值 -9.6 dB
+两份均为 1280×720 H.264，AAC 48 kHz 立体声。FFmpeg -xerror 全片解码通过，已检查实机抽帧，未人工逐帧验看全部镜头或试听全程。
+build/Hailing-v0.2.16-scenes.png   旅行簿、对话、短片、室内、协作与报名台截图合图。
